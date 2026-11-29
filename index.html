@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play2Study language</title>
-  <meta name="description" content="Play2Study language – Kid-friendly gamified language learning across 20 languages and Estonian." />
   <meta name="theme-color" content="#f97316" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -19,689 +18,98 @@
 </head>
 <body class="text-slate-800 font-sans antialiased">
 
-  <!-- HEADER -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-orange-100 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <img src="./icon-192.png" alt="Play2Study logo" onerror="this.style.display='none'" class="w-10 h-10 rounded-xl shadow-sm" />
-        <div>
-          <span class="font-extrabold text-lg bg-gradient-to-r from-rose-500 to-orange-500 bg-clip-text text-transparent">Play2Study</span>
-          <span class="text-xs font-bold text-slate-500 block -mt-1">language</span>
-        </div>
+  <!-- 1. LOGIN / ONBOARDING SCREEN -->
+  <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white/95 rounded-3xl shadow-xl max-w-md w-full p-6 border-2 border-orange-200 space-y-4">
+      <div class="text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-orange-100 text-3xl mb-2">🦊</div>
+        <h1 class="text-2xl font-extrabold bg-gradient-to-r from-rose-500 via-orange-500 to-indigo-500 bg-clip-text text-transparent">
+          Play2Study language
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">Sisesta vaid eesnimi, vali sõbralik hüüdnimi ja number (1–100).</p>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="btnOpenAccount" type="button" class="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-2xl transition cursor-pointer">
-          <span id="headerAvatar" class="text-2xl">🦊</span>
-          <div class="text-left">
-            <div id="headerName" class="text-xs font-bold text-slate-700">Mängija</div>
-            <div class="text-xs font-extrabold text-amber-600"><span id="headerXP">50</span> XP</div>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label for="firstNameInput" class="block text-xs font-bold text-slate-600 mb-1">Eesnimi</label>
+          <input id="firstNameInput" type="text" required maxlength="25" placeholder="Nt Laura"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div>
+          <label for="nicknameInput" class="block text-xs font-bold text-slate-600 mb-1">Hüüdnimi (sõbralik)</label>
+          <input id="nicknameInput" type="text" required maxlength="25" placeholder="Nt Päikesekiir"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-orange-500" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-preset-nick="Päikesekiir" class="preset-nick px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 cursor-pointer">Päikesekiir</button>
+            <button type="button" data-preset-nick="TarkSõber" class="preset-nick px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 cursor-pointer">TarkSõber</button>
+            <button type="button" data-preset-nick="Rändur" class="preset-nick px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 cursor-pointer">Rändur</button>
           </div>
-        </button>
+        </div>
 
-        <button id="btnOpenShop" type="button" class="px-3 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-bold shadow-sm cursor-pointer">
-          👗 Pood
-        </button>
+        <div>
+          <label for="numberSelect" class="block text-xs font-bold text-slate-600 mb-1">Vali number (1–100)</label>
+          <select id="numberSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold focus:outline-none focus:border-orange-500"></select>
+        </div>
 
-        <button id="btnAdminOnly" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-900 text-amber-300 text-xs font-bold shadow-sm cursor-pointer">
-          🛡️ Admin
+        <p id="loginError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></p>
+
+        <button id="btnConfirmLogin" type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:opacity-95 text-white font-extrabold text-sm shadow-md cursor-pointer">
+          Kinnita
         </button>
-      </div>
+      </form>
     </div>
-  </header>
+  </section>
 
-  <!-- MAIN APP -->
-  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+  <!-- 2. INNER APP SCREEN -->
+  <div id="innerApp" class="hidden min-h-screen flex flex-col">
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-orange-100 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="topAvatarBadge" class="text-2xl bg-orange-50 border border-orange-200 w-11 h-11 rounded-2xl flex items-center justify-center">🦊</span>
+          <div>
+            <div id="topUserSummary" class="text-xs sm:text-sm font-extrabold text-slate-800">Sõber</div>
+            <div class="text-xs font-bold text-amber-600"><span id="topXP">500</span> XP</div>
+          </div>
+        </div>
 
-    <!-- ACCOUNT BAR (NON-PERSONAL, CLOUD-READY) -->
-    <section class="bg-white/95 rounded-3xl p-4 md:p-5 shadow-sm border border-orange-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div>
-        <div class="text-xs font-extrabold uppercase tracking-wide text-orange-600">Konto (ilma isikuandmeteta)</div>
-        <div id="accountSummary" class="text-sm font-bold text-slate-700 mt-0.5">Aktiivne konto: Mängija 🦊 • 50 XP</div>
-        <div class="text-xs text-slate-500">Saad luua konto vaid hüüdnime ja loomakesega – e-posti ega nime pole vaja.</div>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button id="btnToggleAccountPanel" type="button" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold cursor-pointer">
-          Loo / vaheta kontot
-        </button>
-        <button id="btnDeviceAdminToggle" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer">
-          Seadme admin-lüliti
-        </button>
-      </div>
-    </section>
-
-    <!-- CREATE / SWITCH ACCOUNT BOX -->
-    <section id="accountPanel" class="hidden bg-white rounded-3xl p-5 shadow-md border-2 border-orange-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-slate-800">Loo või vali lihtne konto</h2>
-        <button id="btnCloseAccountPanel" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">Sulge ✕</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label for="inputNickname" class="block text-xs font-bold text-slate-600 mb-1">Hüüdnimi</label>
-          <input id="inputNickname" type="text" maxlength="20" placeholder="Nt Täheke" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
-        </div>
-        <div>
-          <label for="selectBuddy" class="block text-xs font-bold text-slate-600 mb-1">Loomake</label>
-          <select id="selectBuddy" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-base bg-white">
-            <option value="🦊">🦊 Rebane</option>
-            <option value="🦉">🦉 Öökull</option>
-            <option value="🐱">🐱 Kass</option>
-            <option value="🐶">🐶 Koer</option>
-            <option value="🐼">🐼 Panda</option>
-            <option value="🦁">🦁 Lõvi</option>
-          </select>
-        </div>
-        <div>
-          <label for="selectSavedAccount" class="block text-xs font-bold text-slate-600 mb-1">Salvestatud kontod</label>
-          <select id="selectSavedAccount" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnSaveAccount" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">
-          ✓ Salvesta ja kasuta kontot
-        </button>
-        <button id="btnLoadSelectedAccount" type="button" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold cursor-pointer">
-          Laadi valitud konto
-        </button>
-      </div>
-      <p id="accountFeedback" class="text-xs font-bold text-emerald-600"></p>
-    </section>
-
-    <!-- SETTINGS WITH CONFIRMATION BUTTON -->
-    <section class="bg-white/95 rounded-3xl p-5 shadow-md border-2 border-orange-100 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-800">Õppeseaded ja lugemispikkus</h2>
-          <p class="text-xs text-slate-500">Vali keeled, teema ja lugemismängu pikkus ning kinnita – valikud jäävad püsima, kuni muudad neid.</p>
-        </div>
-        <span id="settingsStatusBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-          ✓ Seaded kinnitatud
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div>
-          <label for="nativeLangSelect" class="block text-xs font-bold text-slate-500 uppercase mb-1">Baaskeel</label>
-          <select id="nativeLangSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-sm"></select>
-        </div>
-        <div>
-          <label for="targetLangSelect" class="block text-xs font-bold text-slate-500 uppercase mb-1">Õpitav keel</label>
-          <select id="targetLangSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-sm"></select>
-        </div>
-        <div>
-          <label for="storySelect" class="block text-xs font-bold text-slate-500 uppercase mb-1">Loo teema</label>
-          <select id="storySelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-sm">
-            <option value="0">☕ Hommik kohvikus</option>
-            <option value="1">✈️ Seiklus lennujaamas</option>
-            <option value="2">🐾 Kutsikas pargis</option>
-          </select>
-        </div>
-        <div>
-          <label for="lengthSelect" class="block text-xs font-bold text-slate-500 uppercase mb-1">Lugemismängu pikkus</label>
-          <select id="lengthSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-sm">
-            <option value="3">Lühike (3 lauset)</option>
-            <option value="6">Keskmine (6 lauset)</option>
-            <option value="9">Pikk (9 lauset)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <p id="settingsFeedback" class="text-xs font-semibold text-slate-600"></p>
-        <button id="btnConfirmSettings" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:opacity-95 text-white text-xs font-extrabold shadow cursor-pointer">
-          ✓ Kinnita seaded
-        </button>
-      </div>
-    </section>
-
-    <!-- DIGLOT WEAVE READING GAME -->
-    <section class="bg-white/95 rounded-3xl p-6 shadow-md border-2 border-sky-100 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">Diglot Weave lugemismäng</span>
-          <h2 id="storyTitle" class="text-xl font-extrabold text-slate-800 mt-1">Hommik kohvikus</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnListenStory" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm cursor-pointer">
-            🔊 Kuula
+        <div class="flex items-center gap-2 relative">
+          <!-- Nature background music mute/unmute button right on the main screen -->
+          <button id="btnToggleAudio" type="button"
+            class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold border border-emerald-300 cursor-pointer">
+            🌿🔊 Heli sees
           </button>
-          <span id="lengthIndicator" class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-2 rounded-xl">3 lauset</span>
+
+          <!-- Three-dots menu button -->
+          <button id="btnThreeDots" type="button" aria-label="Menüü"
+            class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-lg flex items-center justify-center cursor-pointer">
+            ⋮
+          </button>
+
+          <!-- Dropdown with 4 subgroups -->
+          <div id="threeDotsMenu" class="hidden absolute right-0 top-12 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-40 space-y-1">
+            <button id="menuSubAvatar" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-orange-50 text-xs font-bold text-slate-800 flex items-center justify-between cursor-pointer">
+              <span data-i18n="sub_avatar">1. Avatar</span>
+              <span>🎨</span>
+            </button>
+            <button id="menuSubFaq" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-sky-50 text-xs font-bold text-slate-800 flex items-center justify-between cursor-pointer">
+              <span data-i18n="sub_faq">2. Korduma kippuvad küsimused</span>
+              <span>❓</span>
+            </button>
+            <button id="menuSubSupport" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-indigo-50 text-xs font-bold text-slate-800 flex items-center justify-between cursor-pointer">
+              <span data-i18n="sub_support">3. Support</span>
+              <span>💬</span>
+            </button>
+            <button id="menuSubIntro" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 text-xs font-bold text-slate-800 flex items-center justify-between cursor-pointer">
+              <span data-i18n="sub_intro">4. Tutvustus</span>
+              <span>💛</span>
+            </button>
+          </div>
         </div>
       </div>
+    </header>
 
-      <p class="text-xs text-slate-500">Vajuta esile tõstetud sõnadele, et näha tõlget ja kuulata hääldust.</p>
-
-      <div id="readerBox" class="p-5 rounded-2xl bg-gradient-to-br from-amber-50/70 via-white to-sky-50/70 border border-amber-100 text-base md:text-lg leading-relaxed text-slate-800 space-y-2"></div>
-
-      <div id="wordTooltip" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2">
-        <div>
-          <span id="ttTarget" class="font-extrabold text-indigo-700 text-base"></span>
-          <span class="mx-2 text-slate-400">→</span>
-          <span id="ttNative" class="font-semibold text-slate-700 text-sm"></span>
-        </div>
-        <button id="btnPronounceWord" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer">🔊 Häälda</button>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-        <button id="btnPrevStory" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">← Eelmine lugu</button>
-        <button id="btnFinishReading" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm cursor-pointer">✓ Lõpetasin lugemise (+15 XP)</button>
-        <button id="btnNextStory" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Järgmine lugu →</button>
-      </div>
-    </section>
-
-    <!-- MINI GAMES -->
-    <section class="bg-white/95 rounded-3xl p-6 shadow-md border-2 border-purple-100 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex gap-2">
-          <button id="tabFlashcards" type="button" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold cursor-pointer">🃏 Sõnakaardid</button>
-          <button id="tabWordMatch" type="button" class="px-4 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold cursor-pointer">🧩 Sõnapaarid</button>
-        </div>
-        <button id="btnOpenSupport" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 cursor-pointer">
-          💬 Tagasiside / Tugi
-        </button>
-      </div>
-
-      <div id="flashcardBox" class="text-center py-3">
-        <button id="flashcardButton" type="button" class="w-full max-w-md mx-auto block p-7 rounded-3xl bg-gradient-to-br from-purple-50 via-pink-50 to-amber-50 border-2 border-purple-200 shadow-sm cursor-pointer">
-          <div id="fcHint" class="text-xs font-bold uppercase text-purple-500 mb-2">Õpitav sõna (vajuta pööramiseks)</div>
-          <div id="fcText" class="text-2xl md:text-3xl font-extrabold text-slate-800">café</div>
-        </button>
-        <div class="mt-4 flex justify-center gap-3">
-          <button id="btnSkipCard" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Järgmine</button>
-          <button id="btnKnowCard" type="button" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow cursor-pointer">Tean seda! (+10 XP)</button>
-        </div>
-      </div>
-
-      <div id="matchBox" class="hidden py-2">
-        <div class="flex items-center justify-between max-w-lg mx-auto mb-3">
-          <p class="text-xs text-slate-500">Leia sobivad sõnapaarid (+5 XP):</p>
-          <button id="btnNewMatchRound" type="button" class="text-xs font-bold text-purple-600 hover:underline cursor-pointer">↻ Uus ring</button>
-        </div>
-        <div id="matchGrid" class="grid grid-cols-2 gap-2.5 max-w-lg mx-auto"></div>
-        <p id="matchStatus" class="text-center text-sm font-bold mt-3 text-emerald-600"></p>
-      </div>
-    </section>
-
-    <!-- SHOP PANEL (INLINE EXPANDABLE, NO BLOCKING OVERLAY) -->
-    <section id="shopPanel" class="hidden bg-white rounded-3xl p-6 shadow-md border-2 border-pink-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-slate-800">👗 Loomakese pood (<span id="shopXP">50</span> XP)</h2>
-        <button id="btnCloseShop" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Sulge ✕</button>
-      </div>
-      <div id="shopItems" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-    </section>
-
-    <!-- SUPPORT PANEL -->
-    <section id="supportPanel" class="hidden bg-white rounded-3xl p-6 shadow-md border-2 border-indigo-200 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-slate-800">💬 Tagasiside ja tugi</h2>
-        <button id="btnCloseSupport" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Sulge ✕</button>
-      </div>
-      <textarea id="supportMessage" rows="3" placeholder="Kirjuta idee või veateade..." class="w-full p-3 rounded-xl border border-slate-200 text-sm"></textarea>
-      <button id="btnSendSupport" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">Salvesta tagasiside</button>
-      <div id="supportHistory" class="space-y-2 pt-2"></div>
-    </section>
-
-    <!-- ADMIN PANEL (ONLY SHOWN WHEN DEVICE ADMIN FLAG IS ENABLED) -->
-    <section id="adminPanel" class="hidden bg-slate-900 text-white rounded-3xl p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-extrabold text-amber-300">🛡️ Admin töölaud (ainult see seade)</h2>
-          <p class="text-xs text-slate-300">Pilveks ettevalmistatud lokaalsed kontod ja tagasiside</p>
-        </div>
-        <button id="btnCloseAdmin" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 text-xs font-bold cursor-pointer">Sulge ✕</button>
-      </div>
-      <div id="adminStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs"></div>
-      <div id="adminAccountsList" class="space-y-1.5 text-xs bg-slate-800/80 p-3 rounded-2xl"></div>
-      <div id="adminReportsList" class="space-y-1.5 text-xs bg-slate-800/80 p-3 rounded-2xl"></div>
-    </section>
-
-  </main>
-
-  <script>
-    (function () {
-      try {
-        const LANGUAGES = [
-          { code: 'et', name: 'Eesti', speech: 'et-EE' },
-          { code: 'en', name: 'English', speech: 'en-US' },
-          { code: 'es', name: 'Español', speech: 'es-ES' },
-          { code: 'de', name: 'Deutsch', speech: 'de-DE' },
-          { code: 'fr', name: 'Français', speech: 'fr-FR' },
-          { code: 'it', name: 'Italiano', speech: 'it-IT' },
-          { code: 'pt', name: 'Português', speech: 'pt-PT' },
-          { code: 'pl', name: 'Polski', speech: 'pl-PL' },
-          { code: 'nl', name: 'Nederlands', speech: 'nl-NL' },
-          { code: 'sv', name: 'Svenska', speech: 'sv-SE' },
-          { code: 'fi', name: 'Suomi', speech: 'fi-FI' },
-          { code: 'no', name: 'Norsk', speech: 'no-NO' },
-          { code: 'da', name: 'Dansk', speech: 'da-DK' },
-          { code: 'uk', name: 'Українська', speech: 'uk-UA' },
-          { code: 'ru', name: 'Русский', speech: 'ru-RU' },
-          { code: 'ja', name: '日本語', speech: 'ja-JP' },
-          { code: 'ko', name: '한국어', speech: 'ko-KR' },
-          { code: 'zh', name: '中文', speech: 'zh-CN' },
-          { code: 'ar', name: 'العربية', speech: 'ar-SA' },
-          { code: 'hi', name: 'हिन्दी', speech: 'hi-IN' },
-          { code: 'tr', name: 'Türkçe', speech: 'tr-TR' }
-        ];
-
-        // Clean, everyday vocabulary without profanity
-        const WORDS = {
-          morning: { et: 'hommik', en: 'morning', es: 'mañana', de: 'Morgen', fr: 'matin', it: 'mattina', pt: 'manhã', pl: 'ranek', nl: 'ochtend', sv: 'morgon', fi: 'aamu', no: 'morgen', da: 'morgen', uk: 'ранок', ru: 'утро', ja: '朝', ko: '아침', zh: '早上', ar: 'صباح', hi: 'सुबह', tr: 'sabah' },
-          coffee: { et: 'kohv', en: 'coffee', es: 'café', de: 'Kaffee', fr: 'café', it: 'caffè', pt: 'café', pl: 'kawa', nl: 'koffie', sv: 'kaffe', fi: 'kahvi', no: 'kaffe', da: 'kaffe', uk: 'кава', ru: 'кофе', ja: 'コーヒー', ko: '커피', zh: '咖啡', ar: 'قهوة', hi: 'कॉफ़ी', tr: 'kahve' },
-          friend: { et: 'sõber', en: 'friend', es: 'amigo', de: 'Freund', fr: 'ami', it: 'amico', pt: 'amigo', pl: 'przyjaciel', nl: 'vriend', sv: 'vän', fi: 'ystävä', no: 'venn', da: 'ven', uk: 'друг', ru: 'друг', ja: '友達', ko: '친구', zh: '朋友', ar: 'صديق', hi: 'दोस्त', tr: 'arkadaş' },
-          book: { et: 'raamat', en: 'book', es: 'libro', de: 'Buch', fr: 'livre', it: 'libro', pt: 'livro', pl: 'książka', nl: 'boek', sv: 'bok', fi: 'kirja', no: 'bok', da: 'bog', uk: 'книга', ru: 'книга', ja: '本', ko: '책', zh: '书', ar: 'كتاب', hi: 'किताब', tr: 'kitap' },
-          sun: { et: 'päike', en: 'sun', es: 'sol', de: 'Sonne', fr: 'soleil', it: 'sole', pt: 'sol', pl: 'słońce', nl: 'zon', sv: 'sol', fi: 'aurinko', no: 'sol', da: 'sol', uk: 'сонце', ru: 'солнце', ja: '太陽', ko: '태양', zh: '太阳', ar: 'شمس', hi: 'सूरज', tr: 'güneş' },
-          ticket: { et: 'pilet', en: 'ticket', es: 'billete', de: 'Ticket', fr: 'billet', it: 'biglietto', pt: 'bilhete', pl: 'bilet', nl: 'kaartje', sv: 'biljett', fi: 'lippu', no: 'billett', da: 'billet', uk: 'квиток', ru: 'билет', ja: '切符', ko: '표', zh: '票', ar: 'تذكرة', hi: 'टिकट', tr: 'bilet' },
-          bag: { et: 'kott', en: 'bag', es: 'maleta', de: 'Tasche', fr: 'sac', it: 'borsa', pt: 'mala', pl: 'torba', nl: 'tas', sv: 'väska', fi: 'laukku', no: 'veske', da: 'taske', uk: 'сумка', ru: 'сумка', ja: 'かばん', ko: '가방', zh: '包', ar: 'حقيبة', hi: 'बैग', tr: 'çanta' },
-          plane: { et: 'lennuk', en: 'airplane', es: 'avión', de: 'Flugzeug', fr: 'avion', it: 'aereo', pt: 'avião', pl: 'samolot', nl: 'vliegtuig', sv: 'flygplan', fi: 'lentokone', no: 'fly', da: 'fly', uk: 'літак', ru: 'самолёт', ja: '飛行機', ko: '비행기', zh: '飞机', ar: 'طائرة', hi: 'हवाई जहाज़', tr: 'uçak' },
-          dog: { et: 'koer', en: 'dog', es: 'perro', de: 'Hund', fr: 'chien', it: 'cane', pt: 'cachorro', pl: 'pies', nl: 'hond', sv: 'hund', fi: 'koira', no: 'hund', da: 'hund', uk: 'собака', ru: 'собака', ja: '犬', ko: '강아지', zh: '狗', ar: 'كلب', hi: 'कुत्ता', tr: 'köpek' },
-          water: { et: 'vesi', en: 'water', es: 'agua', de: 'Wasser', fr: 'eau', it: 'acqua', pt: 'água', pl: 'woda', nl: 'water', sv: 'vatten', fi: 'vesi', no: 'vann', da: 'vand', uk: 'вода', ru: 'вода', ja: '水', ko: '물', zh: '水', ar: 'ماء', hi: 'पानी', tr: 'su' },
-          apple: { et: 'õun', en: 'apple', es: 'manzana', de: 'Apfel', fr: 'pomme', it: 'mela', pt: 'maçã', pl: 'jabłko', nl: 'appel', sv: 'äpple', fi: 'omena', no: 'eple', da: 'æble', uk: 'яблуко', ru: 'яблоко', ja: 'りんご', ko: '사과', zh: '苹果', ar: 'تفاحة', hi: 'सेब', tr: 'elma' },
-          star: { et: 'täht', en: 'star', es: 'estrella', de: 'Stern', fr: 'étoile', it: 'stella', pt: 'estrela', pl: 'gwiazda', nl: 'ster', sv: 'stjärna', fi: 'tähti', no: 'stjerne', da: 'stjerne', uk: 'зірка', ru: 'звезда', ja: '星', ko: '별', zh: '星星', ar: 'نجمة', hi: 'तारा', tr: 'yıldız' }
-        ];
-
-        // 9-sentence stories so user can choose 3, 6, or 9 sentences
-        const STORIES = [
-          {
-            title: 'Hommik kohvikus',
-            lines: [
-              ['Ilus', '{morning}', 'algas sooja päikesega.'],
-              ['Anna võttis tassi kuuma', '{coffee}', '.'],
-              ['Ta luges rahulikult oma lemmik', '{book}', '.'],
-              ['Peagi astus sisse tema hea', '{friend}', '.'],
-              ['Nad jagasid värsket', '{apple}', 'ja naeratasid.'],
-              ['Aknast paistis ere', '{sun}', 'linna kohal.'],
-              ['Laual oli ka klaas külma', '{water}', '.'],
-              ['Sõbrad rääkisid uuest põnevast', '{book}', 'loost.'],
-              ['Päev algas rõõmsalt nagu särav', '{star}', '.']
-            ]
-          },
-          {
-            title: 'Seiklus lennujaamas',
-            lines: [
-              ['Varasel', '{morning}', 'oli lennujaamas palju sagimist.'],
-              ['Leo kontrollis oma reisi', '{ticket}', '.'],
-              ['Ta tõstis kerge', '{bag}', 'käru peale.'],
-              ['Suurest aknast paistis hõbedane', '{plane}', '.'],
-              ['Enne lendu jõi ta lonksu', '{water}', '.'],
-              ['Tema reisikaaslane ja', '{friend}', 'lehvitas.'],
-              ['Kotis oli ka väike', '{book}', 'lugemiseks.'],
-              ['Taevas säras kõrge', '{sun}', '.'],
-              ['Lennuk tõusis õhku nagu kiire', '{star}', '.']
-            ]
-          },
-          {
-            title: 'Kutsikas pargis',
-            lines: [
-              ['Pargis oli mõnus kevadine', '{morning}', '.'],
-              ['Väike rõõmus', '{dog}', 'jooksis murul.'],
-              ['Kutsikale anti kaussi värsket', '{water}', '.'],
-              ['Maiuspalaks sai ta magusa', '{apple}', 'tüki.'],
-              ['Pargis jalutas ka tema', '{friend}', '.'],
-              ['Kaasas oli väike õla', '{bag}', '.'],
-              ['Pingil avati huvitav', '{book}', '.'],
-              ['Üle puude paistis soe', '{sun}', '.'],
-              ['Õhtul koju minnes säras esimene', '{star}', '.']
-            ]
-          }
-        ];
-
-        const ITEMS = [
-          { id: 'crown', label: 'Kuningakroon 👑', emoji: '👑', cost: 40 },
-          { id: 'glasses', label: 'Päikeseprillid 🕶️', emoji: '🕶️', cost: 25 },
-          { id: 'scarf', label: 'Soe sall 🧣', emoji: '🧣', cost: 30 },
-          { id: 'hat', label: 'Võlurimüts 🎩', emoji: '🎩', cost: 50 }
-        ];
-
-        function safeText(v) {
-          return String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        }
-
-        function loadAccounts() {
-          try {
-            return JSON.parse(localStorage.getItem('p2s_accounts_v2') || '[]');
-          } catch (_) {
-            return [];
-          }
-        }
-
-        function saveAccounts(list) {
-          localStorage.setItem('p2s_accounts_v2', JSON.stringify(list));
-        }
-
-        function getActiveAccount() {
-          try {
-            const saved = JSON.parse(localStorage.getItem('p2s_active_account_v2') || 'null');
-            if (saved && saved.nickname) return saved;
-          } catch (_) {}
-          const def = { id: 'acc-default', nickname: 'Mängija', avatar: '🦊', xp: 50, owned: [], equipped: '' };
-          localStorage.setItem('p2s_active_account_v2', JSON.stringify(def));
-          return def;
-        }
-
-        function setActiveAccount(acc) {
-          localStorage.setItem('p2s_active_account_v2', JSON.stringify(acc));
-          const list = loadAccounts();
-          const idx = list.findIndex(x => x.id === acc.id);
-          if (idx >= 0) list[idx] = acc;
-          else list.unshift(acc);
-          saveAccounts(list);
-          renderAccountUI();
-        }
-
-        function getConfirmedSettings() {
-          try {
-            const s = JSON.parse(localStorage.getItem('p2s_confirmed_settings_v2') || 'null');
-            if (s && s.nativeLang && s.targetLang && s.length) return s;
-          } catch (_) {}
-          const def = { nativeLang: 'et', targetLang: 'en', storyIndex: 0, length: 3 };
-          localStorage.setItem('p2s_confirmed_settings_v2', JSON.stringify(def));
-          return def;
-        }
-
-        function isDeviceAdmin() {
-          return localStorage.getItem('p2s_device_admin_v2') === '1';
-        }
-
-        let account = getActiveAccount();
-        let settings = getConfirmedSettings();
-        let currentWord = '';
-        let fcIndex = 0;
-        let fcShowNative = false;
-        let matchFirst = null;
-        let wordLookup = [];
-
-        function getWordText(key, langCode) {
-          const entry = WORDS[key];
-          if (!entry) return key;
-          return entry[langCode] || entry.en || key;
-        }
-
-        function populateSelects() {
-          const nat = document.getElementById('nativeLangSelect');
-          const tar = document.getElementById('targetLangSelect');
-          nat.innerHTML = '';
-          tar.innerHTML = '';
-          LANGUAGES.forEach(l => {
-            const o1 = document.createElement('option');
-            o1.value = l.code;
-            o1.textContent = l.name;
-            nat.appendChild(o1);
-
-            const o2 = document.createElement('option');
-            o2.value = l.code;
-            o2.textContent = l.name;
-            tar.appendChild(o2);
-          });
-          nat.value = settings.nativeLang;
-          tar.value = settings.targetLang;
-          document.getElementById('storySelect').value = String(settings.storyIndex);
-          document.getElementById('lengthSelect').value = String(settings.length);
-        }
-
-        function renderAccountUI() {
-          account = getActiveAccount();
-          document.getElementById('headerAvatar').textContent = account.avatar + (account.equipped || '');
-          document.getElementById('headerName').textContent = account.nickname;
-          document.getElementById('headerXP').textContent = String(account.xp);
-          document.getElementById('shopXP').textContent = String(account.xp);
-          document.getElementById('accountSummary').textContent =
-            'Aktiivne konto: ' + account.nickname + ' ' + account.avatar + (account.equipped || '') + ' • ' + account.xp + ' XP';
-
-          const sel = document.getElementById('selectSavedAccount');
-          const list = loadAccounts();
-          sel.innerHTML = '';
-          if (list.length === 0) {
-            const opt = document.createElement('option');
-            opt.value = account.id;
-            opt.textContent = account.nickname + ' (' + account.xp + ' XP)';
-            sel.appendChild(opt);
-          } else {
-            list.forEach(a => {
-              const opt = document.createElement('option');
-              opt.value = a.id;
-              opt.textContent = a.nickname + ' ' + a.avatar + ' (' + a.xp + ' XP)';
-              if (a.id === account.id) opt.selected = true;
-              sel.appendChild(opt);
-            });
-          }
-
-          document.getElementById('btnAdminOnly').classList.toggle('hidden', !isDeviceAdmin());
-          renderShop();
-          renderAdminPanel();
-        }
-
-        function awardXP(pts) {
-          account = getActiveAccount();
-          account.xp = (Number(account.xp) || 0) + pts;
-          setActiveAccount(account);
-        }
-
-        function confirmSettings() {
-          const nativeLang = document.getElementById('nativeLangSelect').value;
-          const targetLang = document.getElementById('targetLangSelect').value;
-          const storyIndex = parseInt(document.getElementById('storySelect').value, 10) || 0;
-          const length = parseInt(document.getElementById('lengthSelect').value, 10) || 3;
-
-          settings = { nativeLang, targetLang, storyIndex, length };
-          localStorage.setItem('p2s_confirmed_settings_v2', JSON.stringify(settings));
-
-          document.getElementById('settingsFeedback').textContent =
-            'Seaded salvestatud: ' + nativeLang.toUpperCase() + ' → ' + targetLang.toUpperCase() + ', pikkus ' + length + ' lauset.';
-          document.getElementById('wordTooltip').classList.add('hidden');
-          renderReadingGame();
-          renderFlashcard();
-          renderMatchGame();
-        }
-
-        function renderReadingGame() {
-          const story = STORIES[settings.storyIndex] || STORIES[0];
-          const count = Math.min(Math.max(Number(settings.length) || 3, 1), story.lines.length);
-          document.getElementById('storyTitle').textContent = story.title;
-          document.getElementById('lengthIndicator').textContent = count + ' lauset';
-
-          wordLookup = [];
-          const box = document.getElementById('readerBox');
-          box.innerHTML = '';
-
-          for (let i = 0; i < count; i++) {
-            const p = document.createElement('p');
-            p.className = 'leading-relaxed';
-            const tokens = story.lines[i];
-            tokens.forEach(tok => {
-              if (tok.startsWith('{') && tok.endsWith('}')) {
-                const key = tok.slice(1, -1);
-                const idx = wordLookup.length;
-                const tWord = getWordText(key, settings.targetLang);
-                const nWord = getWordText(key, settings.nativeLang);
-                wordLookup.push({ target: tWord, native: nWord });
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'mx-1 px-2 py-0.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 font-extrabold text-amber-950 border-b-2 border-amber-500 cursor-pointer';
-                btn.textContent = tWord;
-                btn.addEventListener('click', function () {
-                  currentWord = tWord;
-                  document.getElementById('ttTarget').textContent = tWord;
-                  document.getElementById('ttNative').textContent = nWord;
-                  document.getElementById('wordTooltip').classList.remove('hidden');
-                  speakText(tWord, settings.targetLang);
-                });
-                p.appendChild(btn);
-              } else {
-                const span = document.createElement('span');
-                span.textContent = tok + ' ';
-                p.appendChild(span);
-              }
-            });
-            box.appendChild(p);
-          }
-        }
-
-        function speakText(text, langCode) {
-          try {
-            if (!('speechSynthesis' in window) || !text) return;
-            window.speechSynthesis.cancel();
-            const langObj = LANGUAGES.find(l => l.code === langCode);
-            const utter = new SpeechSynthesisUtterance(String(text));
-            utter.lang = langObj ? langObj.speech : 'en-US';
-            window.speechSynthesis.speak(utter);
-          } catch (_) {}
-        }
-
-        function renderFlashcard() {
-          const keys = Object.keys(WORDS);
-          const key = keys[fcIndex % keys.length];
-          const tWord = getWordText(key, settings.targetLang);
-          const nWord = getWordText(key, settings.nativeLang);
-          document.getElementById('fcHint').textContent = fcShowNative ? 'Baaskeele vaste (vajuta pööramiseks)' : 'Õpitav sõna (vajuta pööramiseks)';
-          document.getElementById('fcText').textContent = fcShowNative ? nWord : tWord;
-        }
-
-        function shuffleList(arr) {
-          const copy = arr.slice();
-          for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const tmp = copy[i];
-            copy[i] = copy[j];
-            copy[j] = tmp;
-          }
-          return copy;
-        }
-
-        function renderMatchGame() {
-          matchFirst = null;
-          document.getElementById('matchStatus').textContent = '';
-          const keys = shuffleList(Object.keys(WORDS)).slice(0, 4);
-          const tiles = [];
-          keys.forEach(k => {
-            tiles.push({ key: k, side: 't', label: getWordText(k, settings.targetLang), cls: 'bg-purple-50 border-purple-200 text-purple-950 font-bold' });
-            tiles.push({ key: k, side: 'n', label: getWordText(k, settings.nativeLang), cls: 'bg-sky-50 border-sky-200 text-sky-950 font-semibold' });
-          });
-
-          const grid = document.getElementById('matchGrid');
-          grid.innerHTML = '';
-          shuffleList(tiles).forEach(tile => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'p-3 rounded-xl border-2 text-sm cursor-pointer ' + tile.cls;
-            btn.textContent = tile.label;
-            btn.addEventListener('click', function () {
-              if (btn.disabled) return;
-              if (!matchFirst) {
-                matchFirst = { btn, key: tile.key, side: tile.side };
-                btn.classList.add('ring-2', 'ring-amber-400');
-              } else {
-                if (matchFirst.key === tile.key && matchFirst.side !== tile.side) {
-                  btn.disabled = true;
-                  matchFirst.btn.disabled = true;
-                  btn.classList.add('opacity-40');
-                  matchFirst.btn.classList.add('opacity-40');
-                  document.getElementById('matchStatus').textContent = 'Õige paar! +5 XP';
-                  awardXP(5);
-                }
-                matchFirst.btn.classList.remove('ring-2', 'ring-amber-400');
-                matchFirst = null;
-              }
-            });
-            grid.appendChild(btn);
-          });
-        }
-
-        function renderShop() {
-          account = getActiveAccount();
-          const wrap = document.getElementById('shopItems');
-          wrap.innerHTML = '';
-          ITEMS.forEach(item => {
-            const owned = Array.isArray(account.owned) && account.owned.includes(item.id);
-            const equipped = account.equipped === item.emoji;
-
-            const card = document.createElement('div');
-            card.className = 'p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2';
-
-            const title = document.createElement('span');
-            title.className = 'font-bold text-sm text-slate-800';
-            title.textContent = item.label;
-
-            const actionBtn = document.createElement('button');
-            actionBtn.type = 'button';
-            actionBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer ' +
-              (owned ? (equipped ? 'bg-emerald-600' : 'bg-indigo-600') : 'bg-amber-500');
-            actionBtn.textContent = owned ? (equipped ? 'Seljas' : 'Pane selga') : (item.cost + ' XP');
-
-            actionBtn.addEventListener('click', function () {
-              account = getActiveAccount();
-              if (!Array.isArray(account.owned)) account.owned = [];
-              if (owned) {
-                account.equipped = equipped ? '' : item.emoji;
-                setActiveAccount(account);
-              } else if (account.xp >= item.cost) {
-                account.xp -= item.cost;
-                account.owned.push(item.id);
-                account.equipped = item.emoji;
-                setActiveAccount(account);
-              } else {
-                alert('Selleks on vaja rohkem XP-d!');
-              }
-            });
-
-            card.appendChild(title);
-            card.appendChild(actionBtn);
-            wrap.appendChild(card);
-          });
-        }
-
-        function loadReports() {
-          try {
-            return JSON.parse(localStorage.getItem('p2s_reports_v2') || '[]');
-          } catch (_) {
-            return [];
-          }
-        }
-
-        function renderReports() {
-          const list = loadReports();
-          const hist = document.getElementById('supportHistory');
-          hist.innerHTML = '';
-          list.slice(0, 5).forEach(r => {
-            const div = document.createElement('div');
-            div.className = 'p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700';
-            div.innerHTML = '<strong>' + safeText(r.nickname) + '</strong> (' + safeText(r.date) + '): ' + safeText(r.text);
-            hist.appendChild(div);
-          });
-        }
-
-        function renderAdminPanel() {
-          const panel = document.getElementById('adminPanel');
-          if (!isDeviceAdmin()) {
-            panel.classList.add('hidden');
-            return;
-          }
-          const accounts = loadAccounts();
-          const reports = loadReports();
-          document.getElementById('adminStats').innerHTML =
-            '<div class="p-3 rounded-xl bg-slate-800">Kontosid kokku: <strong>' + accounts.length + '</strong></div>' +
-            '<div class="p-3 rounded-xl bg-slate-800">Tagasisidet: <strong>' + reports.length + '</strong></div>' +
-            '<div class="p-3 rounded-xl bg-slate-800">Aktiivne XP: <strong>' + account.xp + '</strong></div>';
-
-          document.getElementById('adminAccountsList').innerHTML =
-            '<div class="font-bold text-amber-300 mb-1">Kontod (pilveks valmis):</div>' +
-            (accounts.length ? accounts.map(a => '<div>• ' + safeText(a.nickname) + ' ' + safeText(a.avatar) + ' — ' + Number(a.xp || 0) + ' XP</div>').join('') : '<div>Kontosid pole veel salvestatud.</div>');
-
-          document.getElementById('adminReportsList').innerHTML =
-            '<div class="font-bold text-amber-300 mb-1">Tagasiside kirjed:</div>' +
-            (reports.length ? reports.map(r => '<div>• [' + safeText(r.date) + '] ' + safeText(r.nickname) + ': ' + safeText(r.text) + '</div>').join('') : '<div>Tagasisidet pole veel saadetud.</div>');
-        }
-
-        // Bind all buttons safely
-        document.getElementById('btnConfirmSettings').addEventListener('click', confirmSettings);
-
-        document.getElementById('btnToggleAccountPanel').addEventListener('click', function () {
-          document.getElementById('accountPanel').classList.toggle('hidden');
-          document.getElementById('inputNickname').value = account.nickname;
-          document.getElementById('selectBuddy').value = account.avatar;
-        });
-        document.getElementById('btnCloseAccountPanel').addEventListener('click', function () {
-          document.getElementById('accountPanel').classList.add('hidden
+    <!-- INNER CONTENT -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-
