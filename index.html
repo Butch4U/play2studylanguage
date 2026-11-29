@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play2Study language</title>
+  <meta name="description" content="Play2Study language – Gamified language learning with Diglot Weave reading, flashcards, puzzles, and interactive practice across 20 languages and Estonian." />
+  <meta name="theme-color" content="#f97316" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 25%, #fefce8 50%, #f0fdf4 75%, #eff6ff 100%);
+      min-height: 100vh;
+    }
+    .rainbow-border {
+      border-image: linear-gradient(90deg, #fda4af, #fdba74, #fde047, #86efac, #93c5fd, #d8b4fe) 1;
+    }
+  </style>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+  <!-- WELCOME / AUTH MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white/95 rounded-3xl shadow-2xl max-w-lg w-full p-6 md:p-8 border-2 border-orange-200 my-auto">
+      <div class="flex flex-col items-center text-center mb-5">
+        <!-- Tiger Mouth + Long Flag Tongue Logo -->
+        <svg viewBox="0 0 180 140" class="w-36 h-28 mb-2 drop-shadow-sm">
+          <!-- Whiskers left -->
+          <path d="M 38 42 Q 16 36 6 42" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M 36 52 Q 14 50 4 58" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Whiskers right -->
+          <path d="M 142 42 Q 164 36 174 42" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M 144 52 Q 166 50 176 58" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Mouth Cavity -->
+          <path d="M 48 56 Q 90 95 132 56 Q 90 74 48 56 Z" fill="#881337"/>
+          <!-- Long Tongue with Flags (ES on top, UK, DE, PL) -->
+          <defs>
+            <clipPath id="tongueClipModal">
+              <path d="M 66 58 L 114 58 L 114 108 A 24 24 0 0 1 66 108 Z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#tongueClipModal)">
+            <!-- Spain (Top) -->
+            <rect x="64" y="56" width="52" height="5" fill="#dc2626"/>
+            <rect x="64" y="61" width="52" height="8" fill="#facc15"/>
+            <rect x="64" y="69" width="52" height="5" fill="#dc2626"/>
+            <!-- UK -->
+            <rect x="64" y="74" width="52" height="18" fill="#1d4ed8"/>
+            <path d="M 64 74 L 116 92 M 116 74 L 64 92" stroke="#ffffff" stroke-width="4"/>
+            <path d="M 64 74 L 116 92 M 116 74 L 64 92" stroke="#dc2626" stroke-width="2"/>
+            <path d="M 90 74 L 90 92 M 64 83 L 116 83" stroke="#ffffff" stroke-width="6"/>
+            <path d="M 90 74 L 90 92 M 64 83 L 116 83" stroke="#dc2626" stroke-width="3.5"/>
+            <!-- Germany -->
+            <rect x="64" y="92" width="52" height="6" fill="#1e293b"/>
+            <rect x="64" y="98" width="52" height="6" fill="#dc2626"/>
+            <rect x="64" y="104" width="52" height="6" fill="#facc15"/>
+            <!-- Poland -->
+            <rect x="64" y="110" width="52" height="10" fill="#ffffff"/>
+            <rect x="64" y="120" width="52" height="14" fill="#e11d48"/>
+          </g>
+          <path d="M 66 58 L 114 58 L 114 108 A 24 24 0 0 1 66 108 Z" fill="none" stroke="#9f1239" stroke-width="2.5"/>
+          <path d="M 90 60 L 90 112" stroke="#9f1239" stroke-width="1.5" stroke-opacity="0.35"/>
+          <!-- Tiger Muzzle Pads -->
+          <path d="M 42 50 C 42 30, 88 28, 90 48 C 92 28, 138 30, 138 50 C 138 64, 106 66, 90 54 C 74 66, 42 64, 42 50 Z" fill="#fb923c" stroke="#78350f" stroke-width="2.5"/>
+          <!-- Tiger Stripes -->
+          <path d="M 56 36 L 61 44" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 124 36 L 119 44" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Nose -->
+          <path d="M 81 36 Q 90 32 99 36 Q 95 45 90 45 Q 85 45 81 36 Z" fill="#78350f"/>
+        </svg>
+
+        <h1 class="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-rose-500 via-orange-500 to-indigo-500 bg-clip-text text-transparent">
+          Welcome to Play2Study language!
+        </h1>
+        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+          Master <strong>20 world languages + Estonian</strong> effortlessly! Read fun stories with our <strong>Diglot Weave</strong> method, train your memory with flashcards &amp; puzzles, and dress up your animal buddy as you level up.
+        </p>
+        <div class="grid grid-cols-3 gap-2 w-full mt-4 text-xs font-semibold">
+          <div class="bg-rose-50 text-rose-700 p-2 rounded-xl border border-rose-100">📖 Diglot Weave</div>
+          <div class="bg-amber-50 text-amber-700 p-2 rounded-xl border border-amber-100">🎮 Mini-Games</div>
+          <div class="bg-sky-50 text-sky-700 p-2 rounded-xl border border-sky-100">🦊 Dress-Up Pets</div>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="flex rounded-xl bg-slate-100 p-1 mb-4 text-sm font-bold">
+        <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg bg-white shadow text-orange-600">Sign In</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-slate-500">Create Account</button>
+      </div>
+
+      <!-- Google Quick Sign-In -->
+      <button onclick="openGooglePicker()" class="w-full mb-4 py-2.5 px-4 rounded-xl border-2 border-slate-200 hover:border-orange-300 bg-white flex items-center justify-center gap-2 font-bold text-slate-700 shadow-sm transition">
+        <span class="text-lg">G</span> Continue with Google
+      </button>
+
+      <!-- Login / Register Form -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div id="registerNameWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nickname &amp; Pet Avatar</label>
+          <div class="flex gap-2">
+            <input id="regName" type="text" placeholder="Your nickname" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-orange-400" />
+            <select id="regAvatar" class="px-3 py-2 rounded-xl border border-slate-200 text-lg bg-white">
+              <option value="🦊">🦊</option>
+              <option value="🦉">🦉</option>
+              <option value="🐱">🐱</option>
+              <option value="🐶">🐶</option>
+              <option value="🐼">🐼</option>
+              <option value="🦁">🦁</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <input id="authEmail" type="email" required placeholder="Email address" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-orange-400" />
+        </div>
+        <div>
+          <input id="authPassword" type="password" required oninput="validatePasswordLive()" placeholder="Password" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-orange-400" />
+          <div id="pwdRules" class="hidden mt-1.5 text-xs space-y-0.5 text-slate-500 bg-slate-50 p-2 rounded-lg">
+            <div id="ruleLen">• At least 6 letters</div>
+            <div id="ruleNum">• At least 1 number</div>
+            <div id="ruleSym">• At least 1 symbol (!@#$%^&*)</div>
+          </div>
+        </div>
+        <p id="authError" class="text-xs text-rose-600 font-semibold hidden"></p>
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold shadow-md hover:opacity-95 transition">
+          Start Learning
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2 text-center">
+        <button onclick="continueAsGuest()" class="text-sm font-bold text-indigo-600 hover:underline">
+          Continue as Guest (No account required) →
+        </button>
+        <button onclick="openPrivacyModal()" class="text-xs text-slate-400 hover:text-slate-600">
+          Privacy Policy &amp; Terms
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOOGLE ACCOUNT PICKER MODAL -->
+  <div id="googleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 class="font-bold text-lg text-slate-800 mb-1">Choose a Google Account</h3>
+      <p class="text-xs text-slate-500 mb-4">to continue to Play2Study language</p>
+      <div class="space-y-2">
+        <button onclick="loginWithGoogle('fielaurakeel@gmail.com', 'Laura (Admin)', '🦁')" class="w-full text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 flex items-center gap-3">
+          <span class="text-2xl">👑</span>
+          <div>
+            <div class="font-bold text-sm text-slate-800">Laura (Admin)</div>
+            <div class="text-xs text-slate-500">fielaurakeel@gmail.com</div>
+          </div>
+        </button>
+        <div class="pt-2">
+          <input id="customGoogleEmail" type="email" placeholder="Or enter your Gmail address..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm mb-2" />
+          <button onclick="loginCustomGoogle()" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Sign in with Gmail</button>
+        </div>
+      </div>
+      <button onclick="closeGooglePicker()" class="mt-4 w-full text-xs text-slate-500 hover:underline">Cancel</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-orange-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <svg viewBox="0 0 180 140" class="w-14 h-11">
+          <path d="M 38 42 Q 16 36 6 42" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 36 52 Q 14 50 4 58" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 142 42 Q 164 36 174 42" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 144 52 Q 166 50 176 58" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 48 56 Q 90 95 132 56 Q 90 74 48 56 Z" fill="#881337"/>
+          <path d="M 66 58 L 114 58 L 114 108 A 24 24 0 0 1 66 108 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5"/>
+          <path d="M 42 50 C 42 30, 88 28, 90 48 C 92 28, 138 30, 138 50 C 138 64, 106 66, 90 54 C 74 66, 42 64, 42 50 Z" fill="#fb923c" stroke="#78350f" stroke-width="2.5"/>
+          <path d="M 81 36 Q 90 32 99 36 Q 95 45 90 45 Q 85 45 81 36 Z" fill="#78350f"/>
+        </svg>
+        <div>
+          <span class="font-extrabold text-lg bg-gradient-to-r from-rose-500 to-orange-500 bg-clip-text text-transparent">Play2Study</span>
+          <span class="text-xs font-bold text-slate-500 block -mt-1">language</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Avatar + Accessory Preview -->
+        <button onclick="openShopModal()" class="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-2xl transition">
+          <span id="headerAvatarDisplay" class="text-2xl relative inline-block">🦊</span>
+          <div class="text-left">
+            <div id="headerUserName" class="text-xs font-bold text-slate-700">Guest</div>
+            <div class="text-xs font-extrabold text-amber-600"><span id="headerXP">50</span> XP</div>
+          </div>
+        </button>
+
+        <button onclick="openShopModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-bold shadow-sm hover:opacity-95">
+          👗 Shop
+        </button>
+
+        <button id="adminNavBtn" onclick="openAdminModal()" class="hidden px-3 py-2 rounded-xl bg-slate-800 text-amber-300 text-xs font-bold shadow-sm">
+          🛡️ Admin
+        </button>
+
+        <button onclick="logoutUser()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+          Switch User
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <!-- Language & Mode Controls -->
+    <section class="bg-white/90 rounded-3xl p-5 shadow-sm border border-orange-100 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Native Language (Base)</label>
+        <select id="nativeLangSelect" onchange="renderStory()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-sm"></select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Target Language (Learning)</label>
+        <select id="targetLangSelect" onchange="renderStory()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-sm"></select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Story Topic</label>
+        <select id="storySelect" onchange="currentPage=0; renderStory()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-sm">
+          <option value="0">☕ Morning at the Café</option>
+          <option value="1">✈️ Adventure at the Airport</option>
+          <option value="2">🐾 Lost Puppy in the Park</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- DIGLOT WEAVE READER -->
+    <section class="bg-white/95 rounded-3xl p-6 shadow-md border-2 border-sky-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">Diglot Weave Reader</span>
+          <h2 id="storyTitle" class="text-xl font-extrabold text-slate-800 mt-1">Morning at the Café</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="speakCurrentPage()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm">
+            🔊 Listen
+          </button>
+          <span id="pageIndicator" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-2 rounded-xl">Page 1 / 3</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 mb-3">Every 5th word is woven in your target language. <strong>Tap any highlighted word</strong> to hear it and see its translation!</p>
+
+      <div id="readerBox" class="p-5 rounded-2xl bg-gradient-to-br from-amber-50/70 via-white to-sky-50/70 border border-amber-100 text-lg leading-relaxed text-slate-800 min-h-[140px]"></div>
+
+      <div id="wordTooltip" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+        <div>
+          <span id="ttTarget" class="font-extrabold text-indigo-700 text-base"></span>
+          <span class="mx-2 text-slate-400">→</span>
+          <span id="ttNative" class="font-semibold text-slate-700 text-sm"></span>
+        </div>
+        <button onclick="speakWord()" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">🔊 Pronounce</button>
+      </div>
+
+      <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+        <button onclick="changePage(-1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">← Previous</button>
+        <button onclick="completePageXP()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">✓ Finish Page (+15 XP)</button>
+        <button onclick="changePage(1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Next →</button>
+      </div>
+    </section>
+
+    <!-- GAMIFIED CHALLENGES -->
+    <section class="bg-white/95 rounded-3xl p-6 shadow-md border-2 border-purple-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex gap-2">
+          <button id="gameTabFlash" onclick="switchGameTab('flash')" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">🃏 Flashcards</button>
+          <button id="gameTabMatch" onclick="switchGameTab('match')" class="px-4 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold">🧩 Word Match</button>
+        </div>
+        <button onclick="openSupportModal('problem', 'Exercise section')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">
+          ⚠️ Teata probleemist
+        </button>
+      </div>
+
+      <!-- Flashcard View -->
+      <div id="flashcardView" class="text-center py-4">
+        <div onclick="flipFlashcard()" class="cursor-pointer max-w-md mx-auto p-8 rounded-3xl bg-gradient-to-br from-purple-50 via-pink-50 to-amber-50 border-2 border-purple-200 shadow-sm hover:shadow-md transition">
+          <div id="fcLabel" class="text-xs font-bold uppercase text-purple-500 mb-2">Target Word (Tap to flip)</div>
+          <div id="fcWord" class="text-3xl font-extrabold text-slate-800">Café</div>
+        </div>
+        <div class="mt-4 flex justify-center gap-3">
+          <button onclick="nextFlashcard(false)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Skip</button>
+          <button onclick="nextFlashcard(true)" class="px-5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold shadow">I Know This! (+10 XP)</button>
+        </div>
+      </div>
+
+      <!-- Word Match View -->
+      <div id="matchView" class="hidden py-2">
+        <p class="text-xs text-slate-500 mb-3">Match the target word with its native translation (+20 XP):</p>
+        <div id="matchGrid" class="grid grid-cols-2 gap-3 max-w-lg mx-auto"></div>
+        <p id="matchFeedback" class="text-center text-sm font-bold mt-3 text-emerald-600"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING SUPPORT BUTTON -->
+  <div class="fixed bottom-4 right-4 z-40">
+    <button onclick="toggleSupportMenu()" class="px-4 py-3 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs shadow-lg hover:scale-105 transition flex items-center gap-2">
+      💬 Support
+    </button>
+    <div id="supportMenu" class="hidden absolute bottom-14 right-0 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 space-y-1">
+      <button onclick="openSupportModal('idea')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-50 text-xs font-bold text-slate-700">💡 Jaga ideed</button>
+      <button onclick="openSupportModal('problem')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-50 text-xs font-bold text-rose-600">⚠️ Teata probleemist</button>
+    </div>
+  </div>
+
+  <!-- SUPPORT MODAL -->
+  <div id="supportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl">
+      <h3 id="supportModalTitle" class="text-lg font-extrabold text-slate-800 mb-1">Teata probleemist</h3>
+      <p class="text-xs text-slate-500 mb-3">Sõnum salvestatakse Admin-töölauale ja saadetakse aadressile <strong>fielaurakeel@gmail.com</strong>.</p>
+      <textarea id="supportText" rows="4" placeholder="Kirjelda oma ideed või probleemi..." class="w-full p-3 rounded-xl border border-slate-200 text-sm mb-3"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeSupportModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Loobu</button>
+        <button onclick="submitSupportReport()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Saada</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PET DRESS-UP SHOP MODAL -->
+  <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-extrabold text-slate-800">👗 Pet Dress-Up Shop</h3>
+        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-extrabold"><span id="shopXP">50</span> XP</span>
+      </div>
+      <div class="mb-4">
+        <label class="text-xs font-bold text-slate-500 block mb-1">Choose Animal:</label>
+        <div class="flex gap-2">
+          <button onclick="setPetAnimal('🦊')" class="p-2 text-2xl rounded-xl border hover:bg-orange-50">🦊</button>
+          <button onclick="setPetAnimal('🦉')" class="p-2 text-2xl rounded-xl border hover:bg-orange-50">🦉</button>
+          <button onclick="setPetAnimal('🐱')" class="p-2 text-2xl rounded-xl border hover:bg-orange-50">🐱</button>
+          <button onclick="setPetAnimal('🐶')" class="p-2 text-2xl rounded-xl border hover:bg-orange-50">🐶</button>
+          <button onclick="setPetAnimal('🐼')" class="p-2 text-2xl rounded-xl border hover:bg-orange-50">🐼</button>
+          <button onclick="setPetAnimal('🦁')" class="p-2 text-2xl rounded-xl border hover:bg-orange-50">🦁</button>
+        </div>
+      </div>
+      <div id="shopItemsGrid" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      <div id="adSimulation" class="hidden mt-3 p-3 rounded-xl bg-slate-900 text-white text-center text-xs">
+        📺 Watching short reward ad... <span id="adTimer">5</span>s
+      </div>
+      <button onclick="closeShopModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Close Shop</button>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD MODAL -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl my-auto">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-800">🛡️ Admin Töölaud</h3>
+          <p class="text-xs text-slate-500">fielaurakeel@gmail.com</p>
+        </div>
+        <button onclick="closeAdminModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">Sulge</button>
+      </div>
+
+      <!-- AI Co-Developer Box -->
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-extrabold text-sm text-indigo-900">🤖 AI Kaasarendaja (Gemini)</span>
+          <span class="text-xs font-bold text-emerald-600">🟢 Ühendatud &amp; valmis</span>
+        </div>
+        <textarea id="aiCustomPrompt" rows="2" placeholder="Kirjuta siia oma uus täiendussoov äpile..." class="w-full p-2.5 rounded-xl border border-indigo-200 text-xs mb-2"></textarea>
+        <button onclick="copyAIPrompt()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">📋 Kopeeri käsk Geminile</button>
+      </div>
+
+      <h4 class="font-bold text-sm text-slate-700 mb-2">Kasutajate raportid, ideed ja tõrked:</h4>
+      <div id="adminReportsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- PRIVACY POLICY MODAL -->
+  <div id="privacyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl">
+      <h3 class="text-lg font-extrabold text-slate-800 mb-2">Privacy Policy – Play2Study language</h3>
+      <div class="text-xs text-slate-600 space-y-2 max-h-72 overflow-y-auto leading-relaxed">
+        <p><strong>1. Data We Store:</strong> Play2Study language stores your chosen nickname, avatar preferences, XP progress, and language settings locally on your device so you can continue learning seamlessly.</p>
+        <p><strong>2. Support &amp; Feedback:</strong> When you submit a bug report or idea, the message and current lesson context are sent to our administrator (fielaurakeel@gmail.com) solely to improve the app.</p>
+        <p><strong>3. Third-Party Services:</strong> Text-to-speech pronunciation uses your device's built-in speech synthesis engine.</p>
+        <p><strong>4. Contact:</strong> For any questions or data deletion requests, contact fielaurakeel@gmail.com.</p>
+      </div>
+      <button onclick="document.getElementById('privacyModal').classList.add('hidden')" class="mt-4 w-full py-2.5 rounded-xl bg-orange-500 text-white font-bold text-xs">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const LANGUAGES = [
+      { code: 'en', name: 'English', speech: 'en-US' },
+      { code: 'et', name: 'Eesti (Estonian)', speech: 'et-EE' },
+      { code: 'es', name: 'Español (Spanish)', speech: 'es-ES' },
+      { code: 'de', name: 'Deutsch (German)', speech: 'de-DE' },
+      { code: 'pl', name: 'Polski (Polish)', speech: 'pl-PL' },
+      { code: 'fr', name: 'Français (French)', speech: 'fr-FR' },
+      { code: 'it', name: 'Italiano (Italian)', speech: 'it-IT' },
+      { code: 'pt', name: 'Português (Portuguese)', speech: 'pt-PT' },
+      { code: 'nl', name: 'Nederlands (Dutch)', speech: 'nl-NL' },
+      { code: 'sv', name: 'Svenska (Swedish)', speech: 'sv-SE' },
+      { code: 'fi', name: 'Suomi (Finnish)', speech: 'fi-FI' },
+      { code: 'no', name: 'Norsk (Norwegian)', speech: 'no-NO' },
+      { code: 'da', name: 'Dansk (Danish)', speech: 'da-DK' },
+      { code: 'uk', name: 'Українська (Ukrainian)', speech: 'uk-UA' },
+      { code: 'ru', name: 'Русский (Russian)', speech: 'ru-RU' },
+      { code: 'ja', name: '日本語 (Japanese)', speech: 'ja-JP' },
+      { code: 'ko', name: '한국어 (Korean)', speech: 'ko-KR' },
+      { code: 'zh', name: '中文 (Chinese)', speech: 'zh-CN' },
+      { code: 'ar', name: 'العربية (Arabic)', speech: 'ar-SA' },
+      { code: 'hi', name: 'हिन्दी (Hindi)', speech: 'hi-IN' },
+      { code: 'tr', name: 'Türkçe (Turkish)', speech: 'tr-TR' }
+    ];
+
+    const DICT = {
+      morning: { en: 'morning', et: 'hommik', es: 'mañana', de: 'Morgen', pl: 'ranek', fr: 'matin', it: 'mattina' },
+      coffee: { en: 'coffee', et: 'kohv', es: 'café', de: 'Kaffee', pl: 'kawa', fr: 'café', it: 'caffè' },
+      friend: { en: 'friend', et: 'sõber', es: 'amigo', de: 'Freund', pl: 'przyjaciel', fr: 'ami', it: 'amico' },
+      book: { en: 'book', et: 'raamat', es: 'libro', de: 'Buch', pl: 'książka', fr: 'livre', it: 'libro' },
+      sun: { en: 'sun', et: 'päike', es: 'sol', de: 'Sonne', pl: 'słońce', fr: 'soleil', it: 'sole' },
+      ticket: { en: 'ticket', et: 'pilet', es: 'billete', de: 'Ticket', pl: 'bilet', fr: 'billet', it: 'biglietto' },
+      bag: { en: 'bag', et: 'kott', es: 'maleta', de: 'Tasche', pl: 'torba', fr: 'sac', it: 'borsa' },
+      plane: { en: 'airplane', et: 'lennuk', es: 'avión', de: 'Flugzeug', pl: 'samolot', fr: 'avion', it: 'aereo' },
+      dog: { en: 'dog', et: 'koer', es: 'perro', de: 'Hund', pl: 'pies', fr: 'chien', it: 'cane' },
+      water: { en: 'water', et: 'vesi', es: 'agua', de: 'Wasser', pl: 'woda', fr: 'eau', it: 'acqua' }
+    };
+
+    const STORIES = [
+      {
+        title: 'Morning at the Café',
+        pages: [
+          ['It was a bright', '{morning}', 'in the city center.', 'Anna ordered a hot', '{coffee}', 'and sat near the', '{sun}', 'window with her favorite', '{book}', 'while waiting for her', '{friend}', '.'],
+          ['Her best', '{friend}', 'arrived smiling with another', '{coffee}', 'and a fresh pastry.', 'They talked about the', '{morning}', 'news and shared a', '{book}', 'under the warm', '{sun}', '.'],
+          ['Before leaving the café,', 'they finished their', '{coffee}', 'and promised to meet', 'again next', '{morning}', 'with a new', '{book}', 'to discuss together.']
+        ]
+      },
+      {
+        title: 'Adventure at the Airport',
+        pages: [
+          ['At the busy terminal,', 'Leo checked his flight', '{ticket}', 'and carried his heavy', '{bag}', 'toward the departure gate', 'to catch the morning', '{plane}', '.'],
+          ['Through the large glass,', 'he watched the silver', '{plane}', 'shining in the bright', '{sun}', 'while holding his boarding', '{ticket}', 'and travel', '{bag}', '.'],
+          ['Soon he boarded the', '{plane}', 'with his small blue', '{bag}', 'and opened an exciting', '{book}', 'for the journey ahead.']
+        ]
+      },
+      {
+        title: 'Lost Puppy in the Park',
+        pages: [
+          ['During a walk in', 'the sunny green park,', 'Maya spotted a little', '{dog}', 'looking for fresh', '{water}', 'beside a wooden bench', 'in the warm', '{sun}', '.'],
+          ['She gave the friendly', '{dog}', 'some clean cool', '{water}', 'from her travel', '{bag}', 'and called her kind', '{friend}', 'for help.'],
+          ['Together with her', '{friend}', 'and the happy little', '{dog}', ', they found the owner', 'before the', '{sun}', 'went down.']
+        ]
+      }
+    ];
+
+    const ACCESSORIES = [
+      { id: 'crown', name: 'Royal Crown 👑', emoji: '👑', price: 40 },
+      { id: 'glasses', name: 'Cool Shades 🕶️', emoji: '🕶️', price: 25 },
+      { id: 'scarf', name: 'Cozy Scarf 🧣', emoji: '🧣', price: 30 },
+      { id: 'hat', name: 'Wizard Hat 🎩', emoji: '🎩', price: 50 }
+    ];
+
+    let currentUser = JSON.parse(localStorage.getItem('p2s_user') || 'null');
+    let authMode = 'login';
+    let currentPage = 0;
+    let lastSelectedWord = '';
+    let fcIndex = 0;
+    let fcFlipped = false;
+    let supportType = 'problem';
+    let supportLocation = 'General App';
+
+    function initApp() {
+      const natSel = document.getElementById('nativeLangSelect');
+      const tarSel = document.getElementById('targetLangSelect');
+      LANGUAGES.forEach(l => {
+        natSel.innerHTML += `<option value="${l.code}">${l.name}</option>`;
+        tarSel.innerHTML += `<option value="${l.code}">${l.name}</option>`;
+      });
+      natSel.value = 'et';
+      tarSel.value = 'es';
+
+      if (currentUser) {
+        document.getElementById('authModal').classList.add('hidden');
+        updateUserUI();
+      }
+      renderStory();
+      renderFlashcard();
+      renderMatchGame();
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').className = mode === 'login' ? 'flex-1 py-2 rounded-lg bg-white shadow text-orange-600' : 'flex-1 py-2 rounded-lg text-slate-500';
+      document.getElementById('tabRegister').className = mode === 'register' ? 'flex-1 py-2 rounded-lg bg-white shadow text-orange-600' : 'flex-1 py-2 rounded-lg text-slate-500';
+      document.getElementById('registerNameWrap').classList.toggle('hidden', mode === 'login');
+      document.getElementById('pwdRules').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Sign In' : 'Create Account & Start';
+    }
+
+    function validatePasswordLive() {
+      const pwd = document.getElementById('authPassword').value;
+      const hasLetters = (pwd.match(/[a-zA-Z]/g) || []).length >= 6;
+      const hasNum = /[0-9]/.test(pwd);
+      const hasSym = /[^a-zA-Z0-9]/.test(pwd);
+      document.getElementById('ruleLen').className = hasLetters ? 'text-emerald-600 font-bold' : 'text-slate-500';
+      document.getElementById('ruleNum').className = hasNum ? 'text-emerald-600 font-bold' : 'text-slate-500';
+      document.getElementById('ruleSym').className = hasSym ? 'text-emerald-600 font-bold' : 'text-slate-500';
+      return hasLetters && hasNum && hasSym;
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pwd = document.getElementById('authPassword').value;
+      const err = document.getElementById('authError');
+
+      if (authMode === 'register' && !validatePasswordLive()) {
+        err.textContent = 'Password needs at least 6 letters, 1 number, and 1 symbol.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      const name = authMode === 'register' ? (document.getElementById('regName').value.trim() || email.split('@')[0]) : email.split('@')[0];
+      const avatar = authMode === 'register' ? document.getElementById('regAvatar').value : '🦊';
+
+      saveUserSession({ email, name, avatar, xp: 50, owned: [], equipped: '' });
+    }
+
+    function openGooglePicker() {
+      document.getElementById('googleModal').classList.remove('hidden');
+      document.getElementById('googleModal').classList.add('flex');
+    }
+
+    function closeGooglePicker() {
+      document.getElementById('googleModal').classList.add('hidden');
+      document.getElementById('googleModal').classList.remove('flex');
+    }
+
+    function loginWithGoogle(email, name, avatar) {
+      closeGooglePicker();
+      saveUserSession({ email: email.toLowerCase(), name, avatar, xp: 100, owned: ['crown'], equipped: email.toLowerCase() === 'fielaurakeel@gmail.com' ? '👑' : '' });
+    }
+
+    function loginCustomGoogle() {
+      const email = document.getElementById('customGoogleEmail').value.trim();
+      if (!email) return;
+      loginWithGoogle(email, email.split('@')[0], '🦊');
+    }
+
+    function continueAsGuest() {
+      saveUserSession({ email: 'guest@play2study.app', name: 'Guest Learner', avatar: '🦊', xp: 50, owned: [], equipped: '' });
+    }
+
+    function saveUserSession(userObj) {
+      const existing = JSON.parse(localStorage.getItem('p2s_profile_' + userObj.email) || 'null');
+      currentUser = existing || userObj;
+      localStorage.setItem('p2s_user', JSON.stringify(currentUser));
+      localStorage.setItem('p2s_profile_' + currentUser.email, JSON.stringify(currentUser));
+      document.getElementById('authModal').classList.add('hidden');
+      updateUserUI();
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('p2s_user');
+      currentUser = null;
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function updateUserUI() {
+      if (!currentUser) return;
+      document.getElementById('headerUserName').textContent = currentUser.name;
+      document.getElementById('headerXP').textContent = currentUser.xp;
+      document.getElementById('shopXP').textContent = currentUser.xp;
+      document.getElementById('headerAvatarDisplay').textContent = currentUser.avatar + (currentUser.equipped || '');
+      const isAdmin = currentUser.email === 'fielaurakeel@gmail.com';
+      document.getElementById('adminNavBtn').classList.toggle('hidden', !isAdmin);
+    }
+
+    function addXP(amount) {
+      if (!currentUser) return;
+      currentUser.xp += amount;
+      localStorage.setItem('p2s_user', JSON.stringify(currentUser));
+      localStorage.setItem('p2s_profile_' + currentUser.email, JSON.stringify(currentUser));
+      updateUserUI();
+    }
+
+    function getWordTranslation(key, langCode) {
+      const entry = DICT[key];
+      if (!entry) return key;
+      return entry[langCode] || entry['en'];
+    }
+
+    function renderStory() {
+      const storyIdx = parseInt(document.getElementById('storySelect').value);
+      const natLang = document.getElementById('nativeLangSelect').value;
+      const tarLang = document.getElementById('targetLangSelect').value;
+      const story = STORIES[storyIdx];
+      document.getElementById('storyTitle').textContent = story.title;
+      document.getElementById('pageIndicator').textContent = `Page ${currentPage + 1} / ${story.pages.length}`;
+
+      const tokens = story.pages[currentPage];
+      const html = tokens.map(tok => {
+        if (tok.startsWith('{') && tok.endsWith('}')) {
+          const key = tok.slice(1, -1);
+          const targetWord = getWordTranslation(key, tarLang);
+          const nativeWord = getWordTranslation(key, natLang);
+          return `<button onclick="inspectWord('${targetWord.replace(/'/g, "\'")}', '${nativeWord.replace(/'/g, "\'")}')" class="mx-1 px-2 py-0.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 font-extrabold text-amber-950 border-b-2 border-amber-500 transition">${targetWord}</button>`;
+        }
+        return `<span>${tok}</span>`;
+      }).join(' ');
+
+      document.getElementById('readerBox').innerHTML = html;
+      document.getElementById('wordTooltip').classList.add('hidden');
+      renderFlashcard();
+      renderMatchGame();
+    }
+
+    function inspectWord(target, native) {
+      lastSelectedWord = target;
+      document.getElementById('ttTarget').textContent = target;
+      document.getElementById('ttNative').textContent = native;
+      document.getElementById('wordTooltip').classList.remove('hidden');
+      speakWord();
+    }
+
+    function speakWord() {
+      if (!lastSelectedWord || !('speechSynthesis' in window)) return;
+      const tarLang = document.getElementById('targetLangSelect').value;
+      const langObj = LANGUAGES.find(l => l.code === tarLang);
+      const u = new SpeechSynthesisUtterance(lastSelectedWord);
+      u.lang = langObj ? langObj.speech : 'en-US';
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakCurrentPage() {
+      if (!('speechSynthesis' in window)) return;
+      const text = document.getElementById('readerBox').innerText;
+      const u = new SpeechSynthesisUtterance(text);
+      window.speechSynthesis.speak(u);
+    }
+
+    function changePage(delta) {
+      const story = STORIES[parseInt(document.getElementById('storySelect').value)];
+      currentPage = (currentPage + delta + story.pages.length) % story.pages.length;
+      renderStory();
+    }
+
+    function completePageXP() {
+      addXP(15);
+      changePage(1);
+    }
+
+    // Games
+    function switchGameTab(tab) {
+      document.getElementById('flashcardView').classList.toggle('hidden', tab !== 'flash');
+      document.getElementById('matchView').classList.toggle('hidden', tab !== 'match');
+      document.getElementById('gameTabFlash').className = tab === 'flash' ? 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold' : 'px-4 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold';
+      document.getElementById('gameTabMatch').className = tab === 'match' ? 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold' : 'px-4 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold';
+    }
+
+    function renderFlashcard() {
+      const keys = Object.keys(DICT);
+      const key = keys[fcIndex % keys.length];
+      const tarLang = document.getElementById('targetLangSelect').value;
+      const natLang = document.getElementById('nativeLangSelect').value;
+      document.getElementById('fcLabel').textContent = fcFlipped ? 'Native Translation' : 'Target Word (Tap to flip)';
+      document.getElementById('fcWord').textContent = fcFlipped ? getWordTranslation(key, natLang) : getWordTranslation(key, tarLang);
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      renderFlashcard();
+    }
+
+    function nextFlashcard(known) {
+      if (known) addXP(10);
+      fcIndex++;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    let selectedMatch = null;
+    function renderMatchGame() {
+      const tarLang = document.getElementById('targetLangSelect').value;
+      const natLang = document.getElementById('nativeLangSelect').value;
+      const keys = ['coffee', 'book', 'sun', 'dog'];
+      const grid = document.getElementById('matchGrid');
+      grid.innerHTML = '';
+      document.getElementById('matchFeedback').textContent = '';
+      keys.forEach(k => {
+        const tWord = getWordTranslation(k, tarLang);
+        const nWord = getWordTranslation(k, natLang);
+        grid.innerHTML += `<button onclick="selectMatchItem(this, '${k}', 't')" class="p-3 rounded-xl border-2 border-purple-100 hover:border-purple-400 font-bold text-sm bg-purple-50/40">${tWord}</button>`;
+        grid.innerHTML += `<button onclick="selectMatchItem(this, '${k}', 'n')" class="p-3 rounded-xl border-2 border-sky-100 hover:border-sky-400 font-semibold text-sm bg-sky-50/40">${nWord}</button>`;
+      });
+    }
+
+    function selectMatchItem(btn, key, side) {
+      if (btn.disabled) return;
+      if (!selectedMatch) {
+        selectedMatch = { btn, key, side };
+        btn.classList.add('ring-2', 'ring-amber-400');
+      } else {
+        if (selectedMatch.key === key && selectedMatch.side !== side) {
+          btn.disabled = true;
+          selectedMatch.btn.disabled = true;
+          btn.classList.add('opacity-40', 'bg-emerald-100');
+          selectedMatch.btn.classList.add('opacity-40', 'bg-emerald-100');
+          document.getElementById('matchFeedback').textContent = 'Great match! +5 XP';
+          addXP(5);
+        }
+        selectedMatch.btn.classList.remove('ring-2', 'ring-amber-400');
+        selectedMatch = null;
+      }
+    }
+
+    // Shop
+    function openShopModal() {
+      document.getElementById('shopModal').classList.remove('hidden');
+      document.getElementById('shopModal').classList.add('flex');
+      renderShopItems();
+    }
+
+    function closeShopModal() {
+      document.getElementById('shopModal').classList.add('hidden');
+      document.getElementById('shopModal').classList.remove('flex');
+    }
+
+    function setPetAnimal(animal) {
+      if (!currentUser) return;
+      currentUser.avatar = animal;
+      saveUserSession(currentUser);
+    }
+
+    function renderShopItems() {
+      const grid = document.getElementById('shopItemsGrid');
+      grid.innerHTML = ACCESSORIES.map(item => {
+        const owned = currentUser && currentUser.owned.includes(item.id);
+        const equipped = currentUser && currentUser.equipped === item.emoji;
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl border border-slate-100 bg-slate-50">
+            <div class="font-bold text-sm">${item.name}</div>
+            <div class="flex gap-1.5">
+              ${owned
+                ? `<button onclick="equipAccessory('${item.emoji}')" class="px-3 py-1.5 rounded-xl ${equipped ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'} text-xs font-bold">${equipped ? 'Equipped' : 'Wear'}</button>`
+                : `<button onclick="buyAccessory('${item.id}', ${item.price}, '${item.emoji}')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">${item.price} XP</button>
+                   <button onclick="watchAdForAccessory('${item.id}', '${item.emoji}')" class="px-2.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold">📺 Ad</button>`
+              }
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function buyAccessory(id, price, emoji) {
+      if (!currentUser || currentUser.xp < price) {
+        alert('Not enough XP! Complete a story page or watch a quick ad.');
+        return;
+      }
+      currentUser.xp -= price;
+      currentUser.owned.push(id);
+      currentUser.equipped = emoji;
+      saveUserSession(currentUser);
+      renderShopItems();
+    }
+
+    function watchAdForAccessory(id, emoji) {
+      const adBox = document.getElementById('adSimulation');
+      adBox.classList.remove('hidden');
+      let sec = 5;
+      document.getElementById('adTimer').textContent = sec;
+      const interval = setInterval(() => {
+        sec--;
+        document.getElementById('adTimer').textContent = sec;
+        if (sec <= 0) {
+          clearInterval(interval);
+          adBox.classList.add('hidden');
+          currentUser.owned.push(id);
+          currentUser.equipped = emoji;
+          saveUserSession(currentUser);
+          renderShopItems();
+        }
+      }, 1000);
+    }
+
+    function equipAccessory(emoji) {
+      currentUser.equipped = currentUser.equipped === emoji ? '' : emoji;
+      saveUserSession(currentUser);
+      renderShopItems();
+    }
+
+    // Support & Admin
+    function toggleSupportMenu() {
+      document.getElementById('supportMenu').classList.toggle('hidden');
+    }
+
+    function openSupportModal(type, loc = 'Floating Support') {
+      supportType = type;
+      supportLocation = loc;
+      document.getElementById('supportMenu').classList.add('hidden');
+      document.getElementById('supportModalTitle').textContent = type === 'idea' ? '💡 Jaga ideed' : '⚠️ Teata probleemist';
+      document.getElementById('supportModal').classList.remove('hidden');
+      document.getElementById('supportModal').classList.add('flex');
+    }
+
+    function closeSupportModal() {
+      document.getElementById('supportModal').classList.add('hidden');
+      document.getElementById('supportModal').classList.remove('flex');
+    }
+
+    function submitSupportReport() {
+      const text = document.getElementById('supportText').value.trim();
+      if (!text) return;
+      const reports = JSON.parse(localStorage.getItem('p2s_reports') || '[]');
+      const report = {
+        id: Date.now(),
+        type: supportType,
+        location: supportLocation,
+        text,
+        user: currentUser ? currentUser.email : 'Guest',
+        date: new Date().toLocaleString()
+      };
+      reports.unshift(report);
+      localStorage.setItem('p2s_reports', JSON.stringify(reports));
+      document.getElementById('supportText').value = '';
+      closeSupportModal();
+      window.location.href = `mailto:fielaurakeel@gmail.com?subject=${encodeURIComponent('Play2Study: ' + supportType)}&body=${encodeURIComponent(text + '
+
+Asukoht: ' + supportLocation)}`;
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      document.getElementById('adminModal').classList.add('flex');
+      const reports = JSON.parse(localStorage.getItem('p2s_reports') || '[]');
+      const list = document.getElementById('adminReportsList');
+      list.innerHTML = reports.length ? reports.map(r => `
+        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex justify-between items-start gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase ${r.type === 'idea' ? 'text-amber-600' : 'text-rose-600'}">${r.type}</span>
+            <span class="text-xs text-slate-400 ml-2">${r.date} (${r.location})</span>
+            <p class="text-xs text-slate-800 mt-1">${r.text}</p>
+          </div>
+          <button onclick="sendReportToAI('${r.text.replace(/'/g, "\'")}', '${r.location}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">✨ Saada AI-le</button>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">Ühtegi raportit pole veel saabunud.</p>';
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('flex');
+    }
+
+    function sendReportToAI(text, loc) {
+      const cmd = `Palun paranda/täienda Play2Study language äpis (${loc}): ${text}`;
+      navigator.clipboard.writeText(cmd);
+      alert('Käsk on kopeeritud! Kleebi see nüüd Geminile vestlusesse.');
+    }
+
+    function copyAIPrompt() {
+      const val = document.getElementById('aiCustomPrompt').value.trim();
+      if (!val) return;
+      navigator.clipboard.writeText(`Play2Study language täiendus: ${val}`);
+      alert('Käsk kopeeritud! Kleebi see nüüd Geminile.');
+    }
+
+    function openPrivacyModal() {
+      document.getElementById('privacyModal').classList.remove('hidden');
+      document.getElementById('privacyModal').classList.add('flex');
+    }
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

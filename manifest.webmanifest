@@ -1,0 +1,31 @@
+{
+  "id": "play2study-language",
+  "name": "Play2Study language",
+  "short_name": "Play2Study",
+  "description": "Play2Study language is a gamified language learning app featuring Diglot Weave reading, flashcards, puzzles, avatar customization, and interactive practice across 20 languages and Estonian.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7ed",
+  "theme_color": "#f97316",
+  "lang": "en",
+  "categories": [
+    "education",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
