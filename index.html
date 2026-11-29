@@ -76,6 +76,12 @@
         </div>
 
         <div class="flex items-center gap-2 relative">
+          <!-- Admin button visible ONLY on this device when device admin mode is active -->
+          <button id="btnAdminDevice" type="button"
+            class="hidden px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-extrabold shadow-sm cursor-pointer">
+            🛡️ Admin
+          </button>
+
           <!-- Nature background music mute/unmute button right on the main screen -->
           <button id="btnToggleAudio" type="button"
             class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold border border-emerald-300 cursor-pointer">
@@ -112,4 +118,889 @@
     </header>
 
     <!-- INNER CONTENT -->
-    <main class="max-w-5xl w-full mx-auto px-4 py-
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+
+      <!-- DEVICE-ONLY ADMIN PANEL (HIDDEN FOR NORMAL USERS) -->
+      <section id="panelAdminOnly" class="hidden bg-slate-900 text-white rounded-3xl p-6 shadow-xl border-2 border-amber-400/50 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-amber-300">🛡️ Admin töölaud (ainult see seade)</h2>
+            <p class="text-xs text-slate-300">Seadme oleku, XP ja salvestatud sõnumite ülevaade</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnAdminAddXP" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">+500 XP</button>
+            <button id="btnCloseAdminOnly" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold cursor-pointer">Sulge ✕</button>
+          </div>
+        </div>
+        <div id="adminSummaryBox" class="p-3.5 rounded-2xl bg-slate-800 text-xs space-y-1"></div>
+        <div id="adminMessagesBox" class="p-3.5 rounded-2xl bg-slate-800 text-xs space-y-1"></div>
+      </section>
+
+      <!-- LANGUAGE & READING TOPIC SELECTION -->
+      <section class="bg-white/95 rounded-3xl p-5 shadow-md border-2 border-orange-100 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="learnLangSelect" data-i18n="choose_language" class="block text-xs font-extrabold uppercase text-slate-500 mb-1.5">
+              Vali keel, mida soovid õppida
+            </label>
+            <select id="learnLangSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm"></select>
+          </div>
+
+          <div>
+            <label for="topicSelect" data-i18n="choose_topic" class="block text-xs font-extrabold uppercase text-slate-500 mb-1.5">
+              Vali tekst, mida lugeda
+            </label>
+            <select id="topicSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm"></select>
+          </div>
+        </div>
+
+        <p id="ageRuleNote" class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl"></p>
+      </section>
+
+      <!-- READING ARTICLE VIEW -->
+      <section class="bg-white/95 rounded-3xl p-6 shadow-md border-2 border-sky-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="topicBadge" data-i18n="reading_badge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">Lugemistekst</span>
+            <h2 id="articleTitle" class="text-xl font-extrabold text-slate-900 mt-1.5"></h2>
+          </div>
+          <button id="btnCompleteReading" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+            +100 XP
+          </button>
+        </div>
+
+        <div id="articleLockedBox" class="hidden p-5 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-900 text-sm font-bold"></div>
+
+        <div id="articleBodyBox" class="p-5 rounded-2xl bg-gradient-to-br from-amber-50/70 via-white to-sky-50/70 border border-slate-200 text-sm sm:text-base leading-relaxed text-slate-800 space-y-3"></div>
+      </section>
+
+      <!-- SUBGROUP 1: AVATAR PERSONALIZATION & SHOP -->
+      <section id="panelAvatar" class="bg-white/95 rounded-3xl p-6 shadow-md border-2 border-pink-100 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 data-i18n="avatar_title" class="text-lg font-extrabold text-slate-900">1. Avatar ja aksessuaarid</h2>
+            <p data-i18n="avatar_desc" class="text-xs text-slate-500">Tavalised esemed on tasuta. Uue aksessuaari hind on 500 XP ja riietele saad valida värvi.</p>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+            XP: <span id="shopXPDisplay">500</span>
+          </span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-orange-50 via-pink-50 to-indigo-50 border border-orange-200 flex items-center gap-4">
+          <div id="avatarPreviewBox" class="w-20 h-20 rounded-2xl bg-white shadow flex flex-col items-center justify-center border-2 border-orange-200">
+            <span id="previewHat" class="text-base leading-none h-4"></span>
+            <span id="previewAnimal" class="text-4xl leading-none my-0.5">🦊</span>
+            <span id="previewOutfit" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800">T-särk</span>
+          </div>
+          <div>
+            <div id="previewTitle" class="font-extrabold text-base text-slate-900">Sõber</div>
+            <div id="previewStatusText" class="text-xs text-slate-600 mt-0.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <div data-i18n="choose_animal" class="text-xs font-extrabold uppercase text-slate-500 mb-2">Vali loomake</div>
+          <div id="animalPicker" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <div data-i18n="choose_clothing_color" class="text-xs font-extrabold uppercase text-slate-500 mb-2">Riided ja värvivalik</div>
+          <div id="clothingPicker" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div>
+          <div data-i18n="items_shop" class="text-xs font-extrabold uppercase text-slate-500 mb-2">Esemed ja uued aksessuaarid</div>
+          <div id="itemsShopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- SUBGROUP 2: FAQ -->
+      <section id="panelFaq" class="hidden bg-white/95 rounded-3xl p-6 shadow-md border-2 border-sky-100 space-y-3">
+        <h2 data-i18n="sub_faq" class="text-lg font-extrabold text-slate-900">2. Korduma kippuvad küsimused</h2>
+        <div id="faqContent" class="space-y-2.5 text-sm"></div>
+      </section>
+
+      <!-- SUBGROUP 3: SUPPORT -->
+      <section id="panelSupport" class="hidden bg-white/95 rounded-3xl p-6 shadow-md border-2 border-indigo-100 space-y-4">
+        <h2 data-i18n="sub_support" class="text-lg font-extrabold text-slate-900">3. Support</h2>
+        <p id="supportResponseNote" class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-bold text-indigo-950"></p>
+        <textarea id="supportInput" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm bg-white"></textarea>
+        <button id="btnSubmitSupport" type="button" data-i18n="send_support" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
+          Saada
+        </button>
+        <div id="supportSentList" class="space-y-2"></div>
+      </section>
+
+      <!-- SUBGROUP 4: PERSONAL INTRO & SUPPORT LINK ("Toeta") -->
+      <section id="panelIntro" class="hidden bg-white/95 rounded-3xl p-6 shadow-md border-2 border-emerald-100 space-y-4">
+        <h2 data-i18n="sub_intro" class="text-lg font-extrabold text-slate-900">4. Tutvustus</h2>
+        <p id="personalIntroText" class="text-sm leading-relaxed text-slate-800 bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl"></p>
+        <div>
+          <button id="btnSupportLink" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow cursor-pointer">
+            Toeta
+          </button>
+        </div>
+        <div id="donationAmountBox" class="hidden p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 space-y-3">
+          <div id="donationChooseLabel" class="text-xs font-extrabold text-amber-900">Vali toetussumma:</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-amount="2 €" class="donate-amt px-3.5 py-2 rounded-xl bg-white border border-amber-300 font-extrabold text-xs text-slate-800 hover:bg-amber-100 cursor-pointer">2 €</button>
+            <button type="button" data-amount="5 €" class="donate-amt px-3.5 py-2 rounded-xl bg-white border border-amber-300 font-extrabold text-xs text-slate-800 hover:bg-amber-100 cursor-pointer">5 €</button>
+            <button type="button" data-amount="10 €" class="donate-amt px-3.5 py-2 rounded-xl bg-white border border-amber-300 font-extrabold text-xs text-slate-800 hover:bg-amber-100 cursor-pointer">10 €</button>
+            <button type="button" data-amount="25 €" class="donate-amt px-3.5 py-2 rounded-xl bg-white border border-amber-300 font-extrabold text-xs text-slate-800 hover:bg-amber-100 cursor-pointer">25 €</button>
+          </div>
+          <p id="donationSelectedMsg" class="text-xs font-bold text-emerald-700"></p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        // Device-only admin flag helper: on your device you can enable it once via console:
+        // localStorage.setItem('p2s_my_device_admin', '1')
+        // or by tapping the top-left avatar 7 times within 3 seconds.
+        function isMyDeviceAdmin() {
+          return localStorage.getItem('p2s_my_device_admin') === '1';
+        }
+
+        const LANGUAGES = [
+          { code: 'et', name: 'Eesti', speech: 'et-EE' },
+          { code: 'en', name: 'English', speech: 'en-US' },
+          { code: 'es', name: 'Español', speech: 'es-ES' },
+          { code: 'de', name: 'Deutsch', speech: 'de-DE' },
+          { code: 'fr', name: 'Français', speech: 'fr-FR' },
+          { code: 'fi', name: 'Suomi', speech: 'fi-FI' },
+          { code: 'sv', name: 'Svenska', speech: 'sv-SE' }
+        ];
+
+        const UI_TEXT = {
+          et: {
+            choose_language: 'Vali keel, mida soovid õppida',
+            choose_topic: 'Vali tekst, mida lugeda',
+            reading_badge: 'Lugemistekst',
+            sub_avatar: '1. Avatar',
+            sub_faq: '2. Korduma kippuvad küsimused',
+            sub_support: '3. Support',
+            sub_intro: '4. Tutvustus',
+            avatar_title: '1. Avatar ja aksessuaarid',
+            avatar_desc: 'Tavalised esemed on tasuta. Uue aksessuaari hind on 500 XP ja riietele saad valida värvi.',
+            choose_animal: 'Vali loomake',
+            choose_clothing_color: 'Riided ja värvivalik',
+            items_shop: 'Esemed ja uued aksessuaarid (500 XP)',
+            send_support: 'Saada',
+            support_note: 'Reageerime nii kiiresti kui saame, aga mitte hiljem kui kolme päeva jooksul.',
+            intro_text: 'Tere tulemast. See äpp sai loodud puhtalt õppimiseks. Ei leidnud endale sobivat äppi ja otsistasin prrovida see ise ehitada. Teen seda töö kõrvalt ja omade vahenditega nii et alati on toetus teretulnud.',
+            support_btn: 'Toeta',
+            choose_amount: 'Vali toetussumma:',
+            amount_chosen: 'Valitud summa: ',
+            age_note: 'Alla 9-aastastele on Maailmasõda 1, Maailmasõda 2 ja Pearl Harbor suletud.',
+            locked_prefix: 'Ligipääs suletud alla 9-aastastele (valitud number: ',
+            need_500_xp: 'Selle uue eseme jaoks on vaja 500 XP-d.',
+            sound_on: '🌿🔊 Heli sees',
+            sound_off: '🌿🔇 Vaigistatud',
+            tshirt: 'T-särk',
+            hoodie: 'Pusa',
+            free_label: 'Tasuta',
+            equipped_label: 'Peal',
+            wear_label: 'Pane peale'
+          },
+          en: {
+            choose_language: 'Choose the language you want to learn',
+            choose_topic: 'Choose the text to read',
+            reading_badge: 'Reading Text',
+            sub_avatar: '1. Avatar',
+            sub_faq: '2. Frequently Asked Questions',
+            sub_support: '3. Support',
+            sub_intro: '4. About',
+            avatar_title: '1. Avatar & Accessories',
+            avatar_desc: 'Basic items are free. New accessories cost 500 XP and clothing comes in colors.',
+            choose_animal: 'Choose animal buddy',
+            choose_clothing_color: 'Clothing & Color Choices',
+            items_shop: 'Items & New Accessories (500 XP)',
+            send_support: 'Send',
+            support_note: 'We respond as fast as we can, but no later than within 3 days.',
+            intro_text: 'Tere tulemast. See äpp sai loodud puhtalt õppimiseks. Ei leidnud endale sobivat äppi ja otsistasin prrovida see ise ehitada. Teen seda töö kõrvalt ja omade vahenditega nii et alati on toetus teretulnud.',
+            support_btn: 'Toeta',
+            choose_amount: 'Choose support amount:',
+            amount_chosen: 'Selected amount: ',
+            age_note: 'World War 1, World War 2, and Pearl Harbor are locked under age 9.',
+            locked_prefix: 'Access locked under age 9 (selected number: ',
+            need_500_xp: 'You need 500 XP for this new item.',
+            sound_on: '🌿🔊 Sound On',
+            sound_off: '🌿🔇 Muted',
+            tshirt: 'T-Shirt',
+            hoodie: 'Hoodie',
+            free_label: 'Free',
+            equipped_label: 'Equipped',
+            wear_label: 'Wear'
+          }
+        };
+
+        function getLocale(code) {
+          return UI_TEXT[code] || UI_TEXT.et;
+        }
+
+        const TOPICS = [
+          {
+            id: 'cars',
+            minAge: 1,
+            et: {
+              title: 'Autode ajalugu',
+              paragraphs: [
+                'Esimesed iseliikuvad sõidukid kasutasid aurujõudu juba 18. sajandil, kuid 19. sajandi lõpus tulid kasutusele bensiini- ja elektrimootoriga autod.',
+                '1886. aastal esitles Karl Benz patenti kolmerattalisele mootorvankrile, mida peetakse üheks esimeseks tänapäevaseks autoks.',
+                '20. sajandil muutis konveiertootmine autod igapäevaseks transpordivahendiks ning viis hiljem turvalisuse ja elektriautode arenguni.'
+              ]
+            },
+            en: {
+              title: 'History of Cars',
+              paragraphs: [
+                'Early self-propelled vehicles used steam in the 18th century, while gasoline and electric cars emerged in the late 19th century.',
+                'In 1886, Karl Benz patented a three-wheeled motor wagon widely considered one of the first modern automobiles.',
+                'In the 20th century, assembly-line production made cars everyday transport and led to modern safety and electric vehicles.'
+              ]
+            }
+          },
+          {
+            id: 'computers',
+            minAge: 1,
+            et: {
+              title: 'Arvutite ajalugu',
+              paragraphs: [
+                'Varased mehaanilised arvutusmasinad aitasid teha arvutusi kiiremini kui käsitsi.',
+                '20. sajandi keskel tulid elektronlampidel põhinevad arvutid, millele järgnesid transistorid, mikroskeemid ja personaalarvutid.',
+                'Tänapäeval mahuvad võimsad arvutid nutitelefonidesse ja ühendavad inimesi üle maailma.'
+              ]
+            },
+            en: {
+              title: 'History of Computers',
+              paragraphs: [
+                'Early mechanical calculators helped perform computations faster than by hand.',
+                'Mid-20th-century vacuum-tube computers were followed by transistors, microchips, and personal computers.',
+                'Today, powerful computers fit inside smartphones and connect people worldwide.'
+              ]
+            }
+          },
+          {
+            id: 'ww1',
+            minAge: 9,
+            et: {
+              title: 'Maailmasõda 1',
+              paragraphs: [
+                'Esimene maailmasõda kestis aastatel 1914–1918 ning puudutas paljusid riike peamiselt Euroopas ja mujal maailmas.',
+                'Sõjas kasutati laialdaselt kaevikusõda, tanke, lennukeid ja uut sidetehnikat.',
+                'Sõja järel muutusid riigipiirid ning sündisid mitmed uued iseseisvad riigid, sealhulgas Eesti.'
+              ]
+            },
+            en: {
+              title: 'World War 1',
+              paragraphs: [
+                'World War 1 lasted from 1914 to 1918 and affected many nations primarily in Europe and beyond.',
+                'It saw widespread trench warfare, tanks, aircraft, and new communication systems.',
+                'After the war, borders shifted and several new independent states emerged, including Estonia.'
+              ]
+            }
+          },
+          {
+            id: 'ww2',
+            minAge: 9,
+            et: {
+              title: 'Maailma sõda 2',
+              paragraphs: [
+                'Teine maailmasõda kestis aastatel 1939–1945 ning oli ajaloo suurim relvastatud konflikt.',
+                'Sündmused toimusid korraga Euroopas, Aasias, Vaiksel ookeanil ja Põhja-Aafrikas.',
+                'Pärast 1945. aastat kujunes uus rahvusvaheline kord ja loodi ÜRO.'
+              ]
+            },
+            en: {
+              title: 'World War 2',
+              paragraphs: [
+                'World War 2 lasted from 1939 to 1945 and was the largest armed conflict in history.',
+                'Events unfolded across Europe, Asia, the Pacific, and North Africa.',
+                'After 1945, a new international order formed and the United Nations was founded.'
+              ]
+            }
+          },
+          {
+            id: 'pearl_harbor',
+            minAge: 9,
+            et: {
+              title: 'Pearl Harbor',
+              paragraphs: [
+                '7. detsembril 1941 ründas Jaapani vägi Hawaii saarel asuvat USA Pearl Harbori mereväebaasi.',
+                'Üllatusrünnak põhjustas tõsiseid kahjustusi laevastikule ja lennuväele.',
+                'Järgmisel päeval astus USA ametlikult Teise maailmasõja sündmustesse.'
+              ]
+            },
+            en: {
+              title: 'Pearl Harbor',
+              paragraphs: [
+                'On December 7, 1941, Japanese forces attacked the US naval base at Pearl Harbor in Hawaii.',
+                'The surprise attack caused heavy damage to ships and aircraft.',
+                'The next day, the United States formally entered World War 2.'
+              ]
+            }
+          }
+        ];
+
+        const ANIMALS = ['🦊', '🦉', '🐱', '🐶', '🐼', '🦁'];
+
+        const CLOTHING_OPTIONS = [
+          { id: 'tshirt', icon: '👕' },
+          { id: 'hoodie', icon: '🧥' }
+        ];
+
+        const COLORS = [
+          { name: 'Punane', hex: '#ef4444' },
+          { name: 'Sinine', hex: '#3b82f6' },
+          { name: 'Roheline', hex: '#22c55e' },
+          { name: 'Kollane', hex: '#eab308' },
+          { name: 'Lilla', hex: '#a855f7' }
+        ];
+
+        const SHOP_ITEMS = [
+          { id: 'basic_scarf', etName: 'Tavaline sall', enName: 'Basic Scarf', emoji: '🧣', price: 0 },
+          { id: 'basic_cap', etName: 'Tavaline nokamüts', enName: 'Basic Cap', emoji: '🧢', price: 0 },
+          { id: 'new_crown', etName: 'Kuninglik kroon', enName: 'Royal Crown', emoji: '👑', price: 500 },
+          { id: 'new_glasses', etName: 'Täheprillid', enName: 'Star Glasses', emoji: '🕶️', price: 500 },
+          { id: 'new_wand', etName: 'Võlukepp', enName: 'Magic Wand', emoji: '🪄', price: 500 }
+        ];
+
+        const BLOCKED_TERMS = [
+          'griefer', 'grief', 'troll', 'hacker', 'hax', 'nazi', 'hitler',
+          'putin', 'kurat', 'persse', 'putsi', 'türa', 'loll', 'idiood',
+          'fuck', 'shit', 'bitch', 'asshole', 'retard', 'kill', 'suicide'
+        ];
+
+        function validateFriendlyText(val) {
+          const clean = String(val || '').trim();
+          if (clean.length < 2) {
+            return 'Palun sisesta vähemalt 2 tähemärki.';
+          }
+          const lower = clean.toLowerCase().replace(/\s+/g, '');
+          for (let i = 0; i < BLOCKED_TERMS.length; i++) {
+            if (lower.includes(BLOCKED_TERMS[i])) {
+              return 'Hüüdnimi ja nimi peavad olema sõbralikud (roppused ja griefer-nimed pole lubatud).';
+            }
+          }
+          return '';
+        }
+
+        function esc(s) {
+          return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        const numSel = document.getElementById('numberSelect');
+        for (let n = 1; n <= 100; n++) {
+          const opt = document.createElement('option');
+          opt.value = String(n);
+          opt.textContent = String(n);
+          if (n === 12) opt.selected = true;
+          numSel.appendChild(opt);
+        }
+
+        const langSel = document.getElementById('learnLangSelect');
+        LANGUAGES.forEach(l => {
+          const opt = document.createElement('option');
+          opt.value = l.code;
+          opt.textContent = l.name;
+          langSel.appendChild(opt);
+        });
+
+        const topicSel = document.getElementById('topicSelect');
+        TOPICS.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.et.title + (t.minAge >= 9 ? ' (9+)' : '');
+          topicSel.appendChild(opt);
+        });
+
+        let state = {
+          loggedIn: false,
+          firstName: '',
+          nickname: 'Sõber',
+          chosenNumber: 12,
+          learnLang: 'et',
+          topicId: 'cars',
+          xp: 500,
+          animal: '🦊',
+          clothingType: 'tshirt',
+          clothingColor: 'Sinine',
+          clothingHex: '#3b82f6',
+          ownedItems: ['basic_scarf', 'basic_cap'],
+          equippedAccessory: '',
+          supportMessages: []
+        };
+
+        try {
+          const saved = JSON.parse(localStorage.getItem('p2s_state_v5') || 'null');
+          if (saved && typeof saved === 'object') {
+            state = Object.assign({}, state, saved);
+          }
+        } catch (_) {}
+
+        function saveState() {
+          try {
+            localStorage.setItem('p2s_state_v5', JSON.stringify(state));
+          } catch (_) {}
+        }
+
+        // Secret 7-tap unlock on top-left avatar badge for device admin only
+        let avatarTapCount = 0;
+        let avatarTapTimer = null;
+        document.getElementById('topAvatarBadge').addEventListener('click', function () {
+          avatarTapCount++;
+          if (avatarTapTimer) clearTimeout(avatarTapTimer);
+          avatarTapTimer = setTimeout(() => { avatarTapCount = 0; }, 3000);
+          if (avatarTapCount >= 7) {
+            avatarTapCount = 0;
+            const next = isMyDeviceAdmin() ? '0' : '1';
+            localStorage.setItem('p2s_my_device_admin', next);
+            renderAdminVisibility();
+          }
+        });
+
+        function renderAdminVisibility() {
+          const allowed = isMyDeviceAdmin();
+          const btn = document.getElementById('btnAdminDevice');
+          const panel = document.getElementById('panelAdminOnly');
+          btn.classList.toggle('hidden', !allowed);
+          if (!allowed) {
+            panel.classList.add('hidden');
+          } else {
+            renderAdminContent();
+          }
+        }
+
+        function renderAdminContent() {
+          if (!isMyDeviceAdmin()) return;
+          document.getElementById('adminSummaryBox').innerHTML =
+            '<div>Kasutaja: <strong>' + esc(state.nickname) + '</strong> (' + esc(state.firstName || '-') + ') • Number: <strong>' + Number(state.chosenNumber) + '</strong></div>' +
+            '<div>XP: <strong>' + Number(state.xp) + '</strong> • Keel: <strong>' + esc(state.learnLang) + '</strong></div>';
+
+          document.getElementById('adminMessagesBox').innerHTML =
+            '<div class="font-bold text-amber-300">Salvestatud tagasiside (' + state.supportMessages.length + '):</div>' +
+            (state.supportMessages.length
+              ? state.supportMessages.map(m => '<div>• [' + esc(m.date) + '] ' + esc(m.text) + '</div>').join('')
+              : '<div class="text-slate-400">Teateid pole.</div>');
+        }
+
+        document.getElementById('btnAdminDevice').addEventListener('click', function () {
+          if (!isMyDeviceAdmin()) return;
+          renderAdminContent();
+          document.getElementById('panelAdminOnly').classList.toggle('hidden');
+        });
+
+        document.getElementById('btnCloseAdminOnly').addEventListener('click', function () {
+          document.getElementById('panelAdminOnly').classList.add('hidden');
+        });
+
+        document.getElementById('btnAdminAddXP').addEventListener('click', function () {
+          if (!isMyDeviceAdmin()) return;
+          state.xp = (Number(state.xp) || 0) + 500;
+          saveState();
+          renderHeaderAndShop();
+          renderAdminContent();
+        });
+
+        // Nature background sound via Web Audio API
+        let audioCtx = null;
+        let soundOn = true;
+        let chimeTimer = null;
+
+        function startNatureAudio() {
+          try {
+            if (!soundOn) return;
+            if (!audioCtx) {
+              const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+              if (!AudioContextClass) return;
+              audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume().catch(() => {});
+            }
+            if (!chimeTimer) {
+              const notes = [261.63, 329.63, 392.0, 523.25];
+              let step = 0;
+              chimeTimer = setInterval(() => {
+                if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(notes[step % notes.length], now);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.025, now + 0.6);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 2.9);
+                step++;
+              }, 3500);
+            }
+          } catch (_) {}
+        }
+
+        function updateAudioButton() {
+          const loc = getLocale(state.learnLang);
+          const btn = document.getElementById('btnToggleAudio');
+          btn.textContent = soundOn ? loc.sound_on : loc.sound_off;
+        }
+
+        document.getElementById('btnToggleAudio').addEventListener('click', function () {
+          soundOn = !soundOn;
+          if (soundOn) {
+            startNatureAudio();
+          } else if (audioCtx && audioCtx.state === 'running') {
+            audioCtx.suspend().catch(() => {});
+          }
+          updateAudioButton();
+        });
+
+        document.addEventListener('pointerdown', function () {
+          if (state.loggedIn && soundOn) {
+            startNatureAudio();
+          }
+        }, { passive: true });
+
+        document.querySelectorAll('.preset-nick').forEach(btn => {
+          btn.addEventListener('click', function () {
+            document.getElementById('nicknameInput').value = this.getAttribute('data-preset-nick') || '';
+          });
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const fn = (document.getElementById('firstNameInput').value || '').trim();
+          const nn = (document.getElementById('nicknameInput').value || '').trim();
+          const num = parseInt(document.getElementById('numberSelect').value, 10) || 1;
+          const errEl = document.getElementById('loginError');
+
+          const err1 = validateFriendlyText(fn);
+          const err2 = validateFriendlyText(nn);
+          if (err1 || err2) {
+            errEl.textContent = err1 || err2;
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          errEl.classList.add('hidden');
+          state.loggedIn = true;
+          state.firstName = fn;
+          state.nickname = nn;
+          state.chosenNumber = num;
+          saveState();
+          startNatureAudio();
+          showInnerScreen();
+        });
+
+        function showInnerScreen() {
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('innerApp').classList.remove('hidden');
+          langSel.value = state.learnLang || 'et';
+          topicSel.value = state.topicId || 'cars';
+          renderAll();
+        }
+
+        document.getElementById('btnThreeDots').addEventListener('click', function (e) {
+          e.stopPropagation();
+          document.getElementById('threeDotsMenu').classList.toggle('hidden');
+        });
+        document.addEventListener('click', function () {
+          document.getElementById('threeDotsMenu').classList.add('hidden');
+        });
+
+        function openSubgroup(panelId) {
+          ['panelAvatar', 'panelFaq', 'panelSupport', 'panelIntro'].forEach(id => {
+            document.getElementById(id).classList.toggle('hidden', id !== panelId);
+          });
+          document.getElementById('threeDotsMenu').classList.add('hidden');
+          document.getElementById(panelId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        document.getElementById('menuSubAvatar').addEventListener('click', () => openSubgroup('panelAvatar'));
+        document.getElementById('menuSubFaq').addEventListener('click', () => openSubgroup('panelFaq'));
+        document.getElementById('menuSubSupport').addEventListener('click', () => openSubgroup('panelSupport'));
+        document.getElementById('menuSubIntro').addEventListener('click', () => openSubgroup('panelIntro'));
+
+        langSel.addEventListener('change', function () {
+          state.learnLang = this.value;
+          saveState();
+          renderAll();
+        });
+
+        topicSel.addEventListener('change', function () {
+          state.topicId = this.value;
+          saveState();
+          renderReading();
+        });
+
+        document.getElementById('btnCompleteReading').addEventListener('click', function () {
+          state.xp = (Number(state.xp) || 0) + 100;
+          saveState();
+          renderHeaderAndShop();
+          renderAdminContent();
+        });
+
+        document.getElementById('btnSubmitSupport').addEventListener('click', function () {
+          const inp = document.getElementById('supportInput');
+          const txt = (inp.value || '').trim();
+          if (!txt) return;
+          state.supportMessages.unshift({
+            text: txt,
+            date: new Date().toLocaleDateString('et-EE')
+          });
+          inp.value = '';
+          saveState();
+          renderSupport();
+          renderAdminContent();
+        });
+
+        document.getElementById('btnSupportLink').addEventListener('click', function () {
+          document.getElementById('donationAmountBox').classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.donate-amt').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const loc = getLocale(state.learnLang);
+            const amt = this.getAttribute('data-amount') || '';
+            document.getElementById('donationSelectedMsg').textContent = loc.amount_chosen + amt;
+          });
+        });
+
+        function renderTopicOptionsText() {
+          const useEn = state.learnLang === 'en';
+          Array.from(topicSel.options).forEach(opt => {
+            const t = TOPICS.find(item => item.id === opt.value);
+            if (t) {
+              const title = useEn ? t.en.title : t.et.title;
+              opt.textContent = title + (t.minAge >= 9 ? ' (9+)' : '');
+            }
+          });
+        }
+
+        function renderHeaderAndShop() {
+          const loc = getLocale(state.learnLang);
+          document.getElementById('topAvatarBadge').textContent = state.animal;
+          document.getElementById('topUserSummary').textContent =
+            state.nickname + (state.firstName ? ' (' + state.firstName + ')' : '') + ' • #' + state.chosenNumber;
+          document.getElementById('topXP').textContent = String(state.xp);
+          document.getElementById('shopXPDisplay').textContent = String(state.xp);
+
+          document.getElementById('previewHat').textContent = state.equippedAccessory || '';
+          document.getElementById('previewAnimal').textContent = state.animal;
+          const outBadge = document.getElementById('previewOutfit');
+          const cLabel = state.clothingType === 'hoodie' ? loc.hoodie : loc.tshirt;
+          outBadge.textContent = cLabel + ' • ' + state.clothingColor;
+          outBadge.style.backgroundColor = state.clothingHex;
+          outBadge.style.color = '#ffffff';
+
+          document.getElementById('previewTitle').textContent = state.nickname;
+          document.getElementById('previewStatusText').textContent =
+            state.animal + ' • ' + cLabel + ' (' + state.clothingColor + ')' +
+            (state.equippedAccessory ? ' • ' + state.equippedAccessory : '');
+        }
+
+        function renderReading() {
+          const loc = getLocale(state.learnLang);
+          const useEn = state.learnLang === 'en';
+          renderTopicOptionsText();
+          document.getElementById('ageRuleNote').textContent = loc.age_note;
+
+          const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+          topicSel.value = topic.id;
+          const content = useEn ? topic.en : topic.et;
+          document.getElementById('articleTitle').textContent = content.title;
+
+          const locked = Number(state.chosenNumber) < Number(topic.minAge);
+          const lockedBox = document.getElementById('articleLockedBox');
+          const bodyBox = document.getElementById('articleBodyBox');
+
+          if (locked) {
+            lockedBox.classList.remove('hidden');
+            bodyBox.classList.add('hidden');
+            lockedBox.textContent = loc.locked_prefix + state.chosenNumber + ').';
+          } else {
+            lockedBox.classList.add('hidden');
+            bodyBox.classList.remove('hidden');
+            bodyBox.innerHTML = content.paragraphs.map(p => '<p>' + esc(p) + '</p>').join('');
+          }
+        }
+
+        function renderAvatarAndShop() {
+          const loc = getLocale(state.learnLang);
+          const useEn = state.learnLang === 'en';
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (loc[key]) el.textContent = loc[key];
+          });
+          document.getElementById('btnSupportLink').textContent = loc.support_btn;
+          document.getElementById('donationChooseLabel').textContent = loc.choose_amount;
+          document.getElementById('supportResponseNote').textContent = loc.support_note;
+          document.getElementById('personalIntroText').textContent = loc.intro_text;
+
+          const aWrap = document.getElementById('animalPicker');
+          aWrap.innerHTML = '';
+          ANIMALS.forEach(em => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'px-3.5 py-2 rounded-xl border text-xl cursor-pointer ' +
+              (state.animal === em ? 'bg-orange-100 border-orange-500' : 'bg-white border-slate-200');
+            b.textContent = em;
+            b.addEventListener('click', function () {
+              state.animal = em;
+              saveState();
+              renderHeaderAndShop();
+              renderAvatarAndShop();
+            });
+            aWrap.appendChild(b);
+          });
+
+          const cWrap = document.getElementById('clothingPicker');
+          cWrap.innerHTML = '';
+          CLOTHING_OPTIONS.forEach(cl => {
+            const labelText = cl.id === 'hoodie' ? loc.hoodie : loc.tshirt;
+            const card = document.createElement('div');
+            card.className = 'p-3.5 rounded-2xl border bg-slate-50 space-y-2 ' +
+              (state.clothingType === cl.id ? 'border-orange-400' : 'border-slate-200');
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between';
+            const btnType = document.createElement('button');
+            btnType.type = 'button';
+            btnType.className = 'font-extrabold text-sm text-slate-800 cursor-pointer';
+            btnType.textContent = cl.icon + ' ' + labelText;
+            btnType.addEventListener('click', function () {
+              state.clothingType = cl.id;
+              saveState();
+              renderHeaderAndShop();
+              renderAvatarAndShop();
+            });
+            topRow.appendChild(btnType);
+            card.appendChild(topRow);
+
+            const colorRow = document.createElement('div');
+            colorRow.className = 'flex flex-wrap gap-1.5';
+            COLORS.forEach(col => {
+              const cBtn = document.createElement('button');
+              cBtn.type = 'button';
+              cBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-white cursor-pointer border ' +
+                (state.clothingType === cl.id && state.clothingColor === col.name ? 'ring-2 ring-slate-900 border-white' : 'border-transparent opacity-85');
+              cBtn.style.backgroundColor = col.hex;
+              cBtn.textContent = col.name;
+              cBtn.addEventListener('click', function () {
+                state.clothingType = cl.id;
+                state.clothingColor = col.name;
+                state.clothingHex = col.hex;
+                saveState();
+                renderHeaderAndShop();
+                renderAvatarAndShop();
+              });
+              colorRow.appendChild(cBtn);
+            });
+            card.appendChild(colorRow);
+            cWrap.appendChild(card);
+          });
+
+          const sWrap = document.getElementById('itemsShopGrid');
+          sWrap.innerHTML = '';
+          SHOP_ITEMS.forEach(item => {
+            const owned = state.ownedItems.includes(item.id) || item.price === 0;
+            const equipped = state.equippedAccessory === item.emoji;
+            const itemTitle = item.emoji + ' ' + (useEn ? item.enName : item.etName);
+            const priceText = item.price === 0 ? loc.free_label : (item.price + ' XP');
+
+            const box = document.createElement('div');
+            box.className = 'p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'text-xs sm:text-sm font-bold text-slate-800';
+            nameEl.textContent = itemTitle + ' (' + priceText + ')';
+
+            const actBtn = document.createElement('button');
+            actBtn.type = 'button';
+            actBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold text-white cursor-pointer ' +
+              (equipped ? 'bg-emerald-600' : (owned ? 'bg-indigo-600' : 'bg-amber-500'));
+            actBtn.textContent = equipped ? loc.equipped_label : (owned ? loc.wear_label : priceText);
+
+            actBtn.addEventListener('click', function () {
+              if (equipped) {
+                state.equippedAccessory = '';
+              } else if (owned) {
+                state.equippedAccessory = item.emoji;
+              } else if (state.xp >= item.price) {
+                state.xp -= item.price;
+                if (!state.ownedItems.includes(item.id)) state.ownedItems.push(item.id);
+                state.equippedAccessory = item.emoji;
+              } else {
+                alert(loc.need_500_xp);
+                return;
+              }
+              saveState();
+              renderHeaderAndShop();
+              renderAvatarAndShop();
+              renderAdminContent();
+            });
+
+            box.appendChild(nameEl);
+            box.appendChild(actBtn);
+            sWrap.appendChild(box);
+          });
+        }
+
+        function renderFaq() {
+          const useEn = state.learnLang === 'en';
+          const faqs = useEn
+            ? [
+                { q: 'Why are war and Pearl Harbor topics locked under 9?', a: 'When the selected number is below 9, World War 1, World War 2, and Pearl Harbor are locked.' },
+                { q: 'How do items and clothing work?', a: 'Basic items are free, clothing has color choices, and new accessories cost 500 XP.' }
+              ]
+            : [
+                { q: 'Miks on sõja ja Pearl Harbori teemad alla 9-aastastele suletud?', a: 'Kui valitud number on alla 9, on Maailmasõda 1, Maailmasõda 2 ja Pearl Harbor suletud.' },
+                { q: 'Kuidas töötavad esemed, riided ja 500 XP?', a: 'Tavalised esemed on tasuta, riietele saab valida värvi ja uute aksessuaaride hind on 500 XP.' }
+              ];
+
+          document.getElementById('faqContent').innerHTML = faqs.map(f =>
+            '<div class="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-200">' +
+            '<div class="font-extrabold text-slate-900">' + esc(f.q) + '</div>' +
+            '<div class="text-xs text-slate-700 mt-1">' + esc(f.a) + '</div>' +
+            '</div>'
+          ).join('');
+        }
+
+        function renderSupport() {
+          const listEl = document.getElementById('supportSentList');
+          if (!state.supportMessages.length) {
+            listEl.innerHTML = '';
+            return;
+          }
+          listEl.innerHTML = state.supportMessages.map(m =>
+            '<div class="p-2.5 rounded-xl bg-slate-100 text-xs text-slate-800"><strong>' + esc(m.date) + ':</strong> ' + esc(m.text) + '</div>'
+          ).join('');
+        }
+
+        function renderAll() {
+          renderAdminVisibility();
+          renderHeaderAndShop();
+          renderReading();
+          renderAvatarAndShop();
+          renderFaq();
+          renderSupport();
+          updateAudioButton();
+        }
+
+        if (state.loggedIn) {
+          showInnerScreen();
+        } else {
+          updateAudioButton();
+        }
+      } catch (e) {
+        console.error('Play2Study error:', e);
+      }
+    })();
+  </script>
+</body>
+</html>
