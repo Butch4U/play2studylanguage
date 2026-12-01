@@ -1,0 +1,1144 @@
+```html
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Play2Study Language</title>
+  <!-- Tailwind CSS CDN with full built-in fallback CSS below so the page never renders blank or unstyled -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Core & Fallback CSS for 100% reliability even when external CDNs are blocked */
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 50%, #DBEAFE 100%);
+      color: #0F172A;
+      transition: background 0.35s ease;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .w-full { width: 100%; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 24px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.13);
+      color: #0F172A;
+    }
+    .tap-btn {
+      transition: transform 0.12s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .tap-btn:active { transform: scale(0.97); }
+    .tap-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .foreign-word {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #FEF3C7;
+      color: #92400E;
+      border: none;
+      border-bottom: 2px solid #F59E0B;
+      padding: 1px 7px;
+      margin: 0 1px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .foreign-word:hover, .foreign-word:active { background: #FDE68A; }
+
+    .foreign-sentence-chip {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0C4A6E;
+      border-bottom: 2px solid #0284C7;
+      padding: 4px 8px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.65;
+    }
+    .foreign-sentence-chip:hover { background: #BAE6FD; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex !important; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-panel { animation: fadeSlideUp 0.22s ease-out forwards; }
+
+    @keyframes flagWave {
+      0%, 100% { transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)) skewY(0deg) translateY(0px); }
+      25% { transform: translate(-50%, -50%) rotate(calc(var(--tilt, 0deg) + 3.5deg)) skewY(3deg) translateY(-2.5px); }
+      50% { transform: translate(-50%, -50%) rotate(calc(var(--tilt, 0deg) - 2.5deg)) skewY(-2.5deg) translateY(2px); }
+      75% { transform: translate(-50%, -50%) rotate(calc(var(--tilt, 0deg) + 2.5deg)) skewY(2deg) translateY(-1.5px); }
+    }
+    .waving-flag-item {
+      position: absolute;
+      width: 28px;
+      height: 19px;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.22));
+      animation: flagWave var(--dur, 4.1s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      transform-origin: center center;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2.5 sm:p-5">
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: AUTHENTICATION & REGISTRATION VIEW                          -->
+  <!-- ===================================================================== -->
+  <div id="authScreen" class="relative w-full min-h-[92vh] flex flex-col items-center justify-start pt-2 sm:pt-4 pb-6">
+    <div class="relative z-10 w-full max-w-md flex flex-col gap-4 my-auto mx-auto">
+
+      <!-- CENTRAL TIGER LOGO & HORSESHOE ARCH OF 23 WAVING FLAGS -->
+      <header class="flex flex-col items-center gap-2">
+        <div class="relative w-[346px] sm:w-[382px] h-[225px] flex items-end justify-center pb-3 mx-auto">
+          <div id="authWavingFlagsLayer" class="absolute inset-0 pointer-events-none z-10" aria-hidden="true"></div>
+          <div class="relative z-20 w-[88px] h-[88px] rounded-3xl bg-gradient-to-br from-amber-50 via-sky-50 to-blue-100 border-[3px] border-white shadow-xl flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-[68px] h-[68px]" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Play2Study Tiger Logo">
+              <circle cx="16" cy="18" r="8" fill="#F97316"/><circle cx="16" cy="18" r="4" fill="#FED7AA"/>
+              <circle cx="48" cy="18" r="8" fill="#F97316"/><circle cx="48" cy="18" r="4" fill="#FED7AA"/>
+              <circle cx="32" cy="34" r="22" fill="#FB923C"/>
+              <path d="M26 14L32 21L38 14" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
+              <path d="M12 31H19M12 37H18M52 31H45M52 37H46" stroke="#7C2D12" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="32" cy="41" rx="9" ry="7" fill="#FFF7ED"/>
+              <circle cx="24" cy="31" r="3" fill="#1E293B"/><circle cx="40" cy="31" r="3" fill="#1E293B"/>
+              <circle cx="25" cy="30" r="1" fill="white"/><circle cx="41" cy="30" r="1" fill="white"/>
+              <path d="M29 38H35L32 41.5L29 38Z" fill="#EC4899"/>
+              <path d="M28 44C30 46 34 46 36 44" stroke="#7C2D12" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="relative z-20 bg-slate-900/95 text-white border border-white/20 shadow-lg px-5 py-2.5 rounded-2xl text-center">
+          <h1 id="authBrandTitle" class="text-xl sm:text-2xl font-black tracking-tight text-white">
+            Play2Study <span class="text-amber-300">Language</span>
+          </h1>
+          <p id="authBrandSubtitle" class="text-xs sm:text-sm font-semibold text-sky-200 mt-0.5">
+            Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude
+          </p>
+        </div>
+      </header>
+
+      <!-- AUTH CARD -->
+      <main class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+        <!-- Study Language Selector (All 23 Languages) -->
+        <div class="flex items-center justify-between gap-2 bg-sky-50/90 border border-sky-200 px-3 py-2 rounded-2xl">
+          <label for="authTopStudyLang" id="authTopStudyLangLbl" class="text-xs font-extrabold text-sky-900 shrink-0">🗣️ Õppimiskeel:</label>
+          <select id="authTopStudyLang" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-sky-200 bg-white text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:border-sky-500"></select>
+        </div>
+
+        <!-- Tabs: Log in / Create account -->
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200" role="tablist">
+          <button type="button" data-action="auth-tab" data-tab="login" id="authTabLogin" class="tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-sky-700 shadow-sm">
+            Logi sisse
+          </button>
+          <button type="button" data-action="auth-tab" data-tab="register" id="authTabRegister" class="tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
+            Loo konto
+          </button>
+        </div>
+
+        <div id="authFeedbackBox" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-semibold leading-relaxed"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="formLogin" class="animate-panel flex flex-col gap-3.5" novalidate>
+          <div class="flex flex-col gap-1">
+            <label for="loginIdentifier" id="lblLoginIdentifier" class="text-xs font-bold text-slate-700">Mängunimi või e-post</label>
+            <input id="loginIdentifier" type="text" autocomplete="username" placeholder="Nutikas Tiiger10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-500" required />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label for="loginPassword" id="lblLoginPassword" class="text-xs font-bold text-slate-700">Parool</label>
+              <button type="button" id="btnForgotLink" data-action="open-forgot" class="tap-btn text-xs font-bold text-sky-600 hover:text-sky-500">Unustasid parooli?</button>
+            </div>
+            <div class="relative">
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-500" required />
+              <button type="button" data-action="toggle-pw" data-target="loginPassword" class="tap-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center text-xs font-bold">👁️</button>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="loginRememberMe" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-sky-600" />
+            <span id="lblLoginRemember" class="text-xs font-bold text-slate-700">Jäta mind meelde</span>
+          </label>
+
+          <button type="submit" id="btnLoginSubmit" class="tap-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg">
+            Logi sisse ja alusta →
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="formRegister" class="hidden animate-panel flex-col gap-3.5" novalidate>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <label for="regNickname" id="lblRegNickname" class="text-xs font-bold text-slate-700">Mängunimi</label>
+              <button type="button" id="btnGenRegName" data-action="gen-reg-name" class="tap-btn px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-extrabold text-[11px] border border-sky-200">
+                🎲 Paku sobiv nimi
+              </button>
+            </div>
+            <input id="regNickname" type="text" maxlength="20" placeholder="nt. Nutikas Tiiger10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-sky-500" required />
+            <p id="regNicknameMsg" class="text-[11px] font-semibold text-slate-500">3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.</p>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="regStudyLang" id="lblRegStudyLang" class="text-xs font-bold text-slate-700">🗣️ Mis keeles soovid õppida? (Õppimiskeel)</label>
+            <select id="regStudyLang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-sky-500"></select>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span id="lblRegAvatar" class="text-xs font-bold text-slate-700">Vali tasuta algusloom (5 valikut)</span>
+            <div id="regAvatarGrid" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <div class="flex flex-col gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="regAgeSlider" id="lblRegAgeSlider" class="text-xs font-bold text-slate-700">🎂 Vanus</label>
+              <span id="regAgeValue" class="text-xs font-black text-sky-800 bg-sky-100 px-2.5 py-0.5 rounded-lg">8</span>
+            </div>
+            <input id="regAgeSlider" type="range" min="5" max="99" value="8" class="w-full accent-sky-600 cursor-pointer" />
+          </div>
+
+          <div class="flex flex-col gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <span id="lblRegBgTitle" class="text-xs font-bold text-slate-700">🌈 Tausta värv</span>
+            <div id="regBgGrid" class="flex flex-wrap gap-2"></div>
+            <p id="regBgLabel" class="text-[11px] font-semibold text-slate-500">Pehme sinine</p>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="regEmail" id="lblRegEmail" class="text-xs font-bold text-slate-700">E-posti aadress (valikuline)</label>
+            <input id="regEmail" type="email" autocomplete="email" placeholder="valikuline" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-500" />
+            <p id="regEmailWarn" class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
+              ⚠️ Konto loomiseks piisab kasutajanimest ja paroolist. Kui parool ununeb, ei ole võimalik parooli taastada.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="regPassword" id="lblRegPassword" class="text-xs font-bold text-slate-700">Parool (vähemalt 6 märki)</label>
+            <div class="relative">
+              <input id="regPassword" type="password" autocomplete="new-password" placeholder="••••••••" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-500" required />
+              <button type="button" data-action="toggle-pw" data-target="regPassword" class="tap-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center text-xs font-bold">👁️</button>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="regRememberMe" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-sky-600" />
+            <span id="lblRegRemember" class="text-xs font-bold text-slate-700">Jäta mind meelde</span>
+          </label>
+
+          <button type="submit" id="btnRegSubmit" class="tap-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg">
+            ✓ Kinnita seaded ja alusta
+          </button>
+        </form>
+
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span id="lblAuthOr" class="bg-white px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">või</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button type="button" data-action="auth-google" class="tap-btn w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.94 0 10.5s.37 3.03 1.02 4.32l4.01-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+            </svg>
+            <span id="lblAuthGoogle">Jätka Google kontoga</span>
+          </button>
+          <button type="button" data-action="auth-guest" class="tap-btn w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
+            <span id="lblAuthGuest">🎮 Mängi külalisena (proovi kohe)</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: MAIN GAME VIEW                                              -->
+  <!-- ===================================================================== -->
+  <div id="gameScreen" class="hidden w-full max-w-2xl flex-col gap-3 my-auto mx-auto pb-4">
+    <!-- Top Bar -->
+    <header class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <button type="button" data-action="open-avatar-modal" class="tap-btn flex items-center gap-2.5 bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl px-3 py-1.5 text-left">
+        <span id="hdrAvatarSlot" class="w-7 h-7 flex items-center justify-center shrink-0 pointer-events-none"></span>
+        <span id="hdrNickname" class="text-sm sm:text-base font-extrabold text-slate-900 truncate max-w-[165px] sm:max-w-[240px] pointer-events-none">Nutikas Tiiger10</span>
+      </button>
+      <button type="button" data-action="open-leaderboard" class="tap-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
+        <span>🏆</span>
+        <span id="uiLblLeaderboard">Edetabel</span>
+      </button>
+    </header>
+
+    <!-- Dual Language Bar (23 Study Languages & 23 Target Foreign Languages) -->
+    <div class="glass-card rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+      <button type="button" data-action="open-avatar-modal" class="tap-btn flex items-center justify-between sm:justify-start gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-left">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500" id="uiLblStudyLangTag">Õppimiskeel:</span>
+        <span id="hdrStudyLangBadge" class="text-xs font-extrabold text-slate-800">🇪🇪 Eesti keel</span>
+      </button>
+
+      <div class="flex items-center justify-between gap-2 flex-1 sm:justify-end">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2 py-1 rounded-lg shrink-0" id="uiLblTargetLangTag">Võõrkeel</span>
+          <span id="hdrLangFlag" class="text-lg shrink-0">🇬🇧</span>
+          <span id="hdrLangName" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">English</span>
+        </div>
+        <button type="button" data-action="open-language-modal" class="tap-btn bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 shrink-0">
+          <span id="hdrLangLock">🔓</span>
+          <span id="uiLblChooseLang">Vali keel</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- XP, Level, Streak & Daily Quests -->
+    <section class="glass-card rounded-2xl p-3.5 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm" id="hdrLevelBadge">🌱 Algaja</span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800"><span id="hdrXP">0</span> XP</span>
+        </div>
+        <div class="flex items-center gap-2 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-xl">
+          <span class="text-sm">🔥</span>
+          <span class="text-xs font-extrabold text-orange-900"><span id="hdrStreak">0</span></span>
+          <span class="text-[11px] font-semibold text-orange-700" id="hdrStreakTimer">• Alusta täna!</span>
+        </div>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+        <div id="hdrXpBar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <div class="flex justify-between text-[11px] font-semibold text-slate-500 gap-2 flex-wrap">
+        <span id="hdrNextLevelText">Järgmine tase: Avastaja (300 XP)</span>
+        <span id="hdrLegendText">Legend: 1500 XP (+1 uus keel)</span>
+      </div>
+
+      <div id="dailyQuestsBar" class="pt-2 border-t border-slate-100 flex flex-col gap-1.5"></div>
+    </section>
+
+    <!-- 6 Horizontally Scrollable Navigation Tabs (NO Letter Ring / Tähering) -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 px-0.5" aria-label="Games and views menu">
+      <button type="button" data-action="switch-tab" data-tab="stories" id="tabBtn-stories" class="tap-btn shrink-0 min-w-[88px] py-2.5 px-3 rounded-2xl font-extrabold text-xs bg-amber-400 text-slate-950 shadow flex flex-col items-center justify-center gap-1">
+        <span class="text-base leading-none">📖</span><span id="navLbl-stories" class="whitespace-nowrap">Jutud</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="favorites" id="tabBtn-favorites" class="tap-btn shrink-0 min-w-[88px] py-2.5 px-3 rounded-2xl font-bold text-xs bg-white/95 text-slate-800 shadow flex flex-col items-center justify-center gap-1">
+        <span class="text-base leading-none">⭐</span><span id="navLbl-favorites" class="whitespace-nowrap">Lemmikud</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="hangman" id="tabBtn-hangman" class="tap-btn shrink-0 min-w-[90px] py-2.5 px-3 rounded-2xl font-bold text-xs bg-white/95 text-slate-800 shadow flex flex-col items-center justify-center gap-1">
+        <span class="text-base leading-none">🪢</span><span id="navLbl-hangman" class="whitespace-nowrap">Poomine</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="memory" id="tabBtn-memory" class="tap-btn shrink-0 min-w-[92px] py-2.5 px-3 rounded-2xl font-bold text-xs bg-white/95 text-slate-800 shadow flex flex-col items-center justify-center gap-1">
+        <span class="text-base leading-none">🧠</span><span id="navLbl-memory" class="whitespace-nowrap">Mälumäng</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="vocab" id="tabBtn-vocab" class="tap-btn shrink-0 min-w-[90px] py-2.5 px-3 rounded-2xl font-bold text-xs bg-white/95 text-slate-800 shadow flex flex-col items-center justify-center gap-1">
+        <span class="text-base leading-none">📒</span><span id="navLbl-vocab" class="whitespace-nowrap">Sõnavara</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="dialogues" id="tabBtn-dialogues" class="tap-btn shrink-0 min-w-[92px] py-2.5 px-3 rounded-2xl font-bold text-xs bg-white/95 text-slate-800 shadow flex flex-col items-center justify-center gap-1">
+        <span class="text-base leading-none">💬</span><span id="navLbl-dialogues" class="whitespace-nowrap">Vestlused</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Views -->
+    <main class="glass-card rounded-3xl p-4 sm:p-5 min-h-[420px] flex flex-col justify-between">
+      <!-- STORIES VIEW (20 A4-LENGTH STORIES + INLINE IMMERSION CONTROL) -->
+      <div id="view-stories" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 bg-slate-100 px-3 py-2 rounded-2xl flex-wrap">
+          <div class="flex items-center gap-2">
+            <label for="gameAgeSlider" id="uiLblGameAge" class="text-xs font-extrabold text-slate-700">🎂 Vanus</label>
+            <input id="gameAgeSlider" type="range" min="5" max="99" value="8" class="w-24 sm:w-32 accent-sky-600 cursor-pointer" />
+            <span id="gameAgeValue" class="text-xs font-black text-sky-800 bg-white border border-slate-200 px-2 py-0.5 rounded-lg">8</span>
+          </div>
+          <button type="button" data-action="random-story" id="uiRandomStoryBtn" class="tap-btn px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow">
+            🎲 Juhuslik uus lugu
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 bg-amber-50/90 border border-amber-200 px-3 py-2 rounded-2xl flex-wrap">
+          <span id="uiReadModeLbl" class="text-xs font-extrabold text-amber-950">📚 Võõrkeel jutus:</span>
+          <div class="flex items-center gap-1 flex-wrap">
+            <button type="button" data-action="set-read-mode" data-mode="one" id="uiModeOneBtn" class="read-mode-btn tap-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-400 text-slate-950">1 sõna lauses</button>
+            <button type="button" data-action="set-read-mode" data-mode="more" id="uiModeMoreBtn" class="read-mode-btn tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700">Rohkem sõnu (2–4)</button>
+            <button type="button" data-action="set-read-mode" data-mode="sentence" id="uiFullSentenceBtn" class="read-mode-btn tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700">Terved laused</button>
+          </div>
+        </div>
+
+        <div id="storyTopicGrid" class="flex flex-col gap-2"></div>
+        <div id="storyReaderArea" class="hidden flex-col gap-3"></div>
+      </div>
+
+      <!-- FAVORITES VIEW -->
+      <div id="view-favorites" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 id="uiFavTitle" class="text-base sm:text-lg font-extrabold text-slate-900">⭐ Sinu lemmiklood</h2>
+          <span id="favCountBadge" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-xl">0</span>
+        </div>
+        <p id="uiFavDesc" class="text-xs text-slate-600">Loetud lood ei kordu automaatselt, kuid lemmikuks märgitud lugusid saad siin igal ajal uuesti lugeda.</p>
+        <div id="favoritesList" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- HANGMAN GAME VIEW -->
+      <div id="view-hangman" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 id="uiHangmanTitle" class="text-base sm:text-lg font-extrabold text-slate-900">🪢 Poomismäng (Arva sõna)</h2>
+            <p id="uiHangmanDesc" class="text-xs text-slate-600">Arva tähthaaval võõrkeelne sõna (+10 XP)</p>
+          </div>
+          <button type="button" data-action="next-hangman" id="uiNextHangmanBtn" class="tap-btn px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold text-xs shadow">Uus sõna ↻</button>
+        </div>
+        <div id="hangmanBoard" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-3"></div>
+      </div>
+
+      <!-- MEMORY MATCHING GAME VIEW (WITH 3 EXTRA DISTRACTOR FOREIGN WORDS) -->
+      <div id="view-memory" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 id="uiMemoryTitle" class="text-base sm:text-lg font-extrabold text-slate-900">🧠 Mälumäng (Sõna + tähendus)</h2>
+            <p id="uiMemoryDesc" class="text-xs text-slate-600">Vii kokku võõrsõna ja tõlge! 3 võõrsõna jäävad üle (+10 XP)</p>
+          </div>
+          <button type="button" data-action="next-memory" id="uiNextMemoryBtn" class="tap-btn px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold text-xs shadow">Uus laud ↻</button>
+        </div>
+        <div id="memoryBoard" class="flex flex-col gap-3"></div>
+      </div>
+
+      <!-- VOCABULARY VIEW -->
+      <div id="view-vocab" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 id="uiVocabTitle" class="text-base sm:text-lg font-extrabold text-slate-900">📒 Sinu sõnavara vihik</h2>
+            <p id="uiVocabDesc" class="text-xs text-slate-600">Kõik lugudes puudutatud ja mängudes leitud sõnad koos hääldusega</p>
+          </div>
+          <span id="vocabCountBadge" class="text-xs font-extrabold bg-sky-100 text-sky-900 px-2.5 py-1 rounded-xl">0</span>
+        </div>
+        <div id="vocabList" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- DIALOGUES VIEW -->
+      <div id="view-dialogues" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 id="uiDialoguesTitle" class="text-base sm:text-lg font-extrabold text-slate-900">💬 Päriselu vestlused</h2>
+          <button type="button" data-action="next-dialogue" id="uiNewDialogueBtn" class="tap-btn px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold text-xs shadow">Uus vestlus ↻</button>
+        </div>
+        <div id="dialogueCard" class="flex flex-col gap-2.5"></div>
+      </div>
+    </main>
+
+    <!-- Footer: PayPal Support + Support Modal + Legal -->
+    <footer class="glass-card rounded-2xl p-3 flex flex-col gap-2.5">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-800">
+          <span class="text-red-600 text-lg leading-none">❤️</span>
+          <span id="uiLblSupportText">Toeta Play2Study projekti</span>
+        </div>
+        <div id="paypal-container-46NFRDETFBN82" class="w-full sm:w-auto min-w-[200px]">
+          <button type="button" data-action="support-paypal-fallback" class="tap-btn w-full py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow">
+            💳 PayPal (+25 XP)
+          </button>
+        </div>
+      </div>
+      <div class="border-t border-slate-200 pt-2 flex justify-center">
+        <button type="button" data-action="open-support-modal" id="uiBtnSupportFeedback" class="tap-btn w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 hover:text-sky-800 border border-slate-300 font-extrabold text-xs flex items-center justify-center gap-1.5">
+          <span>📩</span>
+          <span id="uiLblReportFeedback">Teata probleemist / jaga soovitusi</span>
+        </button>
+      </div>
+      <div class="pt-1 flex items-center justify-center gap-4 text-[11px] font-bold text-slate-600 flex-wrap">
+        <button type="button" id="uiBtnPrivacy" data-action="open-legal-modal" data-doc="privacy" class="tap-btn underline hover:text-sky-700">🔒 Privaatsuspoliitika</button>
+        <span>•</span>
+        <button type="button" id="uiBtnTerms" data-action="open-legal-modal" data-doc="terms" class="tap-btn underline hover:text-sky-700">📜 Kasutus- ja ostutingimused</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+  <!-- Profile & Settings Modal -->
+  <div id="avatarModal" class="modal-backdrop">
+    <div class="glass-card animate-panel rounded-3xl max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalProfileTitle" class="text-base sm:text-lg font-extrabold text-slate-900">🐾 Profiil, õppimiskeel & seaded</h3>
+        <button type="button" data-action="close-modal" data-modal="avatarModal" class="tap-btn w-8 h-8 rounded-full bg-slate-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="modalLockTitle" class="text-xs font-extrabold text-slate-800">🔒 Seadete lukustus</span>
+          <button type="button" id="btnToggleSettingsLock" data-action="toggle-settings-edit" class="tap-btn px-3 py-1 rounded-xl bg-sky-100 text-sky-800 font-extrabold text-[11px]">
+            ✎ Muuda seadeid
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="profileEditName" id="modalEditNameLbl" class="text-[11px] font-bold text-slate-600">Mängunimi</label>
+          <input id="profileEditName" type="text" maxlength="20" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900" />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="profileStudyLangSelect" id="modalStudyLangLbl" class="text-[11px] font-bold text-slate-600">🗣️ Õppimiskeel (liides & tõlked)</label>
+          <select id="profileStudyLangSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900"></select>
+        </div>
+
+        <button type="button" id="btnConfirmProfileSettings" data-action="confirm-profile-settings" class="tap-btn w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow">
+          ✓ Kinnita seaded
+        </button>
+        <p id="profileSettingsStatus" class="text-[11px] font-semibold text-emerald-700">✓</p>
+      </div>
+
+      <div>
+        <div id="modalStarterAnimalsLbl" class="text-xs font-extrabold text-slate-700 mb-2">Tasuta algusloomad (5)</div>
+        <div id="starterAvatarModalGrid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <div>
+        <div id="modalBgColorTitle" class="text-xs font-extrabold text-slate-700 mb-2">🌈 Taustavärv</div>
+        <div id="modalBgGrid" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="border-t border-slate-200 pt-3 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <div id="modal60PackTitle" class="text-xs font-extrabold text-slate-800">✨ 60 loomaavatari pakett (6 kategooriat)</div>
+          <span id="modal60PackBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900">🔒 5 €</span>
+        </div>
+        <div id="avatarCategoriesShowcase" class="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1"></div>
+        <div id="paypal-container-32S4S9MP6BK3S">
+          <button type="button" data-action="unlock-avatars-fallback" class="tap-btn w-full py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow">
+            💳 PayPal (5 €)
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 pt-3 flex flex-col gap-2">
+        <div id="modalNameChangeTitle" class="text-xs font-extrabold text-slate-800">🏷️ Nimevahetuse pakett (3 €)</div>
+        <div id="paypal-container-T7UHL5YW867E8">
+          <button type="button" data-action="unlock-rename-fallback" class="tap-btn w-full py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow">
+            💳 PayPal (3 €)
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="btnLogoutUser" data-action="logout-user" class="tap-btn w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs">
+        🚪 Logi välja
+      </button>
+    </div>
+  </div>
+
+  <!-- Target Language Modal (All 23 Foreign Languages) -->
+  <div id="languageModal" class="modal-backdrop">
+    <div class="glass-card animate-panel rounded-3xl max-w-md w-full p-5 max-h-[88vh] overflow-y-auto flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTargetLangTitle" class="text-base sm:text-lg font-extrabold text-slate-900">🌍 Vali õpitav võõrkeel (23 keelt)</h3>
+        <button type="button" data-action="close-modal" data-modal="languageModal" class="tap-btn w-8 h-8 rounded-full bg-slate-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p id="langModalHint" class="text-xs text-slate-600">Vali 1 tasuta keel ja vajuta „✓ Kinnita keele valik“.</p>
+      <div id="languageList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <button type="button" id="btnConfirmTargetLang" data-action="confirm-target-lang" class="tap-btn w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow">
+        ✓ Kinnita keele valik
+      </button>
+      <div class="border-t border-slate-200 pt-3 flex flex-col gap-2">
+        <div id="modalUnlockAllLangsTitle" class="text-xs font-extrabold text-slate-800">🌐 Ava kõik 23 keelt (5 € PayPal)</div>
+        <div id="paypal-container-ASH3J579ZHEW4">
+          <button type="button" data-action="unlock-langs-fallback" class="tap-btn w-full py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow">
+            💳 PayPal (5 €)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="leaderboardModal" class="modal-backdrop">
+    <div class="glass-card animate-panel rounded-3xl max-w-md w-full p-5 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="modalLeaderboardTitle" class="text-base sm:text-lg font-extrabold text-slate-900">🏆 Edetabel</h3>
+        <button type="button" data-action="close-modal" data-modal="leaderboardModal" class="tap-btn w-8 h-8 rounded-full bg-slate-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="leaderboardRows" class="flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Support / Feedback Modal -->
+  <div id="supportModal" class="modal-backdrop">
+    <div class="glass-card animate-panel rounded-3xl max-w-md w-full p-5 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="modalSupportTitle" class="text-base sm:text-lg font-extrabold text-slate-900">📩 Teata probleemist / jaga soovitusi</h3>
+        <button type="button" data-action="close-modal" data-modal="supportModal" class="tap-btn w-8 h-8 rounded-full bg-slate-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p id="modalSupportDesc" class="text-xs text-slate-600">Kirjuta meile, kui märkasid viga või soovid pakkuda uut ideed. Sõnum edastatakse meeskonnale (Play2Study Team).</p>
+      <select id="supportTopic" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900">
+        <option value="Bug">🐞 Bug / Viga</option>
+        <option value="Idea">💡 Idea / Soovitus</option>
+        <option value="Account">💳 Account / Makse</option>
+      </select>
+      <textarea id="supportMessage" rows="4" placeholder="..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-sky-500"></textarea>
+      <p id="supportFeedbackStatus" class="text-xs font-bold"></p>
+      <button type="button" id="modalSupportSendBtn" data-action="send-support-msg" class="tap-btn w-full py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow">
+        ✉️ Saada teade
+      </button>
+    </div>
+  </div>
+
+  <!-- Legal Modal (Privacy Policy & Terms) -->
+  <div id="legalModal" class="modal-backdrop">
+    <div class="glass-card animate-panel rounded-3xl max-w-md w-full p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 id="legalModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">🔒 Privaatsuspoliitika</h3>
+        <button type="button" data-action="close-modal" data-modal="legalModal" class="tap-btn w-8 h-8 rounded-full bg-slate-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="legalModalBody" class="text-xs text-slate-700 leading-relaxed flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Safe localStorage wrapper (never crashes in private browsing or strict sandboxes)
+      const memStore = {};
+      function saveVal(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          memStore[key] = val;
+        }
+      }
+      function loadVal(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null || raw === undefined) {
+            return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : fallback;
+          }
+          return JSON.parse(raw);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : fallback;
+        }
+      }
+
+      const STORAGE_KEYS = {
+        profile: "p2s_v9_profile",
+        accounts: "p2s_v9_accounts",
+        rememberMe: "p2s_v9_remember",
+        nickname: "p2s_v9_nickname",
+        avatar: "p2s_v9_avatar",
+        xp: "p2s_v9_xp",
+        streak: "p2s_v9_streak",
+        age: "p2s_v9_age",
+        studyLang: "p2s_v9_study_lang",
+        targetLang: "p2s_v9_target_lang",
+        targetLangLocked: "p2s_v9_target_locked",
+        settingsLocked: "p2s_v9_settings_locked",
+        bgTheme: "p2s_v9_bg_theme",
+        favorites: "p2s_v9_favorites",
+        readStories: "p2s_v9_read_stories",
+        vocab: "p2s_v9_vocab",
+        quests: "p2s_v9_quests",
+        allLangsUnlocked: "p2s_v9_all_langs",
+        allAvatarsUnlocked: "p2s_v9_all_avatars"
+      };
+
+      // Complete UI Localization for all 23 Study Languages
+      const UI_TRANSLATIONS = {
+        et: {
+          subtitle: "Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude",
+          studyLangTop: "🗣️ Õppimiskeel:", loginTab: "Logi sisse", registerTab: "Loo konto",
+          identifierLbl: "Mängunimi või e-post", passwordLbl: "Parool", forgotLink: "Unustasid parooli?", loginSubmit: "Logi sisse ja alusta →",
+          nicknameLbl: "Mängunimi", genNameBtn: "🎲 Paku sobiv nimi",
+          nicknameGuide: "3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.",
+          studyLangQuestion: "🗣️ Mis keeles soovid õppida? (Õppimiskeel)",
+          avatarPickLbl: "Vali tasuta algusloom (5 valikut)", bgColorLbl: "🌈 Tausta värv", ageSliderLbl: "🎂 Vanus",
+          emailLbl: "E-posti aadress (valikuline)",
+          emailWarn: "⚠️ Konto loomiseks piisab kasutajanimest ja paroolist. Kui parool ununeb, ei ole võimalik parooli taastada.",
+          newPasswordLbl: "Parool (vähemalt 6 märki)", rememberMeLbl: "Jäta mind meelde", regSubmit: "✓ Kinnita seaded ja alusta",
+          orWord: "või", googleBtn: "Jätka Google kontoga", guestBtn: "🎮 Mängi külalisena (proovi kohe)",
+          leaderboard: "Edetabel", studyLang: "Õppimiskeel:", targetLang: "Võõrkeel", chooseLang: "Vali keel",
+          stories: "Jutud", favorites: "Lemmikud", hangman: "Poomine", memory: "Mälumäng", vocab: "Sõnavara", dialogues: "Vestlused",
+          randomStory: "🎲 Juhuslik uus lugu", readModeLbl: "📚 Võõrkeel jutus:", oneWordBtn: "1 sõna lauses", moreWordsBtn: "Rohkem sõnu (2–4)", fullSentence: "Terved laused",
+          support: "Toeta Play2Study projekti", reportBtn: "Teata probleemist / jaga soovitusi",
+          privacyBtn: "🔒 Privaatsuspoliitika", termsBtn: "📜 Kasutus- ja ostutingimused",
+          supportTitle: "📩 Teata probleemist / jaga soovitusi",
+          supportDesc: "Kirjuta meile, kui märkasid viga või soovid pakkuda uut ideed. Sõnum edastatakse meeskonnale (Play2Study Team).",
+          sendBtn: "✉️ Saada teade", levelBeginner: "🌱 Algaja", levelExplorer: "🧭 Avastaja", levelLegend: "👑 Legend",
+          nextLevel: "Järgmine tase: Avastaja (300 XP)", legendHint: "Legend: 1500 XP (+1 uus keel)",
+          favTitle: "⭐ Sinu lemmiklood", favDesc: "Loetud lood ei kordu automaatselt, kuid lemmikuks märgitud lugusid saad siin igal ajal uuesti lugeda.",
+          hangmanTitle: "🪢 Poomismäng (Arva sõna)", hangmanDesc: "Arva tähthaaval võõrkeelne sõna (+10 XP)", nextHangmanBtn: "Uus sõna ↻",
+          hangmanClue: "💡 Vihje", hangmanErrors: "Vigu", hangmanWon: "🎉 Õige! +10 XP", hangmanLost: "Sõna oli:", listenBtn: "🔊 Kuula",
+          memoryTitle: "🧠 Mälumäng (Sõna + tähendus)", memoryDesc: "Vii kokku võõrsõna ja tõlge! 3 võõrsõna jäävad üle (+10 XP)", nextMemoryBtn: "Uus laud ↻",
+          memoryPairs: "Leitud paarid", memoryExtraNote: "⚠️ 7 võõrsõnast 3 jäävad üle", memorySolved: "🎉 Kõik 4 paari leitud! +10 XP!",
+          memoryWrong: "Ei sobi kokku — proovi uuesti!", memoryCol1: "1. Võõrsõnad — 7 valikut (3 jääb üle)", memoryCol2: "2. Tõlkesõnad — 4 tähendust",
+          vocabTitle: "📒 Sinu sõnavara vihik", vocabDesc: "Kõik lugudes puudutatud ja mängudes leitud sõnad koos hääldusega",
+          dialoguesTitle: "💬 Päriselu vestlused", newDialogue: "Uus vestlus ↻", startToday: "• Alusta täna!",
+          logoutBtn: "🚪 Logi välja", confirmTargetBtn: "✓ Kinnita keele valik",
+          profileTitle: "🐾 Profiil, õppimiskeel & seaded", lockTitle: "🔒 Seadete lukustus", editSettingsBtn: "✎ Muuda seadeid",
+          editNameLbl: "Mängunimi", profileStudyLangLbl: "🗣️ Õppimiskeel (liides & tõlked)", confirmSettingsBtn: "✓ Kinnita seaded",
+          starterAnimalsLbl: "Tasuta algusloomad (5)", bgColorModalTitle: "🌈 Taustavärv", pack60Title: "✨ 60 loomaavatari pakett (6 kategooriat)",
+          nameChangeTitle: "🏷️ Nimevahetuse pakett (3 €)", targetLangModalTitle: "🌍 Vali õpitav võõrkeel (23 keelt)",
+          targetLangModalHint: "Vali 1 tasuta keel ja vajuta „✓ Kinnita keele valik“. Pärast kinnitamist lukustuvad teised keeled.",
+          unlockAllLangsTitle: "🌐 Ava kõik 23 keelt (5 € PayPal)",
+          q1: "Loe 1 lugu", q2: "Arva sõna Poomismängus", q3: "Kuula 2 hääldust",
+          animalNames: ["Tiiger", "Rebane", "Öökull", "Karupoeg", "Siil"],
+          bgNames: ["Pehme sinine", "Pehme punane", "Pehme oranž", "Pehme kollane", "Pehme roheline", "Pehme indigosinine", "Pehme violetne", "Sügav sinine", "Sügav punane", "Sügav roheline", "Sügav lilla", "Öötoon", "Süsi"],
+          catNames: ["🌲 Metsloomad", "🏡 Koduloomad", "🦅 Linnud", "🌴 Eksootilised", "🐾 Väiksed loomad", "🦁 Kiskjad"]
+        },
+        en: {
+          subtitle: "Learn languages through exciting stories, pronunciation, and word games",
+          studyLangTop: "🗣️ Study language:", loginTab: "Log in", registerTab: "Create account",
+          identifierLbl: "Nickname or email", passwordLbl: "Password", forgotLink: "Forgot password?", loginSubmit: "Log in and start →",
+          nicknameLbl: "Player nickname", genNameBtn: "🎲 Suggest friendly name",
+          nicknameGuide: "3–20 characters. Friendly name without profanity or griefer style.",
+          studyLangQuestion: "🗣️ Which language do you want to study in?",
+          avatarPickLbl: "Choose a free starter animal (5 choices)", bgColorLbl: "🌈 Background color", ageSliderLbl: "🎂 Age",
+          emailLbl: "Email address (optional)",
+          emailWarn: "⚠️ A nickname and password are enough to create an account. If you forget your password, recovery is not possible.",
+          newPasswordLbl: "Password (at least 6 chars)", rememberMeLbl: "Remember me", regSubmit: "✓ Confirm settings and start",
+          orWord: "or", googleBtn: "Continue with Google", guestBtn: "🎮 Play as guest (try now)",
+          leaderboard: "Leaderboard", studyLang: "Study in:", targetLang: "Target", chooseLang: "Language",
+          stories: "Stories", favorites: "Favorites", hangman: "Hangman", memory: "Memory", vocab: "Vocab", dialogues: "Dialogues",
+          randomStory: "🎲 Random new story", readModeLbl: "📚 Foreign density:", oneWordBtn: "1 word / sentence", moreWordsBtn: "More words (2–4)", fullSentence: "Full sentences",
+          support: "Support Play2Study", reportBtn: "Report a problem / share suggestions",
+          privacyBtn: "🔒 Privacy Policy", termsBtn: "📜 Terms & Purchase Conditions",
+          supportTitle: "📩 Report a problem / share suggestions",
+          supportDesc: "Let us know if you found a bug or have a great idea. Your message goes to Play2Study Team.",
+          sendBtn: "✉️ Send message", levelBeginner: "🌱 Beginner", levelExplorer: "🧭 Explorer", levelLegend: "👑 Legend",
+          nextLevel: "Next level: Explorer (300 XP)", legendHint: "Legend: 1500 XP (+1 new language)",
+          favTitle: "⭐ Your favorite stories", favDesc: "Completed stories do not repeat automatically, but you can re-read your favorites anytime.",
+          hangmanTitle: "🪢 Hangman (Guess the word)", hangmanDesc: "Guess the foreign word letter by letter (+10 XP)", nextHangmanBtn: "New word ↻",
+          hangmanClue: "💡 Clue", hangmanErrors: "Mistakes", hangmanWon: "🎉 Correct! +10 XP", hangmanLost: "The word was:", listenBtn: "🔊 Listen",
+          memoryTitle: "🧠 Memory Match (Word + meaning)", memoryDesc: "Match foreign words with translations! 3 foreign words remain unused (+10 XP)", nextMemoryBtn: "New board ↻",
+          memoryPairs: "Matched pairs", memoryExtraNote: "⚠️ 3 of 7 foreign words remain unused", memorySolved: "🎉 All 4 pairs matched! +10 XP!",
+          memoryWrong: "Not a match — try again!", memoryCol1: "1. Foreign words — 7 choices (3 extra)", memoryCol2: "2. Translations — 4 meanings",
+          vocabTitle: "📒 Your vocabulary notebook", vocabDesc: "All words tapped in stories and found in games with pronunciation",
+          dialoguesTitle: "💬 Real-life dialogues", newDialogue: "New dialogue ↻", startToday: "• Start today!",
+          logoutBtn: "🚪 Log out", confirmTargetBtn: "✓ Confirm language choice",
+          profileTitle: "🐾 Profile, study language & settings", lockTitle: "🔒 Settings lock", editSettingsBtn: "✎ Edit settings",
+          editNameLbl: "Nickname", profileStudyLangLbl: "🗣️ Study language (UI & translations)", confirmSettingsBtn: "✓ Confirm settings",
+          starterAnimalsLbl: "Free starter animals (5)", bgColorModalTitle: "🌈 Background color", pack60Title: "✨ 60 animal avatars pack (6 categories)",
+          nameChangeTitle: "🏷️ Nickname change pack (€3)", targetLangModalTitle: "🌍 Choose foreign language to learn (23 languages)",
+          targetLangModalHint: "Pick 1 free language and tap '✓ Confirm language choice'. Other languages lock afterwards.",
+          unlockAllLangsTitle: "🌐 Unlock all 23 languages (€5 PayPal)",
+          q1: "Read 1 story", q2: "Solve 1 Hangman word", q3: "Listen to 2 pronunciations",
+          animalNames: ["Tiger", "Fox", "Owl", "Bear Cub", "Hedgehog"],
+          bgNames: ["Soft Blue", "Soft Red", "Soft Orange", "Soft Yellow", "Soft Green", "Soft Indigo", "Soft Violet", "Deep Blue", "Deep Red", "Deep Green", "Deep Purple", "Midnight", "Obsidian"],
+          catNames: ["🌲 Forest Animals", "🏡 Domestic Animals", "🦅 Birds", "🌴 Exotic Animals", "🐾 Small Animals", "🦁 Predators"]
+        }
+      };
+
+      const EXTRA_UI_LOCALES = {
+        lv: {
+          subtitle: "Mācies valodas ar aizraujošiem stāstiem, izrunu un vārdu spēlēm",
+          studyLangTop: "🗣️ Mācību valoda:", loginTab: "Pieslēgties", registerTab: "Izveidot kontu",
+          identifierLbl: "Spēlētāja vārds vai e-pasts", passwordLbl: "Parole", forgotLink: "Aizmirsi paroli?", loginSubmit: "Pieslēgties un sākt →",
+          nicknameLbl: "Spēlētāja vārds", genNameBtn: "🎲 Ieteikt vārdu", nicknameGuide: "3–20 rakstzīmes. Draudzīgs vārds.",
+          studyLangQuestion: "🗣️ Kurā valodā vēlies mācīties?", avatarPickLbl: "Izvēlies bezmaksas dzīvnieku (5)",
+          bgColorLbl: "🌈 Fona krāsa", ageSliderLbl: "🎂 Vecums", emailLbl: "E-pasta adrese (neobligāti)",
+          emailWarn: "⚠️ Kontam pietiek ar lietotājvārdu un paroli. Ja parole aizmirstas, to nevar atjaunot.",
+          newPasswordLbl: "Parole (vismaz 6 rakstzīmes)", rememberMeLbl: "Atcerēties mani", regSubmit: "✓ Apstiprināt iestatījumus un sākt",
+          orWord: "vai", googleBtn: "Turpināt ar Google", guestBtn: "🎮 Spēlēt kā viesim",
+          leaderboard: "Līderu saraksts", studyLang: "Mācību valoda:", targetLang: "Svešvaloda", chooseLang: "Izvēlēties",
+          stories: "Stāsti", favorites: "Izlase", hangman: "Karātavas", memory: "Atmiņa", vocab: "Vārdnīca", dialogues: "Dialogi",
+          randomStory: "🎲 Nejaušs stāsts", readModeLbl: "📚 Svešvārdi stāstā:", oneWordBtn: "1 vārds teikumā", moreWordsBtn: "Vairāk vārdu (2–4)", fullSentence: "Pilni teikumi",
+          support: "Atbalstīt Play2Study projektu", reportBtn: "Ziņot par problēmu / ieteikumi",
+          privacyBtn: "🔒 Privātuma politika", termsBtn: "📜 Lietošanas un pirkuma noteikumi",
+          supportTitle: "📩 Ziņot par problēmu / ieteikumi", supportDesc: "Uzraksti mums par kļūdu vai ideju. Ziņa tiek nosūtīta Play2Study Team.",
+          sendBtn: "✉️ Nosūtīt ziņu", levelBeginner: "🌱 Iesācējs", levelExplorer: "🧭 Pētnieks", levelLegend: "👑 Leģenda",
+          nextLevel: "Nākamais: Pētnieks (300 XP)", legendHint: "Leģenda: 1500 XP (+1 valoda)",
+          favTitle: "⭐ Tavi mīļākie stāsti", favDesc: "Šeit vari jebkurā laikā pārlasīt savus iecienītos stāstus.",
+          hangmanTitle: "🪢 Karātavas (Uzmini vārdu)", hangmanDesc: "Uzmini svešvārdu pa burtam (+10 XP)", nextHangmanBtn: "Jauns vārds ↻",
+          hangmanClue: "💡 Padoms", hangmanErrors: "Kļūdas", hangmanWon: "🎉 Pareizi! +10 XP", hangmanLost: "Vārds bija:", listenBtn: "🔊 Klausīties",
+          memoryTitle: "🧠 Atmiņas spēle (Vārds + nozīme)", memoryDesc: "Savieno svešvārdu ar tulkojumu! 3 svešvārdi paliek pāri (+10 XP)", nextMemoryBtn: "Jauns galds ↻",
+          memoryPairs: "Atrastie pāri", memoryExtraNote: "⚠️ No 7 svešvārdiem 3 paliek pāri", memorySolved: "🎉 Visi 4 pāri atrasti! +10 XP!",
+          memoryWrong: "Nesakrīt — mēģini vēlreiz!", memoryCol1: "1. Svešvārdi — 7 izvēles (3 lieki)", memoryCol2: "2. Tulkojumi — 4 nozīmes",
+          vocabTitle: "📒 Tava vārdu burtnīca", vocabDesc: "Visi stāstos un spēlēs apgūtie vārdi ar izrunu",
+          dialoguesTitle: "💬 Dzīves dialogi", newDialogue: "Jauns dialogs ↻", startToday: "• Sāc šodien!",
+          logoutBtn: "🚪 Iziet", confirmTargetBtn: "✓ Apstiprināt valodu",
+          profileTitle: "🐾 Profils, mācību valoda un iestatījumi", lockTitle: "🔒 Iestatījumu bloķēšana", editSettingsBtn: "✎ Mainīt iestatījumus",
+          editNameLbl: "Spēlētāja vārds", profileStudyLangLbl: "🗣️ Mācību valoda", confirmSettingsBtn: "✓ Apstiprināt iestatījumus",
+          starterAnimalsLbl: "Bezmaksas sākuma dzīvnieki (5)", bgColorModalTitle: "🌈 Fona krāsa", pack60Title: "✨ 60 dzīvnieku komplekts",
+          nameChangeTitle: "🏷️ Vārda maiņas komplekts (3 €)", targetLangModalTitle: "🌍 Izvēlies svešvalodu (23 valodas)",
+          targetLangModalHint: "Izvēlies 1 bezmaksas valodu un apstiprini.", unlockAllLangsTitle: "🌐 Atvērt visas 23 valodas (5 €)",
+          q1: "Izlasi 1 stāstu", q2: "Uzmini 1 vārdu", q3: "Noklausies 2 izrunas",
+          animalNames: ["Tīģeris", "Lapsa", "Pūce", "Lācēns", "Ezis"],
+          bgNames: ["Maigi zils", "Maigi sarkans", "Maigi oranžs", "Maigi dzeltens", "Maigi zaļš", "Maigi indigo", "Maigi violets", "Dziļi zils", "Dziļi sarkans", "Dziļi zaļš", "Dziļi violets", "Nakts", "Ogles"],
+          catNames: ["🌲 Meža dzīvnieki", "🏡 Mājdzīvnieki", "🦅 Putni", "🌴 Eksotiskie", "🐾 Mazie dzīvnieki", "🦁 Plēsēji"]
+        },
+        lt: {
+          subtitle: "Mokykitės kalbų per įdomias istorijas, tarimą ir žodžių žaidimus",
+          studyLangTop: "🗣️ Mokymosi kalba:", loginTab: "Prisijungti", registerTab: "Sukurti paskyrą",
+          identifierLbl: "Žaidėjo vardas arba el. paštas", passwordLbl: "Slaptažodis", forgotLink: "Pamiršote slaptažodį?", loginSubmit: "Prisijungti ir pradėti →",
+          nicknameLbl: "Žaidėjo vardas", genNameBtn: "🎲 Pasiūlyti vardą", nicknameGuide: "3–20 simbolių. Draugiškas vardas.",
+          studyLangQuestion: "🗣️ Kuria kalba norite mokytis?", avatarPickLbl: "Pasirinkite nemokamą gyvūną (5)",
+          bgColorLbl: "🌈 Fono spalva", ageSliderLbl: "🎂 Amžius", emailLbl: "El. pašto adresas (neprivaloma)",
+          emailWarn: "⚠️ Paskyrai pakanka vardo ir slaptažodžio. Pamiršus slaptažodį, jo atkurti neįmanoma.",
+          newPasswordLbl: "Slaptažodis (bent 6 simboliai)", rememberMeLbl: "Prisiminti mane", regSubmit: "✓ Patvirtinti nustatymus ir pradėti",
+          orWord: "arba", googleBtn: "Tęsti su Google", guestBtn: "🎮 Žaisti kaip svečiui",
+          leaderboard: "Lyderių lentelė", studyLang: "Mokymosi kalba:", targetLang: "Užsienio", chooseLang: "Kalba",
+          stories: "Istorijos", favorites: "Mėgstami", hangman: "Kartuvės", memory: "Atmintis", vocab: "Žodynas", dialogues: "Dialogai",
+          randomStory: "🎲 Atsitiktinė istorija", readModeLbl: "📚 Užsienio žodžiai:", oneWordBtn: "1 žodis sakinyje", moreWordsBtn: "Daugiau žodžių (2–4)", fullSentence: "Visi sakiniai",
+          support: "Paremti Play2Study projektą", reportBtn: "Pranešti apie problemą / pasiūlymai",
+          privacyBtn: "🔒 Privatumo politika", termsBtn: "📜 Naudojimo ir pirkimo sąlygos",
+          supportTitle: "📩 Pranešti apie problemą / pasiūlymai", supportDesc: "Parašykite mums apie klaidą ar idėją. Žinutė siunčiama Play2Study Team.",
+          sendBtn: "✉️ Siųsti žinutę", levelBeginner: "🌱 Pradedantysis", levelExplorer: "🧭 Tyrinėtojas", levelLegend: "👑 Legenda",
+          nextLevel: "Kitas: Tyrinėtojas (300 XP)", legendHint: "Legenda: 1500 XP (+1 kalba)",
+          favTitle: "⭐ Jūsų mėgstamiausios istorijos", favDesc: "Čia galite bet kada vėl perskaityti mėgstamas istorijas.",
+          hangmanTitle: "🪢 Kartuvės (Atspėk žodį)", hangmanDesc: "Atspėkite žodį po raidę (+10 XP)", nextHangmanBtn: "Naujas žodis ↻",
+          hangmanClue: "💡 Užuomina", hangmanErrors: "Klaidos", hangmanWon: "🎉 Teisingai! +10 XP", hangmanLost: "Žodis buvo:", listenBtn: "🔊 Klausyti",
+          memoryTitle: "🧠 Atminties žaidimas (Žodis + reikšmė)", memoryDesc: "Sujunkite žodį su vertimu! 3 žodžiai lieka (+10 XP)", nextMemoryBtn: "Nauja lenta ↻",
+          memoryPairs: "Rastos poros", memoryExtraNote: "⚠️ Iš 7 žodžių 3 lieka", memorySolved: "🎉 Visos 4 poros rastos! +10 XP!",
+          memoryWrong: "Netinka — bandykite dar kartą!", memoryCol1: "1. Užsienio žodžiai — 7 pasirinkimai (3 lieka)", memoryCol2: "2. Vertimai — 4 reikšmės",
+          vocabTitle: "📒 Jūsų žodyno sąsiuvinis", vocabDesc: "Visi išmokti žodžiai su tarimu",
+          dialoguesTitle: "💬 Kasdieniai dialogai", newDialogue: "Naujas dialogas ↻", startToday: "• Pradėkite šiandien!",
+          logoutBtn: "🚪 Atsijungti", confirmTargetBtn: "✓ Patvirtinti kalbą",
+          profileTitle: "🐾 Profilis, mokymosi kalba ir nustatymai", lockTitle: "🔒 Nustatymų užraktas", editSettingsBtn: "✎ Keisti nustatymus",
+          editNameLbl: "Žaidėjo vardas", profileStudyLangLbl: "🗣️ Mokymosi kalba", confirmSettingsBtn: "✓ Patvirtinti nustatymus",
+          starterAnimalsLbl: "Nemokami gyvūnai (5)", bgColorModalTitle: "🌈 Fono spalva", pack60Title: "✨ 60 gyvūnų rinkinys",
+          nameChangeTitle: "🏷️ Vardo keitimo paketas (3 €)", targetLangModalTitle: "🌍 Pasirinkite užsienio kalbą (23 kalbos)",
+          targetLangModalHint: "Pasirinkite 1 nemokamą kalbą ir patvirtinkite.", unlockAllLangsTitle: "🌐 Atrakinti visas 23 kalbas (5 €)",
+          q1: "Perskaityti 1 istoriją", q2: "Atspėti 1 žodį", q3: "Išklausyti 2 tarimus",
+          animalNames: ["Tigras", "Lapė", "Pelėda", "Meškiukas", "Ežys"],
+          bgNames: ["Švelniai mėlyna", "Švelniai raudona", "Švelniai oranžinė", "Švelniai geltona", "Švelniai žalia", "Švelniai indigo", "Švelniai violetinė", "Giliai mėlyna", "Giliai raudona", "Giliai žalia", "Giliai violetinė", "Naktis", "Anglis"],
+          catNames: ["🌲 Miško gyvūnai", "🏡 Naminiai gyvūnai", "🦅 Paukščiai", "🌴 Egzotiniai", "🐾 Maži gyvūnai", "🦁 Plėšrūnai"]
+        },
+        es: {
+          subtitle: "Aprende idiomas con historias emocionantes, pronunciación y juegos",
+          studyLangTop: "🗣️ Idioma de estudio:", loginTab: "Iniciar sesión", registerTab: "Crear cuenta",
+          identifierLbl: "Nombre de jugador o correo", passwordLbl: "Contraseña", forgotLink: "¿Olvidaste tu contraseña?", loginSubmit: "Entrar y empezar →",
+          nicknameLbl: "Nombre de jugador", genNameBtn: "🎲 Sugerir nombre", nicknameGuide: "3–20 caracteres. Nombre amigable sin groserías.",
+          studyLangQuestion: "🗣️ ¿En qué idioma quieres estudiar?", avatarPickLbl: "Elige tu animal inicial gratis (5)",
+          bgColorLbl: "🌈 Color de fondo", ageSliderLbl: "🎂 Edad", emailLbl: "Correo electrónico (opcional)",
+          emailWarn: "⚠️ Basta con nombre y contraseña. Si olvidas tu contraseña, no se puede recuperar.",
+          newPasswordLbl: "Contraseña (mín. 6 caracteres)", rememberMeLbl: "Recordarme", regSubmit: "✓ Confirmar ajustes y empezar",
+          orWord: "o", googleBtn: "Continuar con Google", guestBtn: "🎮 Jugar como invitado",
+          leaderboard: "Clasificación", studyLang: "Idioma base:", targetLang: "Objetivo", chooseLang: "Idioma",
+          stories: "Historias", favorites: "Favoritos", hangman: "Ahorcado", memory: "Memoria", vocab: "Vocabulario", dialogues: "Diálogos",
+          randomStory: "🎲 Historia aleatoria", readModeLbl: "📚 Palabras extranjeras:", oneWordBtn: "1 palabra / frase", moreWordsBtn: "Más palabras (2–4)", fullSentence: "Frases completas",
+          support: "Apoyar Play2Study", reportBtn: "Informar problema / sugerencias",
+          privacyBtn: "🔒 Privacidad", termsBtn: "📜 Términos y condiciones",
+          supportTitle: "📩 Informar problema / sugerencias", supportDesc: "Cuéntanos si encontraste un error o tienes ideas. Se envía a Play2Study Team.",
+          sendBtn: "✉️ Enviar mensaje", levelBeginner: "🌱 Principiante", levelExplorer: "🧭 Explorador", levelLegend: "👑 Leyenda",
+          nextLevel: "Siguiente: Explorador (300 XP)", legendHint: "Leyenda: 1500 XP (+1 idioma)",
+          favTitle: "⭐ Tus historias favoritas", favDesc: "Relee tus historias favoritas cuando quieras.",
+          hangmanTitle: "🪢 Ahorcado (Adivina la palabra)", hangmanDesc: "Adivina la palabra letra por letra (+10 XP)", nextHangmanBtn: "Nueva palabra ↻",
+          hangmanClue: "💡 Pista", hangmanErrors: "Errores", hangmanWon: "🎉 ¡Correcto! +10 XP", hangmanLost: "La palabra era:", listenBtn: "🔊 Escuchar",
+          memoryTitle: "🧠 Juego de memoria (Palabra + significado)", memoryDesc: "¡Une la palabra con su traducción! Sobran 3 palabras extranjeras (+10 XP)", nextMemoryBtn: "Nuevo tablero ↻",
+          memoryPairs: "Parejas encontradas", memoryExtraNote: "⚠️ Sobran 3 de 7 palabras extranjeras", memorySolved: "🎉 ¡Las 4 parejas encontradas! +10 XP!",
+          memoryWrong: "No coincide — ¡inténtalo de nuevo!", memoryCol1: "1. Palabras extranjeras — 7 opciones (sobran 3)", memoryCol2: "2. Traducciones — 4 significados",
+          vocabTitle: "📒 Cuaderno de vocabulario", vocabDesc: "Todas las palabras aprendidas con pronunciación",
+          dialoguesTitle: "💬 Diálogos reales", newDialogue: "Nuevo diálogo ↻", startToday: "• ¡Empieza hoy!",
+          logoutBtn: "🚪 Cerrar sesión", confirmTargetBtn: "✓ Confirmar idioma",
+          profileTitle: "🐾 Perfil, idioma y ajustes", lockTitle: "🔒 Bloqueo de ajustes", editSettingsBtn: "✎ Editar ajustes",
+          editNameLbl: "Nombre de jugador", profileStudyLangLbl: "🗣️ Idioma de estudio", confirmSettingsBtn: "✓ Confirmar ajustes",
+          starterAnimalsLbl: "Animales iniciales gratis (5)", bgColorModalTitle: "🌈 Color de fondo", pack60Title: "✨ Paquete de 60 avatares",
+          nameChangeTitle: "🏷️ Cambio de nombre (3 €)", targetLangModalTitle: "🌍 Elige idioma extranjero (23 idiomas)",
+          targetLangModalHint: "Elige 1 idioma gratis y confirma.", unlockAllLangsTitle: "🌐 Desbloquear los 23 idiomas (5 €)",
+          q1: "Lee 1 historia", q2: "Adivina 1 palabra", q3: "Escucha 2 pronunciaciones",
+          animalNames: ["Tigre", "Zorro", "Búho", "Osito", "Erizo"],
+          bgNames: ["Azul suave", "Rojo suave", "Naranja suave", "Amarillo suave", "Verde suave", "Índigo suave", "Violeta suave", "Azul intenso", "Rojo intenso", "Verde intenso", "Morado intenso", "Medianoche", "Obsidiana"],
+          catNames: ["🌲 Animales del bosque", "🏡 Domésticos", "🦅 Aves", "🌴 Exóticos", "🐾 Pequeños", "🦁 Depredadores"]
+        },
+        fi: {
+          subtitle: "Opi kieliä tarinoiden, ääntämisen ja sanapelien avulla",
+          studyLangTop: "🗣️ Opiskelukieli:", loginTab: "Kirjaudu", registerTab: "Luo tili",
+          identifierLbl: "Pelinimi tai sähköposti", passwordLbl: "Salasana", forgotLink: "Unohtuiko salasana?", loginSubmit: "Kirjaudu ja aloita →",
+          nicknameLbl: "Pelinimi", genNameBtn: "🎲 Ehdota nimeä", nicknameGuide: "3–20 merkkiä. Ystävällinen nimi.",
+          studyLangQuestion: "🗣️ Millä kielellä haluat opiskella?", avatarPickLbl: "Valitse ilmainen aloituseläin (5)",
+          bgColorLbl: "🌈 Taustaväri", ageSliderLbl: "🎂 Ikä", emailLbl: "Sähköposti (valinnainen)",
+          emailWarn: "⚠️ Pelinimi ja salasana riittävät tilin luomiseen. Unohtunutta salasanaa ei voi palauttaa.",
+          newPasswordLbl: "Salasana (väh. 6 merkkiä)", rememberMeLbl: "Muista minut", regSubmit: "✓ Vahvista asetukset ja aloita",
+          orWord: "tai", googleBtn: "Jatka Google-tilillä", guestBtn: "🎮 Pelaa vieraana",
+          leaderboard: "Tulostaulu", studyLang: "Opiskelukieli:", targetLang: "Vieraskieli", chooseLang: "Valitse kieli",
+          stories: "Tarinat", favorites: "Suosikit", hangman: "Hirsipuu", memory: "Muistipeli", vocab: "Sanasto", dialogues: "Keskustelut",
+          randomStory: "🎲 Satunnainen tarina", readModeLbl: "📚 Vieraskieli:", oneWordBtn: "1 sana / lause", moreWordsBtn: "Lisää sanoja (2–4)", fullSentence: "Kokonaiset lauseet",
+          support: "Tue Play2Study-projektia", reportBtn: "Ilmoita ongelmasta / ehdotukset",
+          privacyBtn: "🔒 Tietosuoja", termsBtn: "📜 Käyttö- ja ostoehdot",
+          supportTitle: "📩 Ilmoita ongelmasta / ehdotukset", supportDesc: "Kirjoita meille virheestä tai ideasta. Viesti lähetetään Play2Study Teamille.",
+          sendBtn: "✉️ Lähetä viesti", levelBeginner: "🌱 Aloittelija", levelExplorer: "🧭 Tutkija", levelLegend: "👑 Legenda",
+          nextLevel: "Seuraava: Tutkija (300 XP)", legendHint: "Legenda: 1500 XP (+1 kieli)",
+          favTitle: "⭐ Suosikkitarinasi", favDesc: "Voit lukea suosikkitarinasi uudelleen milloin tahansa.",
+          hangmanTitle: "🪢 Hirsipuu (Arvaa sana)", hangmanDesc: "Arvaa vieraskielinen sana kirjain kerrallaan (+10 XP)", nextHangmanBtn: "Uusi sana ↻",
+          hangmanClue: "💡 Vihje", hangmanErrors: "Virheet", hangmanWon: "🎉 Oikein! +10 XP", hangmanLost: "Sana oli:", listenBtn: "🔊 Kuuntele",
+          memoryTitle: "🧠 Muistipeli (Sana + merkitys)", memoryDesc: "Yhdistä sana ja käännös! 3 vierasta sanaa jää yli (+10 XP)", nextMemoryBtn: "Uusi lauta ↻",
+          memoryPairs: "Löydetyt parit", memoryExtraNote: "⚠️ 7 sanasta 3 jää yli", memorySolved: "🎉 Kaikki 4 paria löydetty! +10 XP!",
+          memoryWrong: "Ei täsmää — yritä uudelleen!", memoryCol1: "1. Vieraat sanat — 7 vaihtoehtoa (3 yli)", memoryCol2: "2. Käännökset — 4 merkitystä",
+          vocabTitle: "📒 Sanastovihko", vocabDesc: "Kaikki opitut sanat ja ääntäminen",
+          dialoguesTitle: "💬 Arkikeskustelut", newDialogue: "Uusi keskustelu ↻", startToday: "• Aloita tänään!",
+          logoutBtn: "🚪 Kirjaudu ulos", confirmTargetBtn: "✓ Vahvista kielivalinta",
+          profileTitle: "🐾 Profiili, opiskelukieli ja asetukset", lockTitle: "🔒 Asetusten lukitus", editSettingsBtn: "✎ Muokkaa asetuksia",
+          editNameLbl: "Pelinimi", profileStudyLangLbl: "🗣️ Opiskelukieli", confirmSettingsBtn: "✓ Vahvista asetukset",
+          starterAnimalsLbl: "Ilmaiset aloituseläimet (5)", bgColorModalTitle: "🌈 Taustaväri", pack60Title: "✨ 60 eläinhahmon paketti",
+          nameChangeTitle: "🏷️ Nimenmuutospaketti (3 €)", targetLangModalTitle: "🌍 Valitse opiskeltava vieraskieli (23 kieltä)",
+          targetLangModalHint: "Valitse 1 ilmainen kieli ja vahvista.", unlockAllLangsTitle: "🌐 Avaa kaikki 23 kieltä (5 €)",
+          q1: "Lue 1 tarina", q2: "Arvaa 1 sana", q3: "Kuuntele 2 ääntämistä",
+          animalNames: ["Tiikeri", "Kettu", "Pöllö", "Karhunpentu", "Siili"],
+          bgNames: ["Pehmeä sininen", "Pehmeä punainen", "Pehmeä oranssi", "Pehmeä keltainen", "Pehmeä vihreä", "Pehmeä indigo", "Pehmeä violetti", "Syvä sininen", "Syvä punainen", "Syvä vihreä", "Syvä violetti", "Yö", "Hiili"],
+          catNames: ["🌲 Metsäneläimet", "🏡 Kotieläimet", "🦅 Linnut", "🌴 Eksoottiset", "🐾 Pienet eläimet", "🦁 Pedot"]
+        },
+        ru: {
+          subtitle: "Изучайте языки через истории, озвучку и игры со словами",
+          studyLangTop: "🗣️ Язык обучения:", loginTab: "Войти", registerTab: "Создать аккаунт",
+          identifierLbl: "Имя игрока или e-mail", passwordLbl: "Пароль", forgotLink: "Забыли пароль?", loginSubmit: "Войти и начать →",
+          nicknameLbl: "Имя игрока", genNameBtn: "🎲 Предложить имя", nicknameGuide: "3–20 символов. Дружелюбное имя.",
+          studyLangQuestion: "🗣️ На каком языке вы хотите учиться?", avatarPickLbl: "Выберите бесплатного зверька (5)",
+          bgColorLbl: "🌈 Цвет фона", ageSliderLbl: "🎂 Возраст", emailLbl: "E-mail (необязательно)",
+          emailWarn: "⚠️ Для создания аккаунта достаточно имени и пароля. Восстановление забытого пароля невозможно.",
+          newPasswordLbl: "Пароль (мин. 6 символов)", rememberMeLbl: "Запомнить меня", regSubmit: "✓ Подтвердить настройки и начать",
+          orWord: "или", googleBtn: "Продолжить через Google", guestBtn: "🎮 Играть как гость",
+          leaderboard: "Рейтинг", studyLang: "Язык обучения:", targetLang: "Изучаемый", chooseLang: "Выбрать язык",
+          stories: "Истории", favorites: "Избранное", hangman: "Виселица", memory: "Память", vocab: "Словарь", dialogues: "Диалоги",
+          randomStory: "🎲 Случайная история", readModeLbl: "📚 Иностранные слова:", oneWordBtn: "1 слово / фраза", moreWordsBtn: "Больше слов (2–4)", fullSentence: "Полные фразы",
+          support: "Поддержать Play2Study", reportBtn: "Сообщить о проблеме / идеи",
+          privacyBtn: "🔒 Конфиденциальность", termsBtn: "📜 Условия использования",
+          supportTitle: "📩 Сообщить о проблеме / идеи", supportDesc: "Напишите нам об ошибке или предложении. Сообщение направляется Play2Study Team.",
+          sendBtn: "✉️ Отправить сообщение", levelBeginner: "🌱 Новичок", levelExplorer: "🧭 Исследователь", levelLegend: "👑 Легенда",
+          nextLevel: "Следующий: Исследователь (300 XP)", legendHint: "Легенда: 1500 XP (+1 язык)",
+          favTitle: "⭐ Избранные истории", favDesc: "Перечитывайте любимые истории в любое время.",
+          hangmanTitle: "🪢 Виселица (Угадай слово)", hangmanDesc: "Угадайте иностранное слово по буквам (+10 XP)", nextHangmanBtn: "Новое слово ↻",
+          hangmanClue: "💡 Подсказка", hangmanErrors: "Ошибки", hangmanWon: "🎉 Верно! +10 XP", hangmanLost: "Было слово:", listenBtn: "🔊 Слушать",
+          memoryTitle: "🧠 Игра на память (Слово + перевод)", memoryDesc: "Соедините слово и перевод! 3 слова останутся лишними (+10 XP)", nextMemoryBtn: "Новое поле ↻",
+          memoryPairs: "Найдено пар", memoryExtraNote: "⚠️ Из 7 слов 3 останутся лишними", memorySolved: "🎉 Все 4 пары найдены! +10 XP!",
+          memoryWrong: "Не совпадает — попробуйте снова!", memoryCol1: "1. Иностранные слова — 7 вариантов (3 лишних)", memoryCol2: "2. Переводы — 4 значения",
+          vocabTitle: "📒 Ваш словарик", vocabDesc: "Все изученные слова с произношением",
+          dialoguesTitle: "💬 Живые диалоги", newDialogue: "Новый диалог ↻", startToday: "• Начните сегодня!",
+          logoutBtn: "🚪 Выйти", confirmTargetBtn: "✓ Подтвердить выбор языка",
+          profileTitle: "🐾 Профиль, язык обучения и настройки", lockTitle: "🔒 Блокировка настроек", editSettingsBtn: "✎ Изменить настройки",
+          editNameLbl: "Имя игрока", profileStudyLangLbl: "🗣️ Язык обучения", confirmSettingsBtn: "✓ Подтвердить настройки",
+          starterAnimalsLbl: "Бесплатные зверьки (5)", bgColorModalTitle: "🌈 Цвет фона", pack60Title: "✨ Набор из 60 аватаров",
+          nameChangeTitle: "🏷️ Смена имени (3 €)", targetLangModalTitle: "🌍 Выберите изучаемый язык (23 языка)",
+          targetLangModalHint: "Выберите 1 бесплатный язык и подтвердите.", unlockAllLangsTitle: "🌐 Открыть все 23 языка (5 €)",
+          q1: "Прочитать 1 историю", q2: "Угадать 1 слово", q3: "Послушать 2 озвучки",
+          animalNames: ["Тигр", "Лиса", "Сова", "Медвежонок", "Ёжик"],
+          bgNames: ["Нежно-синий", "Нежно-красный", "Нежно-оранжевый", "Нежно-жёлтый", "Нежно-зелёный", "Нежно-индиго", "Нежно-фиолетовый", "Глубокий синий", "Глубокий красный", "Глубокий зелёный", "Глубокий фиолетовый", "Ночной", "Угольный"],
+          catNames: ["🌲 Лесные звери", "🏡 Домашние", "🦅 Птицы", "🌴 Экзотические", "🐾 Маленькие", "🦁 Хищники"]
+        },
+        de: {
+          subtitle: "Lerne Sprachen mit spannenden Geschichten, Aussprache und Wortspielen",
+          studyLangTop: "🗣️ Lernsprache:", loginTab: "Anmelden", registerTab: "Konto erstellen",
+          identifierLbl: "Spielername oder E-Mail", passwordLbl: "Passwort", forgotLink: "Passwort vergessen?", loginSubmit: "Anmelden & starten →",
+          nicknameLbl: "Spielername", genNameBtn: "🎲 Namen vorschlagen", nicknameGuide: "3–20 Zeichen. Freundlicher Name.",
+          studyLangQuestion: "🗣️ In welcher Sprache möchtest du lernen?", avatarPickLbl: "Wähle dein kostenloses Starttier (5)",
+          bgColorLbl: "🌈 Hintergrundfarbe", ageSliderLbl: "🎂 Alter", emailLbl: "E-Mail-Adresse (optional)",
+          emailWarn: "⚠️ Spielername und Passwort genügen. Bei vergessenem Passwort ist keine Wiederherstellung möglich.",
+          newPasswordLbl: "Passwort (mind. 6 Zeichen)", rememberMeLbl: "Angemeldet bleiben", regSubmit: "✓ Einstellungen bestätigen & starten",
+          orWord: "oder", googleBtn: "Mit Google fortfahren", guestBtn: "🎮 Als Gast spielen",
+          leaderboard: "Bestenliste", studyLang: "Lernsprache:", targetLang: "Zielsprache", chooseLang: "Sprache",
+          stories: "Geschichten", favorites: "Favoriten", hangman: "Galgenmännchen", memory: "Memory", vocab: "Vokabeln", dialogues: "Dialoge",
+          randomStory: "🎲 Zufällige Geschichte", readModeLbl: "📚 Fremdwörter:", oneWordBtn: "1 Wort / Satz", moreWordsBtn: "Mehr Wörter (2–4)", fullSentence: "Ganze Sätze",
+          support: "Play2Study unterstützen", reportBtn: "Problem melden / Vorschläge",
+          privacyBtn: "🔒 Datenschutz", termsBtn: "📜 Nutzungsbedingungen",
+          supportTitle: "📩 Problem melden / Vorschläge", supportDesc: "Schreib uns bei Fehlern oder Ideen. Nachricht geht an das Play2Study Team.",
+          sendBtn: "✉️ Nachricht senden", levelBeginner: "🌱 Anfänger", levelExplorer: "🧭 Entdecker", levelLegend: "👑 Legende",
+          nextLevel: "Nächstes: Entdecker (300 XP)", legendHint: "Legende: 1500 XP (+1 Sprache)",
+          favTitle: "⭐ Deine Lieblingsgeschichten", favDesc: "Lies deine Lieblingsgeschichten jederzeit erneut.",
+          hangmanTitle: "🪢 Galgenmännchen (Wort raten)", hangmanDesc: "Rate das Fremdwort Buchstabe für Buchstabe (+10 XP)", nextHangmanBtn: "Neues Wort ↻",
+          hangmanClue: "💡 Hinweis", hangmanErrors: "Fehler", hangmanWon: "🎉 Richtig! +10 XP", hangmanLost: "Das Wort war:", listenBtn: "🔊 Anhören",
+          memoryTitle: "🧠 Memory-Spiel (Wort + Bedeutung)", memoryDesc: "Verbinde Fremdwort und Übersetzung! 3 Fremdwörter bleiben übrig (+10 XP)", nextMemoryBtn: "Neues Feld ↻",
+          memoryPairs: "Gefundene Paare", memoryExtraNote: "⚠️ 3 von 7 Fremdwörtern bleiben übrig", memorySolved: "🎉 Alle 4 Paare gefunden! +10 XP!",
+          memoryWrong: "Passt nicht — versuch es nochmal!", memoryCol1: "1. Fremdwörter — 7 Auswahlmöglichkeiten (3 übrig)", memoryCol2: "2. Übersetzungen — 4 Bedeutungen",
+          vocabTitle: "📒 Dein Vokabelheft", vocabDesc: "Alle gelernten Wörter mit Aussprache",
+          dialoguesTitle: "💬 Alltagsdialoge", newDialogue: "Neuer Dialog ↻", startToday: "• Heute starten!",
+          logoutBtn: "🚪 Abmelden", confirmTargetBtn: "✓ Sprachwahl bestätigen",
+          profileTitle: "🐾 Profil, Lernsprache & Einstellungen", lockTitle: "🔒 Einstellungssperre", editSettingsBtn: "✎ Bearbeiten",
+          editNameLbl: "Spielername", profileStudyLangLbl: "🗣️ Lernsprache", confirmSettingsBtn: "✓ Einstellungen bestätigen",
+          starterAnimalsLbl: "Kostenlose Starttiere (5)", bgColorModalTitle: "🌈 Hintergrundfarbe", pack60Title: "✨ 60 Tier-Avatare Paket",
+          nameChangeTitle: "🏷️ Namensänderung (3 €)", targetLangModalTitle: "🌍 Zielsprache wählen (23 Sprachen)",
+          targetLangModalHint: "Wähle 1 kostenlose Sprache und bestätige.", unlockAllLangsTitle: "🌐 Alle 23 Sprachen freischalten (5 €)",
+          q1: "1 Geschichte lesen", q2: "1 Wort erraten", q3: "2 Aussprachen hören",
+          animalNames: ["Tiger", "Fuchs", "Eule", "Bärchen", "Igel"],
+          bgNames: ["Sanftes Blau", "Sanftes Rot", "Sanftes Orange", "Sanftes Gelb", "Sanftes Grün", "Sanftes Indigo", "Sanftes Violett", "Tiefblau", "Tiefrot", "Tiefgrün", "Tieflila", "Mitternacht", "Obsidian"],
+          catNames: ["🌲 Waldtiere", "🏡 Haustiere", "🦅 Vögel", "🌴 Exotische Tiere", "🐾 Kleintiere", "🦁 Raubtiere"]
+        },
+        fr: {
+          subtitle: "Apprenez les langues grâce à des histoires et des jeux de mots",
+          studyLangTop: "🗣️ Langue d'étude :", loginTab: "Connexion", registerTab: "Créer un compte",
+          identifierLbl: "Pseudo ou e-mail", passwordLbl: "Mot de passe", forgotLink: "Mot de passe oublié ?", loginSubmit: "Se connecter →",
+          nicknameLbl: "Pseudo du joueur", genNameBtn: "🎲 Proposer un nom", nicknameGuide: "3–20 caractères. Pseudo amical.",
+          studyLangQuestion: "🗣️ Dans quelle langue souhaitez-vous étudier ?", avatarPickLbl: "Choisissez votre animal gratuit (5)",
+          bgColorLbl: "🌈 Couleur de fond", ageSliderLbl: "🎂 Âge", emailLbl: "Adresse e-mail (facultatif)",
+          emailWarn: "⚠️ Un pseudo et un mot de passe suffisent. En cas d'oubli, la récupération est impossible.",
+          newPasswordLbl: "Mot de passe (6 car. min.)", rememberMeLbl: "Se souvenir de moi", regSubmit: "✓ Confirmer et commencer",
+          orWord: "ou", googleBtn: "Continuer avec Google", guestBtn: "🎮 Jouer en invité",
+          leaderboard: "Classement", studyLang: "Langue d'étude :", targetLang: "Cible", chooseLang: "Langue",
+          stories: "Histoires", favorites: "Favoris", hangman: "Pendu", memory: "Mémoire", vocab: "Vocabulaire", dialogues: "Dialogues",
+          randomStory: "🎲 Histoire aléatoire", readModeLbl: "📚 Mots étrangers :", oneWordBtn: "1 mot / phrase", moreWordsBtn: "Plus de mots (2–4)", fullSentence: "Phrases complètes",
+          support: "Soutenir Play2Study", reportBtn: "Signaler un problème / suggestions",
+          privacyBtn: "🔒 Confidentialité", termsBtn: "📜 Conditions d'utilisation",
+          supportTitle: "📩 Signaler un problème / suggestions", supportDesc: "Écrivez-nous vos remarques ou idées. Envoyé à Play2Study Team.",
+          sendBtn: "✉️ Envoyer", levelBeginner: "🌱 Débutant", levelExplorer: "🧭 Explorateur", levelLegend: "👑 Légende",
+          nextLevel: "Suivant : Explorateur (300 XP)", legendHint: "Légende : 1500 XP (+1 langue)",
+          favTitle: "⭐ Vos histoires favorites", favDesc: "Relisez vos histoires favorites à tout moment.",
+          hangmanTitle: "🪢 Jeu du pendu (Deviner le mot)", hangmanDesc: "Devinez le mot étranger lettre par lettre (+10 XP)", nextHangmanBtn: "Nouveau mot ↻",
+          hangmanClue: "💡 Indice", hangmanErrors: "Erreurs", hangmanWon: "🎉 Bravo ! +10 XP", hangmanLost: "Le mot était :", listenBtn: "🔊 Écouter",
+          memoryTitle: "🧠 Jeu de mémoire (Mot + sens)", memoryDesc: "Associez chaque mot à sa traduction ! 3 mots étrangers restent en trop (+10 XP)", nextMemoryBtn: "Nouveau plateau ↻",
+          memoryPairs: "Paires trouvées", memoryExtraNote: "⚠️ 3 mots étrangers sur 7 restent en trop", memorySolved: "🎉 Les 4 paires trouvées ! +10 XP !",
+          memoryWrong: "Pas de correspondance — réessayez !", memoryCol1: "1. Mots étrangers — 7 choix (3 en trop)", memoryCol2: "2. Traductions — 4 sens",
+          vocabTitle: "📒 Carnet de vocabulaire", vocabDesc: "Tous les mots découverts avec prononciation",
+          dialoguesTitle: "💬 Dialogues réels", newDialogue: "Nouveau dialogue ↻", startToday: "• Commencer aujourd'hui !",
+          logoutBtn: "🚪 Déconnexion", confirmTargetBtn: "✓ Confirmer la langue",
+          profileTitle: "🐾 Profil, langue et paramètres", lockTitle: "🔒 Verrouillage", editSettingsBtn: "✎ Modifier",
+          editNameLbl: "Pseudo", profileStudyLangLbl: "🗣️ Langue d'étude", confirmSettingsBtn: "✓ Confirmer",
+          starterAnimalsLbl: "Animaux gratuits (5)", bgColorModalTitle: "🌈 Couleur de fond", pack60Title: "✨ Pack de 60 avatars",
+          nameChangeTitle: "🏷️ Changement de pseudo (3 €)", targetLangModalTitle: "🌍 Choisir la langue cible (23 langues)",
+          targetLangModalHint: "Choisissez 1 langue gratuite et confirmez.", unlockAllLangsTitle: "🌐 Débloquer les 23 langues (5 €)",
+          q1: "Lire 1 histoire", q2: "Deviner 1 mot", q3: "Écouter 2 prononciations",
+          animalNames: ["Tigre", "Renard", "Hibou", "Ourson", "Hérisson"],
+          bgNames: ["Bleu doux", "Rouge doux", "Orange doux", "Jaune doux", "Vert doux", "Indigo doux", "Violet doux", "Bleu profond", "Rouge profond", "Vert profond", "Violet profond", "Minuit", "Obsidienne"],
+          catNames: ["🌲 Forêt", "🏡 Domestiques", "🦅 Oiseaux", "🌴 Exotiques", "🐾 Petits animaux", "🦁 Prédateurs"]
+        }
+      };
+
+      function getUI(code) {
+        if (UI_TRANSLATIONS[code]) return UI_TRANSLATIONS[code];
+        if (EXTRA_UI_LOCALES[code]) return { ...UI_TRANSLATIONS.en, ...EXTRA_UI_LOCALES[code] };
+        const shortOverrides = {
+          it: { subtitle: "Impara le lingue con storie e giochi di parole", studyLangTop: "🗣️ Lingua di studio:", loginTab: "Accedi", registerTab: "Crea account", leaderboard: "Classifica", studyLang: "Lingua base:", targetLang: "Obiettivo", chooseLang: "Lingua", stories: "Storie", favorites: "Preferiti", hangman: "Impiccato", memory: "Memoria", vocab: "Vocabolario", dialogues: "Dialoghi", randomStory: "🎲 Storia casuale", readModeLbl: "📚 Parole straniere:", oneWordBtn: "1 parola / frase", moreWordsBtn: "Più parole (2–4)", fullSentence: "Frasi intere", support: "Supporta Play2Study", reportBtn: "Segnala un problema", privacyBtn: "🔒 Privacy", termsBtn: "📜 Termini", hangmanTitle: "🪢 Impiccato", memoryTitle: "🧠 Gioco di memoria", q1: "Leggi 1 storia", q2: "Indovina 1 parola", q3: "Ascolta 2 pronunce" },
+          sv: { subtitle: "Lär dig språk genom berättelser, uttal och ordspel", studyLangTop: "🗣️ Studiespråk:", loginTab: "Logga in", registerTab: "Skapa konto", leaderboard: "Topplista", studyLang: "Studiespråk:", targetLang: "Målspråk", chooseLang: "Välj språk", stories: "Berättelser", favorites: "Favoriter", hangman: "Hänga gubbe", memory: "Minne", vocab: "Ordförråd", dialogues: "Dialoger", randomStory: "🎲 Slumpa berättelse", readModeLbl: "📚 Främmande ord:", oneWordBtn: "1 ord / mening", moreWordsBtn: "Fler ord (2–4)", fullSentence: "Hela meningar", support: "Stöd Play2Study", reportBtn: "Rapportera problem", privacyBtn: "🔒 Integritet", termsBtn: "📜 Villkor", hangmanTitle: "🪢 Hänga gubbe", memoryTitle: "🧠 Minnesspel", q1: "Läs 1 berättelse", q2: "Gissa 1 ord", q3: "Lyssna på 2 uttal" },
+          no: { subtitle: "Lær språk gjennom historier, uttale og ordspill", studyLangTop: "🗣️ Studiespråk:", loginTab: "Logg inn", registerTab: "Opprett konto", leaderboard: "Toppliste", studyLang: "Studiespråk:", targetLang: "Fremmedspråk", chooseLang: "Velg språk", stories: "Historier", favorites: "Favoritter", hangman: "Hangman", memory: "Minne", vocab: "Ordforråd", dialogues: "Dialoger", randomStory: "🎲 Tilfeldig historie", readModeLbl: "📚 Fremmedord:", oneWordBtn: "1 ord / setning", moreWordsBtn: "Flere ord (2–4)", fullSentence: "Hele setninger", support: "Støtt Play2Study", reportBtn: "Rapporter problem", privacyBtn: "🔒 Personvern", termsBtn: "📜 Vilkår", hangmanTitle: "🪢 Hangman", memoryTitle: "🧠 Minnespill", q1: "Les 1 historie", q2: "Gjett 1 ord", q3: "Hør 2 uttaler" },
+          da: { subtitle: "Lær sprog gennem historier, udtale og ordspil", studyLangTop: "🗣️ Studiesprog:", loginTab: "Log ind", registerTab: "Opret konto", leaderboard: "Førertavle", studyLang: "Studiesprog:", targetLang: "Fremmedsprog", chooseLang: "Vælg sprog", stories: "Historier", favorites: "Favoritter", hangman: "Galgespil", memory: "Huskespil", vocab: "Ordforråd", dialogues: "Dialoger", randomStory: "🎲 Tilfældig historie", readModeLbl: "📚 Fremmedord:", oneWordBtn: "1 ord / sætning", moreWordsBtn: "Flere ord (2–4)", fullSentence: "Hele sætninger", support: "Støt Play2Study", reportBtn: "Rapportér problem", privacyBtn: "🔒 Privatliv", termsBtn: "📜 Vilkår", hangmanTitle: "🪢 Galgespil", memoryTitle: "🧠 Huskespil", q1: "Læs 1 historie", q2: "Gæt 1 ord", q3: "Lyt til 2 udtaler" },
+          pl: { subtitle: "Ucz się języków dzięki historiom, wymowie i grom słownym", studyLangTop: "🗣️ Język nauki:", loginTab: "Zaloguj się", registerTab: "Utwórz konto", leaderboard: "Ranking", studyLang: "Język nauki:", targetLang: "Język obcy", chooseLang: "Wybierz język", stories: "Historie", favorites: "Ulubione", hangman: "Wisielec", memory: "Pamięć", vocab: "Słownik", dialogues: "Dialogi", randomStory: "🎲 Losowa historia", readModeLbl: "📚 Słowa obce:", oneWordBtn: "1 słowo / zdanie", moreWordsBtn: "Więcej słów (2–4)", fullSentence: "Całe zdania", support: "Wesprzyj Play2Study", reportBtn: "Zgłoś problem", privacyBtn: "🔒 Prywatność", termsBtn: "📜 Regulamin", hangmanTitle: "🪢 Wisielec", memoryTitle: "🧠 Gra pamięciowa", q1: "Przeczytaj 1 historię", q2: "Odgadnij 1 słowo", q3: "Posłuchaj 2 wymów" },
+          uk: { subtitle: "Вивчайте мови через історії, вимову та ігри зі словами", studyLangTop: "🗣️ Мова навчання:", loginTab: "Увійти", registerTab: "Створити акаунт", leaderboard: "Рейтинг", studyLang: "Мова навчання:", targetLang: "Іноземна", chooseLang: "Обрати мову", stories: "Історії", favorites: "Вибране", hangman: "Шибениця", memory: "Пам'ять", vocab: "Словник", dialogues: "Діалоги", randomStory: "🎲 Випадкова історія", readModeLbl: "📚 Іноземні слова:", oneWordBtn: "1 слово / речення", moreWordsBtn: "Більше слів (2–4)", fullSentence: "Повні речення", support: "Підтримати Play2Study", reportBtn: "Повідомити про проблему", privacyBtn: "🔒 Конфіденційність", termsBtn: "📜 Умови", hangmanTitle: "🪢 Шибениця", memoryTitle: "🧠 Гра на пам'ять", q1: "Прочитати 1 історію", q2: "Вгадати 1 слово", q3: "Послухати 2 вимови" },
+          nl: { subtitle: "Leer talen met verhalen, uitspraak en woordspelletjes", studyLangTop: "🗣️ Leertaal:", loginTab: "Inloggen", registerTab: "Account maken", leaderboard: "Ranglijst", studyLang: "Leertaal:", targetLang: "Doeltaal", chooseLang: "Kies taal", stories: "Verhalen", favorites: "Favorieten", hangman: "Galgje", memory: "Geheugen", vocab: "Woordenlijst", dialogues: "Dialogen", randomStory: "🎲 Willekeurig verhaal", readModeLbl: "📚 Vreemde woorden:", oneWordBtn: "1 woord / zin", moreWordsBtn: "Meer woorden (2–4)", fullSentence: "Hele zinnen", support: "Steun Play2Study", reportBtn: "Probleem melden", privacyBtn: "🔒 Privacy", termsBtn: "📜 Voorwaarden", hangmanTitle: "🪢 Galgje", memoryTitle: "🧠 Geheugenspel", q1: "Lees 1 verhaal", q2: "Raad 1 woord", q3: "Luister 2 uitspraken" },
+          pt: { subtitle: "Aprenda idiomas com histórias, pronúncia e jogos de palavras", studyLangTop: "🗣️ Idioma de estudo:", loginTab: "Entrar", registerTab: "Criar conta", leaderboard: "Classificação", studyLang: "Idioma base:", targetLang: "Objetivo", chooseLang: "Idioma", stories: "Histórias", favorites: "Favoritos", hangman: "Forca", memory: "Memória", vocab: "Vocabulário", dialogues: "Diálogos", randomStory: "🎲 História aleatória", readModeLbl: "📚 Palavras estrangeiras:", oneWordBtn: "1 palavra / frase", moreWordsBtn: "Mais palavras (2–4)", fullSentence: "Frases completas", support: "Apoiar Play2Study", reportBtn: "Relatar problema", privacyBtn: "🔒 Privacidade", termsBtn: "📜 Termos", hangmanTitle: "🪢 Jogo da Forca", memoryTitle: "🧠 Jogo da Memória", q1: "Ler 1 história", q2: "Adivinhar 1 palavra", q3: "Ouvir 2 pronúncias" },
+          tr: { subtitle: "Hikayeler, telaffuz ve kelime oyunlarıyla dil öğrenin", studyLangTop: "🗣️ Öğrenim dili:", loginTab: "Giriş Yap", registerTab: "Hesap Oluştur", leaderboard: "Sıralama", studyLang: "Öğrenim dili:", targetLang: "Hedef dil", chooseLang: "Dil seç", stories: "Hikayeler", favorites: "Favoriler", hangman: "Adam Asmaca", memory: "Hafıza", vocab: "Sözlük", dialogues: "Diyaloglar", randomStory: "🎲 Rastgele hikaye", readModeLbl: "📚 Yabancı kelimeler:", oneWordBtn: "1 kelime / cümle", moreWordsBtn: "Daha fazla (2–4)", fullSentence: "Tam cümleler", support: "Play2Study'yi Destekle", reportBtn: "Sorun bildir", privacyBtn: "🔒 Gizlilik", termsBtn: "📜 Koşullar", hangmanTitle: "🪢 Adam Asmaca", memoryTitle: "🧠 Hafıza Oyunu", q1: "1 hikaye oku", q2: "1 kelime tahmin et", q3: "2 telaffuz dinle" },
+          el: { subtitle: "Μάθετε γλώσσες με ιστορίες, προφορά και παιχνίδια", studyLangTop: "🗣️ Γλώσσα μάθησης:", loginTab: "Σύνδεση", registerTab: "Εγγραφή", leaderboard: "Κατάταξη", studyLang: "Γλώσσα μάθησης:", targetLang: "Ξένη γλώσσα", chooseLang: "Γλώσσα", stories: "Ιστορίες", favorites: "Αγαπημένα", hangman: "Κρεμάλα", memory: "Μνήμη", vocab: "Λεξιλόγιο", dialogues: "Διάλογοι", randomStory: "🎲 Τυχαία ιστορία", readModeLbl: "📚 Ξένες λέξεις:", oneWordBtn: "1 λέξη / πρόταση", moreWordsBtn: "Περισσότερες (2–4)", fullSentence: "Πλήρεις προτάσεις", support: "Υποστηρίξτε", reportBtn: "Αναφορά προβλήματος", privacyBtn: "🔒 Απόρρητο", termsBtn: "📜 Όροι", hangmanTitle: "🪢 Κρεμάλα", memoryTitle: "🧠 Παιχνίδι μνήμης", q1: "Διαβάστε 1 ιστορία", q2: "Μαντέψτε 1 λέξη", q3: "Ακούστε 2 προφορές" },
+          ja: { subtitle: "物語・発音・単語ゲームで外国語を楽しく学ぼう", studyLangTop: "🗣️ 学習言語:", loginTab: "ログイン", registerTab: "新規登録", leaderboard: "ランキング", studyLang: "学習言語:", targetLang: "外国語", chooseLang: "言語選択", stories: "物語", favorites: "お気に入り", hangman: "単語当て", memory: "神経衰弱", vocab: "単語帳", dialogues: "会話", randomStory: "🎲 ランダム物語", readModeLbl: "📚 外国語表示:", oneWordBtn: "1文に1単語", moreWordsBtn: "2〜4単語", fullSentence: "全文表示", support: "Play2Studyを応援", reportBtn: "問題を報告", privacyBtn: "🔒 プライバシー", termsBtn: "📜 利用規約", hangmanTitle: "🪢 単語当てゲーム", memoryTitle: "🧠 神経衰弱ゲーム", q1: "物語を1つ読む", q2: "単語を1つ当てる", q3: "発音を2回聞く" },
+          ko: { subtitle: "이야기, 발음, 단어 게임으로 외국어를 배우세요", studyLangTop: "🗣️ 학습 언어:", loginTab: "로그인", registerTab: "회원가입", leaderboard: "순위표", studyLang: "학습 언어:", targetLang: "외국어", chooseLang: "언어 선택", stories: "이야기", favorites: "즐겨찾기", hangman: "행맨", memory: "기억력 게임", vocab: "단어장", dialogues: "대화", randomStory: "🎲 무작위 이야기", readModeLbl: "📚 외국어 비율:", oneWordBtn: "문장당 1단어", moreWordsBtn: "단어 2–4개", fullSentence: "전체 문장", support: "Play2Study 후원", reportBtn: "문제 신고", privacyBtn: "🔒 개인정보", termsBtn: "📜 이용약관", hangmanTitle: "🪢 행맨 (단어 맞추기)", memoryTitle: "🧠 기억력 짝맞추기", q1: "이야기 1개 읽기", q2: "단어 1개 맞히기", q3: "발음 2회 듣기" },
+          zh: { subtitle: "通过故事、发音和文字游戏轻松学习外语", studyLangTop: "🗣️ 学习语言:", loginTab: "登录", registerTab: "注册账号", leaderboard: "排行榜", studyLang: "学习语言:", targetLang: "目标外语", chooseLang: "选择语言", stories: "故事", favorites: "收藏", hangman: "猜单词", memory: "记忆配对", vocab: "生词本", dialogues: "对话", randomStory: "🎲 随机故事", readModeLbl: "📚 外语显示:", oneWordBtn: "每句1词", moreWordsBtn: "更多词 (2–4)", fullSentence: "完整句子", support: "支持 Play2Study", reportBtn: "报告问题", privacyBtn: "🔒 隐私政策", termsBtn: "📜 条款", hangmanTitle: "🪢 猜单词游戏", memoryTitle: "🧠 记忆配对游戏", q1: "阅读1个故事", q2: "猜出1个单词", q3: "听2次发音" },
+          ar: { subtitle: "تعلّم اللغات من خلال القصص والنطق وألعاب الكلمات", studyLangTop: "🗣️ لغة التعلم:", loginTab: "دخول", registerTab: "إنشاء حساب", leaderboard: "المتصدرون", studyLang: "لغة التعلم:", targetLang: "اللغة الأجنبية", chooseLang: "اختر اللغة", stories: "القصص", favorites: "المفضلة", hangman: "تخمين الكلمة", memory: "لعبة الذاكرة", vocab: "المفردات", dialogues: "المحادثات", randomStory: "🎲 قصة عشوائية", readModeLbl: "📚 الكلمات الأجنبية:", oneWordBtn: "كلمة واحدة", moreWordsBtn: "المزيد (2–4)", fullSentence: "جمل كاملة", support: "ادعم Play2Study", reportBtn: "الإبلاغ عن مشكلة", privacyBtn: "🔒 الخصوصية", termsBtn: "📜 الشروط", hangmanTitle: "🪢 لعبة تخمين الكلمة", memoryTitle: "🧠 لعبة الذاكرة", q1: "اقرأ قصة واحدة", q2: "خمّن كلمة واحدة", q3: "استمع لنطقين" }
+        };
+        return { ...UI_TRANSLATIONS.en, ...(shortOverrides[code] || {}) };
+      }
+
+      // 23 Supported Languages (including Latvian lv & Lithuanian lt)
+      const STUDY_LANGUAGES = [
+        { code: "et", name: "Eesti keel", flag: "🇪🇪" },
+        { code: "en", name: "English", flag: "🇬🇧" },
+        { code: "lv", name: "Latviešu valoda", flag: "🇱🇻" },
+        { code: "lt", name: "Lietuvių kalba", flag: "🇱🇹" },
+        { code: "es", name: "Español", flag: "🇪🇸" },
+        { code: "fr", name: "Français", flag: "🇫🇷" },
+        { code: "de", name: "Deutsch", flag: "🇩🇪" },
+        { code: "it", name: "Italiano", flag: "🇮🇹" },
+        { code: "ja", name: "日本語", flag: "🇯🇵" },
+        { code: "ko", name: "한국어", flag: "🇰🇷" },
+        { code: "zh", name: "中文", flag: "🇨🇳" },
+        { code: "fi", name: "Suomi", flag: "🇫🇮" },
+        { code: "sv", name: "Svenska", flag: "🇸🇪" },
+        { code: "no", name: "Norsk", flag: "🇳🇴" },
+        { code: "da", name: "Dansk", flag: "🇩🇰" },
+        { code: "pl", name: "Polski", flag: "🇵🇱" },
+        { code: "uk", name: "Українська", flag: "🇺🇦" },
+        { code: "ru", name: "Русский", flag: "🇷🇺" },
+        { code: "nl", name: "Nederlands", flag: "🇳🇱" },
+        { code: "pt", name: "Português", flag: "🇵🇹" },
+        { code: "tr", name: "Türkçe", flag: "🇹🇷" },
+        { code: "el", name: "Ελληνικά", flag: "🇬🇷" },
+        { code: "ar", name: "العربية", flag: "🇸🇦" }
+      ];
+
+      // Profanity & Anti-Griefer Filter
+      const SAFE_ADJ = ["Nutikas", "Vapper", "Rõõmus", "Kiire", "Sõbralik", "Tark", "Kuldne", "Põhjamaine", "Terane", "Lõbus", "Usin"];
+      const SAFE_NOUN = ["Tiiger", "Rebane", "Öökull", "Karu", "Siil", "Ilves", "Kotkas", "Hirv", "Delfiin", "Panda"];
+      const BLOCKED_TERMS = [
+        "loll", "idioot", "debiil", "kurat", "raisk", "pask", "sitt", "perse", "munn", "tyra", "türa",
+        "vitt", "lits", "hoor", "noku", "tiss", "peder", "neeger", "vardjas", "värdjas", "tobras",
+        "tõbras", "jobu", "plama", "pläma", "tapja", "morvar", "mõrvar", "havitaja", "hävitaja", "kiusaja",
+        "fuck", "shit", "bitch", "asshole", "dick", "cock", "pussy", "cunt", "bastard", "slut", "whore",
+        "nigger", "nigga", "faggot", "retard", "idiot", "moron", "stfu", "kys", "porn", "sex", "rape",
+        "rapist", "nazi", "hitler", "terror", "bomb", "suicide",
+        "griefer", "grief", "troll", "hacker", "cheater", "noob", "noobkiller", "destroyer",
+        "killer", "murder", "toxic", "camper", "spammer", "botkiller", "admin", "moderator",
+        "xxx", "69", "420", "1488"
+      ];
+
+      function validateCleanNickname(raw) {
+        const cleaned = String(raw || "").trim().replace(/\s+/g, " ");
+        if (cleaned.length < 3 || cleaned.length > 20) {
+          return { ok: false, message: "3–20" };
+        }
+        if (!/^[A-Za-zÄÖÜÕäöüõŠŽšžĀČĒĢĪĶĻŅŌŖŪĄČĘĖĮŲŪ0-9 _-]+$/.test(cleaned)) {
+          return { ok: false, message: "A–Z / 0–9" };
+        }
+        const compact = cleaned.toLowerCase().replace(/[\s_-]+/g, "");
+        const deLeeted = compact.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t");
+        for (const term of BLOCKED_TERMS) {
+          if (compact.includes(term) || deLeeted.includes(term)) {
+            return { ok: false, message: "⚠️" };
+          }
+        }
+        return { ok: true, value: cleaned, message: "✓" };
+      }
+
+      function generateSafeNickname() {
+        const a = SAFE_ADJ[Math.floor(Math.random() * SAFE_ADJ.length)];
+        const n = SAFE_NOUN[Math.floor(Math.random() * SAFE_NOUN.length)];
+        const num = Math.floor(10 + Math.random() * 89);
+        return `${a} ${n}${num}`;
+      }
+
+      // Rainbow Background Themes (No age hints)
+      const BG_THEMES = [
+        { id: "soft-blue", name: "Pehme sinine", dark: false, css: "linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 50%, #DBEAFE 100%)", swatch: "#7DD3FC" },
+        { id: "soft-red", name: "Pehme punane", dark: false, css: "linear-gradient(135deg, #FFE4E6 0%, #FECDD3 50%, #FEE2E2 100%)", swatch: "#FDA4AF" },
+        { id: "soft-orange", name: "Pehme oranž", dark: false, css: "linear-gradient(135deg, #FFEDD5 0%, #FED7AA 50%, #FEF3C7 100%)", swatch: "#FDBA74" },
+        { id: "soft-yellow", name: "Pehme kollane", dark: false, css: "linear-gradient(135deg, #FEF9C3 0%, #FEF08A 50%, #FEF3C7 100%)", swatch: "#FDE047" },
+        { id: "soft-green", name: "Pehme roheline", dark: false, css: "linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 50%, #D1FAE5 100%)", swatch: "#86EFAC" },
+        { id: "soft-indigo", name: "Pehme indigosinine", dark: false, css: "linear-gradient(135deg, #E0E7FF 0%, #C7D2FE 50%, #DBEAFE 100%)", swatch: "#A5B4FC" },
+        { id: "soft-violet", name: "Pehme violetne", dark: false, css: "linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 50%, #FCE7F3 100%)", swatch: "#D8B4FE" },
+        { id: "vivid-blue", name: "Sügav sinine", dark: true, css: "linear-gradient(135deg, #0284C7 0%, #2563EB 52%, #1D4ED8 100%)", swatch: "#2563EB" },
+        { id: "vivid-crimson", name: "Sügav punane", dark: true, css: "linear-gradient(135deg, #E11D48 0%, #BE123C 52%, #881337 100%)", swatch: "#E11D48" },
+        { id: "vivid-emerald", name: "Sügav roheline", dark: true, css: "linear-gradient(135deg, #059669 0%, #047857 52%, #065F46 100%)", swatch: "#059669" },
+        { id: "vivid-purple", name: "Sügav lilla", dark: true, css: "linear-gradient(135deg, #7C3AED 0%, #6D28D9 52%, #4C1D95 100%)", swatch: "#7C3AED" },
+        { id: "dark-midnight", name: "Öötoon", dark: true, css: "linear-gra
