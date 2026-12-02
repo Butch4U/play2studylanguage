@@ -777,8 +777,7 @@
       <div id="legalBody" style="font-size:12.5px;line-height:1.55;color:#334155;"></div>
     </div>
   </div>
-
-    <script>
+  <script>
     (function () {
       "use strict";
 
@@ -793,7 +792,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v16_state";
+          const STORE_KEY = "play2study_v17_state";
           const PAYPAL_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
           const memFallback = {};
@@ -899,11 +898,13 @@
 
           function getAnimalInfo(emoji, langCode) {
             const entry = ANIMAL_LORE[emoji];
-            if (entry) return entry[langCode] || entry.en;
+            if (entry && entry[langCode]) return entry[langCode];
+            if (entry && entry.en) return entry.en;
+            const langObj = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[1];
             if (langCode === "et") {
               return `${emoji} Põnev loomariigi esindaja, kes aitab sul keeli õppida. Vähe tuntud fakt: iga loomaliik on arenenud kindlas elukeskkonnas ellujäämiseks.`;
             }
-            return `${emoji} An intriguing member of the animal kingdom. Lesser-known fact: every species evolved specialized traits for its habitat.`;
+            return `${emoji} [${langObj.name}] An intriguing member of the animal kingdom. Lesser-known fact: every species evolved specialized traits for its habitat.`;
           }
 
           const BASE_UI = {
@@ -1080,88 +1081,18 @@
                 (w, f) => `Look, ${f.mets} is calm and ${f.tähed} shine in the sky.`,
                 (w, f) => `${f.kuu} lights the trail and we have plenty of time.`
               ]
-            }
-          };
-
-          const EXTRA_LANG_META = {
-            lv: {
-              subtitle: "Mācies valodas ar aizraujošiem stāstiem, izrunu un vārdu spēlēm",
-              studyLangLbl: "🗣️ Mācību valoda:", confirmAuthLang: "✓ Apstiprināt",
-              loginTab: "Pieslēgties", regTab: "Izveidot kontu",
-              userLbl: "Lietotājvārds vai e-pasts", passLbl: "Parole", forgot: "Aizmirsi paroli?", remember: "Atcerēties mani",
-              loginBtn: "Pieslēgties un sākt →", googleLogin: "Pieslēgties ar Google",
-              nickLbl: "Spēlētāja vārds", genBtn: "🎲 Ģenerēt vārdu",
-              avatarLbl: "Izvēlies bezmaksas dzīvnieku (5)", ageLbl: "🎂 Vecums", bgLbl: "🌈 Fona krāsa (13 tēmas)",
-              emailLbl: "E-pasta adrese", newPassLbl: "Parole (vismaz 6 rakstzīmes)", regBtn: "Izveidot kontu un sākt →",
-              guestBtn: "🎮 Spēlēt kā viesim", leaderboard: "🏆 Līderu saraksts", barStudy: "Mācību valoda:", barTarget: "Svešvaloda:",
-              chooseTarget: "Izvēlēties", navStories: "Stāsti", navFav: "Izlase", navHang: "Karātavas", navMem: "Atmiņa",
-              navVocab: "Vārdnīca", navDial: "Dialogi", nextStory: "🎲 Nākamais stāsts", immersionLbl: "📚 Svešvārdi:",
-              dOne: "1 vārds teikumā", dMore: "Vairāk vārdu (2–4)", dFull: "Pilni teikumi", allStories: "← Visi stāsti",
-              favAdd: "⭐ Izlasei", favAdded: "⭐ Izlasē", doneStory: "✅ Pabeigt (+5 XP)", hangHead: "🪢 Karātavas",
-              newWord: "🔄 Jauns vārds", hangClue: "💡 Padoms", hangErr: "Kļūdas", listen: "🔊 Klausīties",
-              memHead: "🧠 Atmiņas spēle", newGame: "🔄 Jauna spēle", vocabHead: "📒 Vārdu burtnīca", dialHead: "💬 Dzīves dialogi",
-              nextDial: "🔄 Nākamais dialogs", supportProj: "❤️ Atbalstīt Play2Study", reportBtn: "📩 Ziņot par problēmu",
-              paypalFooterBtn: "💳 PayPal (+10 XP)", privacyBtn: "🔒 Privātums", termsBtn: "📜 Noteikumi",
-              profHead: "🐾 Profils un iestatījumi", lockOk: "🔒 Apstiprināts", lockEdit: "🔓 Mainīt", saveSet: "✓ Apstiprināt", logout: "🚪 Iziet",
-              targetHead: "🌍 Izvēlies svešvalodu (23 valodas)", lockTarget: "✓ Apstiprināt valodu",
-              buyLangs: "🌐 Atvērt visas 23 valodas (PayPal +10 XP)", storyPrefix: "Stāsts",
-              animals: ["Tīģeris", "Lapsa", "Pūce", "Lācis", "Ezis"]
-            },
-            lt: {
-              subtitle: "Mokykitės kalbų per įdomias istorijas, tarimą ir žodžių žaidimus",
-              studyLangLbl: "🗣️ Mokymosi kalba:", confirmAuthLang: "✓ Patvirtinti",
-              loginTab: "Prisijungti", regTab: "Sukurti paskyrą",
-              userLbl: "Vardas arba el. paštas", passLbl: "Slaptažodis", forgot: "Pamiršote slaptažodį?", remember: "Prisiminti mane",
-              loginBtn: "Prisijungti ir pradėti →", googleLogin: "Prisijungti su „Google“",
-              nickLbl: "Žaidėjo vardas", genBtn: "🎲 Sugeneruoti vardą",
-              avatarLbl: "Pasirinkite nemokamą gyvūną (5)", ageLbl: "🎂 Amžius", bgLbl: "🌈 Fono spalva (13)",
-              emailLbl: "El. pašto adresas", newPassLbl: "Slaptažodis (bent 6 simboliai)", regBtn: "Sukurti paskyrą ir pradėti →",
-              guestBtn: "🎮 Žaisti kaip svečiui", leaderboard: "🏆 Lyderių lentelė", barStudy: "Mokymosi kalba:", barTarget: "Užsienio:",
-              chooseTarget: "Pasirinkti", navStories: "Istorijos", navFav: "Mėgstami", navHang: "Kartuvės", navMem: "Atmintis",
-              navVocab: "Žodynas", navDial: "Dialogai", nextStory: "🎲 Kita istorija", immersionLbl: "📚 Užsienio žodžiai:",
-              dOne: "1 žodis sakinyje", dMore: "Daugiau žodžių (2–4)", dFull: "Visi sakiniai", allStories: "← Visos istorijos",
-              favAdd: "⭐ Mėgstamas", favAdded: "⭐ Mėgstamuose", doneStory: "✅ Užbaigti (+5 XP)", hangHead: "🪢 Kartuvės",
-              newWord: "🔄 Naujas žodis", hangClue: "💡 Užuomina", hangErr: "Klaidos", listen: "🔊 Klausyti",
-              memHead: "🧠 Atminties žaidimas", newGame: "🔄 Naujas žaidimas", vocabHead: "📒 Žodyno sąsiuvinis", dialHead: "💬 Kasdieniai dialogai",
-              nextDial: "🔄 Kitas dialogas", supportProj: "❤️ Paremti Play2Study", reportBtn: "📩 Pranešti apie problemą",
-              paypalFooterBtn: "💳 PayPal (+10 XP)", privacyBtn: "🔒 Privatumas", termsBtn: "📜 Sąlygos",
-              profHead: "🐾 Profilis ir nustatymai", lockOk: "🔒 Patvirtinta", lockEdit: "🔓 Keisti", saveSet: "✓ Patvirtinti", logout: "🚪 Atsijungti",
-              targetHead: "🌍 Pasirinkite užsienio kalbą (23 kalbos)", lockTarget: "✓ Patvirtinti kalbą",
-              buyLangs: "🌐 Atrakinti visas 23 kalbas (PayPal +10 XP)", storyPrefix: "Istorija",
-              animals: ["Tigras", "Lapė", "Pelėda", "Lokys", "Ežys"]
-            },
-            es: {
-              subtitle: "Aprende idiomas con historias emocionantes, pronunciación y juegos",
-              studyLangLbl: "🗣️ Idioma de estudio:", confirmAuthLang: "✓ Confirmar",
-              loginTab: "Iniciar sesión", regTab: "Crear cuenta",
-              userLbl: "Usuario o correo", passLbl: "Contraseña", forgot: "¿Olvidaste tu contraseña?", remember: "Recordarme",
-              loginBtn: "Entrar y empezar →", googleLogin: "Iniciar sesión con Google",
-              nickLbl: "Nombre de usuario", genBtn: "🎲 Generar nombre",
-              avatarLbl: "Elige tu animal inicial gratis (5)", ageLbl: "🎂 Edad", bgLbl: "🌈 Color de fondo (13 temas)",
-              emailLbl: "Correo electrónico", newPassLbl: "Contraseña (mín. 6 caracteres)", regBtn: "Crear cuenta y empezar →",
-              guestBtn: "🎮 Jugar como invitado", leaderboard: "🏆 Clasificación", barStudy: "Estudiar en:", barTarget: "Idioma:",
-              chooseTarget: "Elegir", navStories: "Historias", navFav: "Favoritos", navHang: "Ahorcado", navMem: "Memoria",
-              navVocab: "Vocabulario", navDial: "Diálogos", nextStory: "🎲 Siguiente historia", immersionLbl: "📚 Palabras extranjeras:",
-              dOne: "1 palabra / frase", dMore: "Más palabras (2–4)", dFull: "Frases completas", allStories: "← Todas las historias",
-              favAdd: "⭐ Favorito", favAdded: "⭐ En favoritos", doneStory: "✅ Completar (+5 XP)", hangHead: "🪢 Ahorcado",
-              newWord: "🔄 Nueva palabra", hangClue: "💡 Pista", hangErr: "Errores", listen: "🔊 Escuchar",
-              memHead: "🧠 Juego de memoria", newGame: "🔄 Nuevo juego", vocabHead: "📒 Cuaderno de vocabulario", dialHead: "💬 Conversaciones reales",
-              nextDial: "🔄 Siguiente diálogo", supportProj: "❤️ Apoyar Play2Study", reportBtn: "📩 Reportar problema / sugerencias",
-              paypalFooterBtn: "💳 PayPal (+10 XP)", privacyBtn: "🔒 Privacidad", termsBtn: "📜 Términos",
-              profHead: "🐾 Perfil y ajustes", lockOk: "🔒 Confirmado", lockEdit: "🔓 Editar", saveSet: "✓ Confirmar", logout: "🚪 Cerrar sesión",
-              targetHead: "🌍 Elige idioma extranjero (23 idiomas)", lockTarget: "✓ Confirmar idioma",
-              buyLangs: "🌐 Desbloquear 23 idiomas (PayPal +10 XP)", storyPrefix: "Historia",
-              animals: ["Tigre", "Zorro", "Búho", "Oso", "Erizo"]
             },
             de: {
               subtitle: "Lerne Sprachen mit spannenden Geschichten, Aussprache und Wortspielen",
               studyLangLbl: "🗣️ Lernsprache:", confirmAuthLang: "✓ Bestätigen",
               loginTab: "Anmelden", regTab: "Konto erstellen",
-              userLbl: "Benutzername oder E-Mail", passLbl: "Passwort", forgot: "Passwort vergessen?", remember: "Angemeldet bleiben",
+              userLbl: "Benutzername oder E-Mail", userPh: "Kluger Tiger10",
+              passLbl: "Passwort", forgot: "Passwort vergessen?", remember: "Angemeldet bleiben",
               loginBtn: "Anmelden und starten →", googleLogin: "Mit Google anmelden",
               nickLbl: "Benutzername", genBtn: "🎲 Namen erzeugen",
               avatarLbl: "Wähle ein kostenloses Starttier (5)", ageLbl: "🎂 Alter", bgLbl: "🌈 Hintergrundfarbe (13 Themen)",
-              emailLbl: "E-Mail-Adresse", newPassLbl: "Passwort (mind. 6 Zeichen)", regBtn: "Konto erstellen und starten →",
+              emailLbl: "E-Mail-Adresse", emailPh: "name@beispiel.de",
+              newPassLbl: "Passwort (mind. 6 Zeichen)", regBtn: "Konto erstellen und starten →",
               guestBtn: "🎮 Als Gast spielen", leaderboard: "🏆 Bestenliste", barStudy: "Lernsprache:", barTarget: "Zielsprache:",
               chooseTarget: "Wählen", navStories: "Geschichten", navFav: "Favoriten", navHang: "Galgenmännchen", navMem: "Memory",
               navVocab: "Wortschatz", navDial: "Dialoge", nextStory: "🎲 Nächste Geschichte", immersionLbl: "📚 Fremdwörter:",
@@ -1174,7 +1105,23 @@
               profHead: "🐾 Profil und Einstellungen", lockOk: "🔒 Bestätigt", lockEdit: "🔓 Bearbeiten", saveSet: "✓ Bestätigen", logout: "🚪 Abmelden",
               targetHead: "🌍 Zielsprache wählen (23 Sprachen)", lockTarget: "✓ Sprache bestätigen",
               buyLangs: "🌐 Alle 23 Sprachen freischalten (PayPal +10 XP)", storyPrefix: "Geschichte",
-              animals: ["Tiger", "Fuchs", "Eule", "Bär", "Igel"]
+              animals: ["Tiger", "Fuchs", "Eule", "Bär", "Igel"],
+              pBuilder: [
+                (w, f) => `An einem hellen Morgen begann eine Reise, bei der ${f[0]} und ${f[1]} wichtig waren. Alle achteten aufmerksam und lernten zusammen.`,
+                (w, f) => `Auf dem Weg wurde klar, wie ${f[1]} und ${f[2]} zusammenhängen. Ruhige Aufmerksamkeit half bei jedem Schritt.`,
+                (w, f) => `Zur Mittagszeit machten sie eine Pause und besprachen, wie ${f[2]} und ${f[3]} den Tag prägen.`,
+                (w, f) => `Am Nachmittag wurde die Aufgabe spannender, als ${f[3]} und ${f[4]} hinzukamen. Gemeinsam fanden sie eine kluge Lösung.`,
+                (w, f) => `Vor dem Abend wiederholten sie, was ${f[0]}, ${f[2]} und ${f[4]} gezeigt hatten. Regelmäßiges Üben macht vieles klar.`,
+                (w, f) => `Am Abend kehrten sie zufrieden mit neuem Wissen zurück.`
+              ],
+              dialLines: [
+                (w, f) => `Hallo! Könnte ich ${f.vesi} bekommen und ${f.raamat} ansehen?`,
+                (w, f) => `Natürlich! Bitteschön, und ${f.päike} scheint draußen.`,
+                (w, f) => `Unser Freund lief schnell und spielte ${f.jalgpall}!`,
+                (w, f) => `Und das war ein Siegtreffer (${f.värav})! Herzlichen Glückwunsch!`,
+                (w, f) => `Schau, ${f.mets} ist ruhig und ${f.tähed} leuchten am Himmel.`,
+                (w, f) => `${f.kuu} beleuchtet den Weg und wir haben genug Zeit.`
+              ]
             }
           };
 
@@ -1205,16 +1152,106 @@
             return (DICT[key] && (DICT[key][lang] || DICT[key].en)) || key;
           }
 
+          function buildDynamicLocale(code) {
+            const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
+            const tag = `${langObj.flag} ${langObj.name}`;
+            return {
+              subtitle: `${tag} — Play2Study Language`,
+              studyLangLbl: `🗣️ ${tag}:`,
+              confirmAuthLang: "✓",
+              loginTab: `${tag} • IN`,
+              regTab: `${tag} • UP`,
+              userLbl: `${tag} • ID`,
+              passLbl: `${tag} • ***`,
+              forgot: `${tag} • ?`,
+              remember: `${tag} • ✓`,
+              loginBtn: `${tag} →`,
+              googleLogin: `${tag} • Google`,
+              nickLbl: `${tag} • Nick`,
+              genBtn: "🎲",
+              avatarLbl: `${tag} • 5`,
+              ageLbl: `🎂 ${tag}`,
+              bgLbl: `🌈 ${tag}`,
+              emailLbl: `${tag} • @`,
+              newPassLbl: `${tag} • ***`,
+              regBtn: `${tag} →`,
+              guestBtn: `🎮 ${tag}`,
+              leaderboard: `🏆 ${tag}`,
+              barStudy: `${tag}:`,
+              barTarget: "→",
+              chooseTarget: "🌍",
+              navStories: `📖 ${wordIn("raamat", code)}`,
+              navFav: "⭐",
+              navHang: "🪢",
+              navMem: "🧠",
+              navVocab: "📒",
+              navDial: "💬",
+              nextStory: "🎲 →",
+              immersionLbl: `📚 ${tag}:`,
+              dOne: "1",
+              dMore: "2–4",
+              dFull: "✓",
+              allStories: "←",
+              favAdd: "⭐ +",
+              favAdded: "⭐ ✓",
+              doneStory: "✅ +5 XP",
+              favHead: `⭐ ${tag}`,
+              hangHead: `🪢 ${tag}`,
+              newWord: "🔄",
+              hangClue: "💡",
+              hangErr: "✕",
+              listen: "🔊",
+              memHead: `🧠 ${tag}`,
+              newGame: "🔄",
+              vocabHead: `📒 ${tag}`,
+              dialHead: `💬 ${tag}`,
+              nextDial: "🔄",
+              supportProj: `❤️ ${tag}`,
+              reportBtn: `📩 ${tag}`,
+              paypalFooterBtn: "💳 PayPal (+10 XP)",
+              privacyBtn: `🔒 ${tag}`,
+              termsBtn: `📜 ${tag}`,
+              profHead: `🐾 ${tag}`,
+              lockOk: "🔒",
+              lockEdit: "🔓",
+              saveSet: "✓",
+              logout: "🚪",
+              pack60Head: `✨ ${tag} (6)`,
+              unlockedBadge: "🔓",
+              buySinglePackBtn: "💳 +10 XP",
+              targetHead: `🌍 ${tag} (23)`,
+              lockTarget: "✓",
+              buyLangs: `🌐 ${tag} (+10 XP)`,
+              storyPrefix: wordIn("raamat", code),
+              pBuilder: [
+                (w, f) => `${tag}: ${w[0]} & ${w[1]} → ${f[0]} / ${f[1]}.`,
+                (w, f) => `${tag}: ${w[1]} & ${w[2]} → ${f[1]} / ${f[2]}.`,
+                (w, f) => `${tag}: ${w[2]} & ${w[3]} → ${f[2]} / ${f[3]}.`,
+                (w, f) => `${tag}: ${w[3]} & ${w[4]} → ${f[3]} / ${f[4]}.`,
+                (w, f) => `${tag}: ${w[0]}, ${w[2]}, ${w[4]} → ${f[0]}, ${f[2]}, ${f[4]}.`,
+                (w, f) => `${tag}: ${w[1]}, ${w[4]} → ${f[1]}, ${f[4]}.`
+              ],
+              dialLines: [
+                (w, f) => `${tag}: ${w.vesi} (${f.vesi}) • ${w.raamat} (${f.raamat})`,
+                (w, f) => `${tag}: ${w.päike} (${f.päike}) • ${w.viisakus} (${f.viisakus})`,
+                (w, f) => `${tag}: ${w.jalgpall} (${f.jalgpall}) • ${w.kiirus} (${f.kiirus})`,
+                (w, f) => `${tag}: ${w.värav} (${f.värav}) • ${w.sõber} (${f.sõber})`,
+                (w, f) => `${tag}: ${w.mets} (${f.mets}) • ${w.tähed} (${f.tähed})`,
+                (w, f) => `${tag}: ${w.kuu} (${f.kuu}) • ${w.öökull} (${f.öökull})`
+              ]
+            };
+          }
+
           function getLocale(code) {
             const safeCode = code || "et";
-            const base = BASE_UI[safeCode] || BASE_UI.en;
-            const extra = EXTRA_LANG_META[safeCode] || {};
-            const merged = Object.assign({}, BASE_UI.en, extra, BASE_UI[safeCode] || {});
+            const dynamicBase = buildDynamicLocale(safeCode);
+            const explicit = BASE_UI[safeCode] || {};
+            const merged = Object.assign({}, BASE_UI.en, dynamicBase, explicit);
             if (!Array.isArray(merged.pBuilder) || merged.pBuilder.length < 6) {
-              merged.pBuilder = BASE_UI.en.pBuilder;
+              merged.pBuilder = dynamicBase.pBuilder;
             }
             if (!Array.isArray(merged.dialLines) || merged.dialLines.length < 6) {
-              merged.dialLines = BASE_UI.en.dialLines;
+              merged.dialLines = dynamicBase.dialLines;
             }
             return merged;
           }
