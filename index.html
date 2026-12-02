@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="index, follow" />
   <title>Play2Study Language</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -712,7 +713,7 @@
       <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
         <div class="row-between">
           <strong id="lbl60Pack" style="font-size:12px;">✨ Loomaavatari pakid (6 pakki, ühe kaupa)</strong>
-          <span id="badge60Pack" style="font-size:11px;font-weight:800;background:#fef3c7;padding:2px 8px;border-radius:8px;">1 pakk = 2 € (+10 XP)</span>
+          <span id="badge60Pack" style="font-size:11px;font-weight:800;background:#fef3c7;padding:2px 8px;border-radius:8px;">1 pakk = 2,00 € (+10 XP)</span>
         </div>
         <div id="animalCategoriesBox" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -739,7 +740,7 @@
       <p id="txtTargetHint" style="margin:0;font-size:12px;color:#475569;">Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (2000+ XP) või täispaketiga.</p>
       <div id="targetLangGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
       <button type="button" id="btnLockTarget" data-action="lock-target-lang" class="btn btn-success btn-full">✓ Kinnita keele valik</button>
-      <button type="button" id="btnBuyAllLangs" data-action="open-checkout" data-pack="languages" class="btn btn-amber btn-full">🌐 Ava kõik 23 keelt (5 € • PayPal +10 XP)</button>
+      <button type="button" id="btnBuyAllLangs" data-action="open-checkout" data-pack="languages" class="btn btn-amber btn-full">🌐 Ava kõik 23 keelt (5,00 € • PayPal +10 XP)</button>
     </div>
   </div>
 
@@ -764,10 +765,18 @@
         <h3 id="checkoutTitle" style="margin:0;font-size:16px;">💳 PayPal</h3>
         <button type="button" data-action="close-modal" data-modal="checkoutModal" class="btn btn-soft btn-sm">✕</button>
       </div>
+      <div id="checkoutPriceBadge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:900;text-align:center;"></div>
       <p id="checkoutDesc" style="margin:0;font-size:13px;color:#334155;"></p>
       <div id="checkoutHobbyNote" class="alert-box alert-warn hidden"></div>
-      <a id="paypalExternalLink" href="https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2" target="_blank" rel="noopener noreferrer" data-action="start-paypal" class="btn btn-amber btn-full" style="text-decoration:none;">💳 Maksa PayPal-iga (+10 XP)</a>
-      <div id="checkoutStatusBox" class="alert-box alert-warn">⏳ Avage PayPal-i makseleht. Pärast makse sooritamist kinnitub ost ja lisandub +10 XP automaatselt.</div>
+      <a id="paypalExternalLink" href="https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2" target="_blank" rel="noopener noreferrer" data-action="start-paypal" class="btn btn-amber btn-full" style="text-decoration:none;">💳 Ava PayPal ja tasu summa</a>
+      <div class="field" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:12px;">
+        <label for="paidAmountInput" id="lblPaidAmount">Sisesta PayPal-is tasutud summa (€):</label>
+        <div class="row-center" style="gap:6px;">
+          <input id="paidAmountInput" class="input" type="number" step="0.01" min="0.01" placeholder="2.00" style="flex:1;" />
+          <button type="button" id="btnVerifyPayment" data-action="verify-paid-amount" class="btn btn-success btn-sm">✓ Kontrolli makset</button>
+        </div>
+      </div>
+      <div id="checkoutStatusBox" class="alert-box alert-warn">⏳ Ava esmalt PayPal, tasu näidatud summa ja kinnita tasutud summa.</div>
     </div>
   </div>
 
@@ -807,7 +816,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v20_state";
+          const STORE_KEY = "play2study_v21_state";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
           const memFallback = {};
@@ -829,13 +838,18 @@
             }
           }
 
+          function getRequiredPriceForPack(pack) {
+            if (!pack || pack === "support") return 0;
+            return pack === "languages" ? 5.00 : 2.00;
+          }
+
           function getPaypalUrlForPack(pack) {
-            if (!pack || pack === "support") {
+            const reqPrice = getRequiredPriceForPack(pack);
+            if (reqPrice <= 0) {
               return PAYPAL_BASE_URL;
             }
-            const amountEur = pack === "languages" ? "5.00" : "2.00";
             const sep = PAYPAL_BASE_URL.includes("?") ? "&" : "?";
-            return `${PAYPAL_BASE_URL}${sep}amount=${amountEur}&currency_code=EUR`;
+            return `${PAYPAL_BASE_URL}${sep}amount=${reqPrice.toFixed(2)}&currency_code=EUR`;
           }
 
           const LANGUAGES = [
@@ -975,14 +989,20 @@
               profHead: "🐾 Profiil ja seaded", lockOk: "🔒 Seaded kinnitatud", lockEdit: "🔓 Muuda seadeid",
               saveSet: "✓ Kinnita seaded", logout: "🚪 Logi välja",
               pack60Head: "✨ Loomaavatari pakid (6 pakki, ühe kaupa)",
-              unlockedBadge: "🔓 Avatud", buySinglePackBtn: "💳 2 € (+10 XP)",
+              unlockedBadge: "🔓 Avatud", buySinglePackBtn: "💳 2,00 € (+10 XP)",
               targetHead: "🌍 Vali õpitav võõrkeel (23 keelt)",
               targetHint: "Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (2000+ XP) või täispaketiga.",
-              lockTarget: "✓ Kinnita keele valik", buyLangs: "🌐 Ava kõik 23 keelt (5 € • PayPal +10 XP)",
+              lockTarget: "✓ Kinnita keele valik", buyLangs: "🌐 Ava kõik 23 keelt (5,00 € • PayPal +10 XP)",
               supportInfo: "Kirjuta meile (Play2Study Team: fielaurakeel@gmail.com).", supportPh: "Kirjuta oma küsimus või ettepanek...", sendBtn: "✉️ Saada teade",
-              openPaypalBtn: "💳 Maksa PayPal-iga (+10 XP)",
-              paypalWaiting: "⏳ Avage PayPal-i makseleht. Pärast makse sooritamist kinnitub ost ja lisandub +10 XP automaatselt.",
-              paypalDone: "✓ Makse kinnitatud automaatselt! +10 XP lisatud.",
+              openPaypalBtn: "💳 Ava PayPal ja tasu summa",
+              paidAmountLbl: "Sisesta PayPal-is tasutud summa (€):",
+              verifyPaymentBtn: "✓ Kontrolli makset",
+              pricePresetLbl: "Tasutav summa:",
+              priceFreeLbl: "Summa: vaba valik (toetus)",
+              paypalWaiting: "⏳ Ava PayPal, tasu näidatud summa ja sisesta tasutud summa kinnitamiseks.",
+              paypalNotOpened: "⚠️ Ava esmalt PayPal-i link ja soorita makse enne kinnitamist.",
+              paypalWrongAmount: "⚠️ Tasutud summa on väiksem kui nõutud hind",
+              paypalDone: "✓ Õige summa tasutud ja kinnitatud! +10 XP lisatud.",
               errUser: "Sisesta mängunimi või e-post.", errWrongPass: "Vale parool.", errNeedPass: "Sisesta parool.",
               errBadName: "Nimi peab olema 3–20 märki ja sobilik.", errBadEmail: "Sisesta kehtiv e-posti aadress (nt nimi@näide.ee).",
               errShortPass: "Parool peab olema vähemalt 6 märki.",
@@ -993,12 +1013,12 @@
               toastNeedMsg: "Kirjuta esmalt teade.", toastPlus5: "✅ Lugu lõpetatud! +5 XP", toastPlus10: "💳 Tasumine kinnitatud! +10 XP",
               toastPackUnlocked: "✨ Uus avatari pakk avatud! +10 XP", toastLangsUnlocked: "🌍 Kõik 23 keelt avatud! +10 XP",
               toastTop3Bonus: "🏅 Best of the Month Top 3 boonus: +50 XP!",
-              checkoutPackTitle: "💳 PayPal — Avatari pakk (2 € • +10 XP)",
-              checkoutPackDesc: "Etteantud summa: 2,00 € EUR. Avab valitud avatari paki ja lisab +10 XP automaatselt pärast tasumist.",
-              checkoutLangsTitle: "💳 PayPal — Kõik 23 keelt (5 € • +10 XP)",
-              checkoutLangsDesc: "Etteantud summa: 5,00 € EUR. Avab kõik 23 õpitavat võõrkeelt ja lisab +10 XP automaatselt pärast tasumist.",
-              checkoutSupportTitle: "💳 PayPal — Toeta Play2Study projekti (+10 XP)",
-              checkoutSupportDesc: "Summat ei ole ette antud – vali endale sobiv summa ja saa +10 XP automaatselt pärast tasumist.",
+              checkoutPackTitle: "💳 PayPal — Avatari pakk (2,00 €)",
+              checkoutPackDesc: "Sisesta PayPal-is summaks 2,00 € EUR. Pärast makse kinnitamist avaneb valitud avatari pakk ja lisandub +10 XP.",
+              checkoutLangsTitle: "💳 PayPal — Kõik 23 keelt (5,00 €)",
+              checkoutLangsDesc: "Sisesta PayPal-is summaks 5,00 € EUR. Pärast makse kinnitamist avanevad kõik 23 keelt ja lisandub +10 XP.",
+              checkoutSupportTitle: "💳 PayPal — Toeta Play2Study projekti",
+              checkoutSupportDesc: "Toetuse summa on täiesti vaba. Iga toetus annab +10 XP.",
               hobbySupportNote: HOBBY_SUPPORT_NOTE_ET,
               animalModalHead: "🐾 Looma kirjeldus ja fakt",
               studyLabelShort: "Õppekeel", targetLabelShort: "Võõrkeel",
@@ -1009,12 +1029,12 @@
               topics: ["⚽ Sport ja liikumine", "🚗 Autod, tehnika ja liiklus", "🌲 Loodus, mets ja loomad", "🏛️ Meresõit, maadeavastajad ja ajalugu", "🚀 Kosmos, teadus ja avastused", "🌱 Õpetlikud jutud lastele"],
               storyPrefix: "Lugu",
               pBuilder: [
-                (w, f, pageNo) => `Leheküljel ${pageNo} avaneb põnev lugu, kus kesksel kohal on ${f[0]} ja tema mõju igapäevasele elule. Teekonnal tuleb esile ka ${f[1]}, mis aitab märgata, kuidas väikesed otsused kujundavad suuremat pilti. Õppides on põnev jälgida, kuidas teadmised ja praktilised oskused omavahel põimuvad.`,
-                (w, f, pageNo) => `Kui lugu liigub edasi leheküljel ${pageNo}, tekib ootamatu olukord, kus oluliseks saab ${f[1]} ning nutikas lähenemine. Kaaslased arutavad läbi erinevad võimalused, nii et appi tuleb ka ${f[2]} selge tähendus. See õpetab, et rahulik vaatlus aitab leida parima lahenduse ka siis, kui esmapilgul tundub tee keeruline.`,
-                (w, f, pageNo) => `Päeva arenedes kerkib esile küsimus, kuidas ${f[2]} suunab järgmisi samme ja hoiab tähelepanu õigel rajal. Koos avastatakse, miks ${f[3]} on oluline nii liikumises kui ka uute mõtete mõistmisel. Sellised hetked muudavad õppimise elavaks ja näitavad, kuidas iga sõna kannab oma lugu.`,
-                (w, f, pageNo) => `Pärastlõunal ootab ees uus etapp, kus ${f[3]} paneb proovile tähelepanu ja kannatlikkuse. Osalejad võrdlevad eri nippe ning näevad, kuidas ${f[4]} aitab jõuda kindla ja selge tulemuseni. Mida teadlikumalt sõnu märgata ja kuulata, seda kiiremini kinnistuvad need igapäevasesse kasutusse.`,
-                (w, f, pageNo) => `Enne õhtut korratakse rahulikult üle peamised avastused, mida ${f[0]} ja ${f[2]} on sellel leheküljel pakkunud. Samuti on hea meelde tuletada, kuidas ${f[4]} toetab sujuvat edenemist uute teemade juures. Lühike kordamine aitab teadmisi püsivalt hoida ilma liigse pingeta.`,
-                (w, f, pageNo) => `Lehekülje ${pageNo} lõpus saab selgeks, et ${f[1]} ja teised õpitud mõisted loovad tugeva aluse järgmiseks sammuks. Kõige tähtsam on, et ${f[4]} jääb meelde loomuliku ja kasuliku osana sinu keeleoskusest. Nii muutub iga loetud lehekülg kindlaks võiduks teel uue keele oskuseni.`
+                (w, f) => `Varahommikul algas põnev rännak, kus esimeseks suunanäitajaks osutus ${f[0]}. Teekonnal märgati peagi, kuidas ${f[1]} aitab mõista ümbritsevaid sündmusi selgemini. Iga uus avastus tekitas soovi edasi uurida ja tähelepanelikult kuulata.`,
+                (w, f) => `Kui rada viis üle künka, tekkis ootamatu olukord, kus oluliseks muutus ${f[1]} ja kiire otsustusvõime. Kaaslased arutasid rahulikult läbi järgmised sammud, nii et appi tuli ${f[2]} täpne tähendus. Ühine arutelu muutis keerulise hetke põnevaks õppetunniks.`,
+                (w, f) => `Keskpäeval peatuti varjulises paigas, et arutada, kuidas ${f[2]} hoiab kogu päeva rütmi tasakaalus. Vestluse käigus sai selgeks, miks ${f[3]} annab tegevusele uue hoo ja selguse. Rahulik tempo aitas märgata pisiasju, mis muidu oleksid jäänud varju.`,
+                (w, f) => `Pärastlõunal tõi teekond kaasa värske väljakutse, kus ${f[3]} pani proovile tähelepanu ja kannatlikkuse. Osalejad katsetasid erinevaid võtteid ning kogesid, kuidas ${f[4]} viib kindla ja rõõmustava tulemuseni. Mida teadlikumalt uusi sõnu kuulata, seda loomulikumalt need meelde jäävad.`,
+                (w, f) => `Enne õhtuhämarust meenutati peamisi tähelepanekuid, mida ${f[0]} ja ${f[2]} olid sellel rännakul esile toonud. Samuti märgati, kuidas ${f[4]} aitab siduda uued mõtted varasemate teadmistega. Lühike kordamine kinnistas sõnavara ilma liigse pingutuseta.`,
+                (w, f) => `Päeva lõpus tõdeti ühiselt, et ${f[1]} ja kõik teised kohatud mõisted lõid tugeva aluse järgmiseks seikluseks. Kõige väärtuslikum oli teadmine, et ${f[4]} jääb püsivalt kasulikuks osaks igapäevases suhtluses. Nii kasvas iga loetud lõik kaasahaaravaks teekonnaks uue keele maailma.`
               ],
               dialLines: [
                 (w, f) => `Tere! Kas saaksin ${f.vesi} ja vaadata ${f.raamat}?`,
@@ -1066,14 +1086,20 @@
               profHead: "🐾 Profile & Settings", lockOk: "🔒 Settings confirmed", lockEdit: "🔓 Edit settings",
               saveSet: "✓ Confirm settings", logout: "🚪 Log out",
               pack60Head: "✨ Animal avatar packs (6 packs, one at a time)",
-              unlockedBadge: "🔓 Unlocked", buySinglePackBtn: "💳 €2 (+10 XP)",
+              unlockedBadge: "🔓 Unlocked", buySinglePackBtn: "💳 €2.00 (+10 XP)",
               targetHead: "🌍 Choose foreign language (23 languages)",
               targetHint: "Pick 1 free language and confirm. Others unlock at Legend level (2000+ XP) or with the full pack.",
-              lockTarget: "✓ Confirm language", buyLangs: "🌐 Unlock all 23 languages (€5 • PayPal +10 XP)",
+              lockTarget: "✓ Confirm language", buyLangs: "🌐 Unlock all 23 languages (€5.00 • PayPal +10 XP)",
               supportInfo: "Write to us (Play2Study Team: fielaurakeel@gmail.com).", supportPh: "Write your message or suggestion...", sendBtn: "✉️ Send message",
-              openPaypalBtn: "💳 Pay with PayPal (+10 XP)",
-              paypalWaiting: "⏳ Open the PayPal checkout page. Once paid, the purchase and +10 XP confirm automatically.",
-              paypalDone: "✓ Payment confirmed automatically! +10 XP added.",
+              openPaypalBtn: "💳 Open PayPal and pay amount",
+              paidAmountLbl: "Enter the amount paid in PayPal (€):",
+              verifyPaymentBtn: "✓ Verify payment",
+              pricePresetLbl: "Amount to pay:",
+              priceFreeLbl: "Amount: any amount (donation)",
+              paypalWaiting: "⏳ Open PayPal, pay the displayed amount, and enter the paid amount to unlock.",
+              paypalNotOpened: "⚠️ Please open the PayPal link and complete the payment first.",
+              paypalWrongAmount: "⚠️ Paid amount is less than the required price",
+              paypalDone: "✓ Exact amount verified and unlocked! +10 XP added.",
               errUser: "Enter a username or email.", errWrongPass: "Wrong password.", errNeedPass: "Enter a password.",
               errBadName: "Name must be 3–20 characters and friendly.", errBadEmail: "Enter a valid email address (e.g. name@example.com).",
               errShortPass: "Password must be at least 6 characters.",
@@ -1084,12 +1110,12 @@
               toastNeedMsg: "Write a message first.", toastPlus5: "✅ Story completed! +5 XP", toastPlus10: "💳 Payment confirmed! +10 XP",
               toastPackUnlocked: "✨ New avatar pack unlocked! +10 XP", toastLangsUnlocked: "🌍 All 23 languages unlocked! +10 XP",
               toastTop3Bonus: "🏅 Best of the Month Top 3 bonus: +50 XP!",
-              checkoutPackTitle: "💳 PayPal — Avatar Pack (€2 • +10 XP)",
-              checkoutPackDesc: "Preset amount: €2.00 EUR. Unlocks the selected avatar pack and adds +10 XP automatically after payment.",
-              checkoutLangsTitle: "💳 PayPal — All 23 Languages (€5 • +10 XP)",
-              checkoutLangsDesc: "Preset amount: €5.00 EUR. Unlocks all 23 target languages and adds +10 XP automatically after payment.",
-              checkoutSupportTitle: "💳 PayPal — Support Play2Study (+10 XP)",
-              checkoutSupportDesc: "No preset amount – choose any amount you like and get +10 XP automatically after payment.",
+              checkoutPackTitle: "💳 PayPal — Avatar Pack (€2.00)",
+              checkoutPackDesc: "Enter €2.00 EUR in PayPal. Once verified, the selected avatar pack unlocks and +10 XP is added.",
+              checkoutLangsTitle: "💳 PayPal — All 23 Languages (€5.00)",
+              checkoutLangsDesc: "Enter €5.00 EUR in PayPal. Once verified, all 23 languages unlock and +10 XP is added.",
+              checkoutSupportTitle: "💳 PayPal — Support Play2Study",
+              checkoutSupportDesc: "Choose any donation amount you like. Every contribution adds +10 XP.",
               hobbySupportNote: HOBBY_SUPPORT_NOTE_EN,
               animalModalHead: "🐾 Animal Description & Fact",
               studyLabelShort: "Study language", targetLabelShort: "Target language",
@@ -1100,12 +1126,12 @@
               topics: ["⚽ Sports & Movement", "🚗 Cars & Traffic", "🌲 Nature & Animals", "🏛️ Seafaring & History", "🚀 Space & Science", "🌱 Educational Stories for Children"],
               storyPrefix: "Story",
               pBuilder: [
-                (w, f, pageNo) => `On page ${pageNo}, an engaging adventure unfolds where ${f[0]} stands at the center of the action. Along the way ${f[1]} adds a fresh twist that helps everyone notice how small details shape the bigger picture. Learning feels lively as new ideas connect with real experience.`,
-                (w, f, pageNo) => `As the story moves forward on page ${pageNo}, a surprising moment highlights ${f[1]} and how people adapt together. Talking through options brings ${f[2]} into focus as well. A calm mindset makes even challenging turns easier to understand.`,
-                (w, f, pageNo) => `By midday on page ${pageNo}, a key question emerges about how ${f[2]} guides the next steps and keeps energy balanced. Together they see why ${f[3]} matters in both movement and discovery. Each moment turns vocabulary into a living story.`,
-                (w, f, pageNo) => `In the afternoon on page ${pageNo}, a new stage arrives where ${f[3]} tests attention and curiosity. Everyone compares practical ways forward and discovers how ${f[4]} leads to a clear result. Listening closely and trying again builds real confidence.`,
-                (w, f, pageNo) => `Before evening on page ${pageNo}, they review the key lessons that ${f[0]} and ${f[2]} brought into view. They also notice how ${f[4]} supports steady progress as new topics appear. Quick review keeps new words memorable without pressure.`,
-                (w, f, pageNo) => `At the end of page ${pageNo}, it becomes clear how ${f[1]} and the ideas explored here support the next step. Above all, ${f[4]} stays memorable as a useful part of your language skills. Every page read brings a rewarding step forward.`
+                (w, f) => `Early in the morning an exciting journey began where ${f[0]} served as the very first guidepost. Along the trail everyone soon noticed how ${f[1]} helps explain surrounding events more clearly. Each discovery sparked curiosity to keep exploring and listening closely.`,
+                (w, f) => `As the path climbed over a ridge, an unexpected turn highlighted ${f[1]} and quick thinking. Companions calmly talked through the next steps so ${f[2]} came into clear focus. Sharing ideas turned a tricky moment into an engaging lesson.`,
+                (w, f) => `At midday they paused in a shaded clearing to discuss how ${f[2]} keeps the rhythm of the whole day balanced. During the conversation it became clear why ${f[3]} brings fresh momentum and clarity. A steady pace helped spot small details that might otherwise be missed.`,
+                (w, f) => `In the afternoon the route brought a fresh challenge where ${f[3]} tested focus and patience. Everyone tried practical approaches and saw how ${f[4]} leads to a rewarding outcome. The more attentively you listen to new words, the more naturally they stick.`,
+                (w, f) => `Before dusk they reviewed the main observations that ${f[0]} and ${f[2]} had highlighted along the way. They also saw how ${f[4]} connects new thoughts with earlier knowledge. A brief recap locked the vocabulary in without pressure.`,
+                (w, f) => `At the close of the day they agreed that ${f[1]} and every concept encountered built a strong foundation for the next adventure. Best of all, ${f[4]} remains a genuinely useful part of everyday conversation. Every paragraph read became a lively journey into a new language.`
               ],
               dialLines: [
                 (w, f) => `Hello! Could I get ${f.vesi} and see ${f.raamat}?`,
@@ -1141,7 +1167,7 @@
               paypalFooterBtn: "💳 PayPal (brīva summa • +10 XP)", privacyBtn: "🔒 Privātums", termsBtn: "📜 Noteikumi",
               profHead: "🐾 Profils un iestatījumi", lockOk: "🔒 Apstiprināts", lockEdit: "🔓 Mainīt", saveSet: "✓ Apstiprināt", logout: "🚪 Iziet",
               targetHead: "🌍 Izvēlies svešvalodu (23 valodas)", lockTarget: "✓ Apstiprināt valodu",
-              buyLangs: "🌐 Atvērt visas 23 valodas (5 € • PayPal +10 XP)", storyPrefix: "Stāsts",
+              buyLangs: "🌐 Atvērt visas 23 valodas (5,00 € • PayPal +10 XP)", storyPrefix: "Stāsts",
               animals: ["Tīģeris", "Lapsa", "Pūce", "Lācis", "Ezis"]
             },
             lt: {
@@ -1166,7 +1192,7 @@
               paypalFooterBtn: "💳 PayPal (laisva suma • +10 XP)", privacyBtn: "🔒 Privatumas", termsBtn: "📜 Sąlygos",
               profHead: "🐾 Profilis ir nustatymai", lockOk: "🔒 Patvirtinta", lockEdit: "🔓 Keisti", saveSet: "✓ Patvirtinti", logout: "🚪 Atsijungti",
               targetHead: "🌍 Pasirinkite užsienio kalbą (23 kalbos)", lockTarget: "✓ Patvirtinti kalbą",
-              buyLangs: "🌐 Atrakinti visas 23 kalbas (5 € • PayPal +10 XP)", storyPrefix: "Istorija",
+              buyLangs: "🌐 Atrakinti visas 23 kalbas (5,00 € • PayPal +10 XP)", storyPrefix: "Istorija",
               animals: ["Tigras", "Lapė", "Pelėda", "Lokys", "Ežys"]
             },
             es: {
@@ -1191,7 +1217,7 @@
               paypalFooterBtn: "💳 PayPal (libre • +10 XP)", privacyBtn: "🔒 Privacidad", termsBtn: "📜 Términos",
               profHead: "🐾 Perfil y ajustes", lockOk: "🔒 Confirmado", lockEdit: "🔓 Editar", saveSet: "✓ Confirmar", logout: "🚪 Cerrar sesión",
               targetHead: "🌍 Elige idioma extranjero (23 idiomas)", lockTarget: "✓ Confirmar idioma",
-              buyLangs: "🌐 Desbloquear 23 idiomas (5 € • PayPal +10 XP)", storyPrefix: "Historia",
+              buyLangs: "🌐 Desbloquear 23 idiomas (5,00 € • PayPal +10 XP)", storyPrefix: "Historia",
               animals: ["Tigre", "Zorro", "Búho", "Oso", "Erizo"]
             },
             de: {
@@ -1216,7 +1242,7 @@
               paypalFooterBtn: "💳 PayPal (frei • +10 XP)", privacyBtn: "🔒 Datenschutz", termsBtn: "📜 Nutzungsbedingungen",
               profHead: "🐾 Profil und Einstellungen", lockOk: "🔒 Bestätigt", lockEdit: "🔓 Bearbeiten", saveSet: "✓ Bestätigen", logout: "🚪 Abmelden",
               targetHead: "🌍 Zielsprache wählen (23 Sprachen)", lockTarget: "✓ Sprache bestätigen",
-              buyLangs: "🌐 Alle 23 Sprachen freischalten (5 € • PayPal +10 XP)", storyPrefix: "Geschichte",
+              buyLangs: "🌐 Alle 23 Sprachen freischalten (5,00 € • PayPal +10 XP)", storyPrefix: "Geschichte",
               animals: ["Tiger", "Fuchs", "Eule", "Bär", "Igel"]
             }
           };
@@ -1248,51 +1274,51 @@
             return (DICT[key] && (DICT[key][lang] || DICT[key].en)) || key;
           }
 
-          // Rich, engaging, educational A4-length stories in every language with >= 1 foreign word per sentence
+          // Natural, engaging stories without repeated page numbers, with >= 1 foreign word in every sentence
           function buildNaturalProseForLang(code) {
             const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
 
             if (code === "et") {
               return [
-                (w, f, pageNo) => `Leheküljel ${pageNo} avaneb põnev lugu, kus kesksel kohal on ${f[0]} ja tema roll igapäevases elus. Teekonnal tuleb esile ka ${f[1]}, mis aitab märgata, kuidas väikesed sammud kujundavad suuremat tervikut. Õppides on põnev näha, kuidas teadmised ja praktiline kogemus üksteist toetavad.`,
-                (w, f, pageNo) => `Kui lugu liigub edasi leheküljel ${pageNo}, tekib ootamatu olukord, kus oluliseks saab ${f[1]} ja kiire taibukus. Kaaslased arutavad läbi erinevad valikud, nii et appi tuleb ka ${f[2]} selge tähendus. Rahulik vaatlus aitab leida hea lahenduse ka siis, kui tee tundub keeruline.`,
-                (w, f, pageNo) => `Päeva arenedes kerkib esile küsimus, kuidas ${f[2]} suunab järgmisi samme ja hoiab tähelepanu õigel rajal. Koos avastatakse, miks ${f[3]} on oluline nii liikumises kui ka uute mõtete mõistmisel. Sellised hetked muudavad keeleõppe elavaks ja õpetlikuks.`,
-                (w, f, pageNo) => `Pärastlõunal ootab ees uus etapp, kus ${f[3]} paneb proovile tähelepanu ja kannatlikkuse. Osalejad võrdlevad eri nippe ning näevad, kuidas ${f[4]} aitab jõuda kindla ja selge tulemuseni. Mida teadlikumalt uusi sõnu märgata ja kuulata, seda loomulikumalt need mällu jäävad.`,
-                (w, f, pageNo) => `Enne õhtut korratakse rahulikult üle peamised avastused, mida ${f[0]} ja ${f[2]} on sellel leheküljel esile toonud. Samuti on hea meelde tuletada, kuidas ${f[4]} toetab sujuvat edenemist uute teemade juures. Lühike kordamine aitab teadmisi püsivalt hoida.`,
-                (w, f, pageNo) => `Lehekülje ${pageNo} lõpus saab selgeks, et ${f[1]} ja teised õpitud mõisted loovad tugeva aluse järgmiseks sammuks. Kõige tähtsam on, et ${f[4]} jääb meelde kasuliku osana sinu keeleoskusest. Nii muutub iga loetud lehekülg kindlaks edusammuks.`
+                (w, f) => `Varahommikul algas põnev rännak, kus esimeseks suunanäitajaks osutus ${f[0]}. Teekonnal märgati peagi, kuidas ${f[1]} aitab mõista ümbritsevaid sündmusi selgemini. Iga uus avastus tekitas soovi edasi uurida ja tähelepanelikult kuulata.`,
+                (w, f) => `Kui rada viis üle künka, tekkis ootamatu olukord, kus oluliseks muutus ${f[1]} ja kiire otsustusvõime. Kaaslased arutasid rahulikult läbi järgmised sammud, nii et appi tuli ${f[2]} täpne tähendus. Ühine arutelu muutis keerulise hetke põnevaks õppetunniks.`,
+                (w, f) => `Keskpäeval peatuti varjulises paigas, et arutada, kuidas ${f[2]} hoiab kogu päeva rütmi tasakaalus. Vestluse käigus sai selgeks, miks ${f[3]} annab tegevusele uue hoo ja selguse. Rahulik tempo aitas märgata pisiasju, mis muidu oleksid jäänud varju.`,
+                (w, f) => `Pärastlõunal tõi teekond kaasa värske väljakutse, kus ${f[3]} pani proovile tähelepanu ja kannatlikkuse. Osalejad katsetasid erinevaid võtteid ning kogesid, kuidas ${f[4]} viib kindla ja rõõmustava tulemuseni. Mida teadlikumalt uusi sõnu kuulata, seda loomulikumalt need meelde jäävad.`,
+                (w, f) => `Enne õhtuhämarust meenutati peamisi tähelepanekuid, mida ${f[0]} ja ${f[2]} olid sellel rännakul esile toonud. Samuti märgati, kuidas ${f[4]} aitab siduda uued mõtted varasemate teadmistega. Lühike kordamine kinnistas sõnavara ilma liigse pingutuseta.`,
+                (w, f) => `Päeva lõpus tõdeti ühiselt, et ${f[1]} ja kõik teised kohatud mõisted lõid tugeva aluse järgmiseks seikluseks. Kõige väärtuslikum oli teadmine, et ${f[4]} jääb püsivalt kasulikuks osaks igapäevases suhtluses. Nii kasvas iga loetud lõik kaasahaaravaks teekonnaks uue keele maailma.`
               ];
             }
 
             if (code === "en") {
               return [
-                (w, f, pageNo) => `On page ${pageNo}, an engaging adventure unfolds where ${f[0]} stands at the center of the story. Along the way ${f[1]} adds a fresh twist that helps everyone see how small details shape the bigger picture. Learning feels lively as new ideas connect with real experience.`,
-                (w, f, pageNo) => `As the story moves forward on page ${pageNo}, a surprising moment highlights ${f[1]} and how people adapt together. Talking through options brings ${f[2]} into focus as well. A calm mindset makes even challenging turns easier to follow.`,
-                (w, f, pageNo) => `By midday on page ${pageNo}, a key question emerges about how ${f[2]} guides the next steps and keeps energy steady. Together they discover why ${f[3]} matters in both movement and discovery. Each moment turns vocabulary into a living lesson.`,
-                (w, f, pageNo) => `In the afternoon on page ${pageNo}, a new stage arrives where ${f[3]} tests attention and curiosity. Everyone compares practical ways forward and sees how ${f[4]} leads to a clear result. Listening closely and trying again builds genuine confidence.`,
-                (w, f, pageNo) => `Before evening on page ${pageNo}, they review the key lessons that ${f[0]} and ${f[2]} brought into view. They also notice how ${f[4]} supports steady progress as new topics appear. Quick review keeps new words memorable without pressure.`,
-                (w, f, pageNo) => `At the end of page ${pageNo}, it becomes clear how ${f[1]} and the ideas explored here support the next step. Above all, ${f[4]} stays memorable as a useful part of your language skills. Every page read brings a rewarding step forward.`
+                (w, f) => `Early in the morning an exciting journey began where ${f[0]} served as the very first guidepost. Along the trail everyone soon noticed how ${f[1]} helps explain surrounding events more clearly. Each discovery sparked curiosity to keep exploring and listening closely.`,
+                (w, f) => `As the path climbed over a ridge, an unexpected turn highlighted ${f[1]} and quick thinking. Companions calmly talked through the next steps so ${f[2]} came into clear focus. Sharing ideas turned a tricky moment into an engaging lesson.`,
+                (w, f) => `At midday they paused in a shaded clearing to discuss how ${f[2]} keeps the rhythm of the whole day balanced. During the conversation it became clear why ${f[3]} brings fresh momentum and clarity. A steady pace helped spot small details that might otherwise be missed.`,
+                (w, f) => `In the afternoon the route brought a fresh challenge where ${f[3]} tested focus and patience. Everyone tried practical approaches and saw how ${f[4]} leads to a rewarding outcome. The more attentively you listen to new words, the more naturally they stick.`,
+                (w, f) => `Before dusk they reviewed the main observations that ${f[0]} and ${f[2]} had highlighted along the way. They also saw how ${f[4]} connects new thoughts with earlier knowledge. A brief recap locked the vocabulary in without pressure.`,
+                (w, f) => `At the close of the day they agreed that ${f[1]} and every concept encountered built a strong foundation for the next adventure. Best of all, ${f[4]} remains a genuinely useful part of everyday conversation. Every paragraph read became a lively journey into a new language.`
               ];
             }
 
             if (code === "de") {
               return [
-                (w, f, pageNo) => `Auf Seite ${pageNo} beginnt eine spannende Geschichte, in der ${f[0]} im Mittelpunkt steht. Unterwegs bringt ${f[1]} eine neue Wendung, die zeigt, wie kleine Schritte das große Ganze prägen. So wird Lernen lebendig und anschaulich.`,
-                (w, f, pageNo) => `Wenn die Geschichte auf Seite ${pageNo} weitergeht, entsteht ein Moment, in dem ${f[1]} und kluges Überlegen wichtig sind. Gemeinsam rückt auch ${f[2]} in den Blick. Ruhige Aufmerksamkeit hilft bei jeder Aufgabe.`,
-                (w, f, pageNo) => `Zur Mittagszeit auf Seite ${pageNo} zeigt sich, wie ${f[2]} den weiteren Weg begleitet und das Tempo hält. Alle entdecken, warum ${f[3]} für Bewegung und Verständnis wertvoll ist. Jede Seite verbindet Wissen mit Praxis.`,
-                (w, f, pageNo) => `Am Nachmittag auf Seite ${pageNo} folgt ein neuer Abschnitt, in dem ${f[3]} Neugier und Ausdauer weckt. Man vergleicht Ideen und erlebt, wie ${f[4]} zu einem klaren Ergebnis führt. Genaues Hinhören stärkt das Vertrauen.`,
-                (w, f, pageNo) => `Vor dem Abend auf Seite ${pageNo} wiederholen alle die wichtigsten Gedanken, die ${f[0]} und ${f[2]} gezeigt haben. Dabei wird spürbar, wie ${f[4]} das Merken neuer Wörter erleichtert. Regelmäßiges Üben festigt den Fortschritt.`,
-                (w, f, pageNo) => `Am Ende von Seite ${pageNo} wird deutlich, wie ${f[1]} und die geübten Begriffe den nächsten Schritt unterstützen. Vor allem bleibt ${f[4]} als hilfreicher Teil des Wortschatzes erhalten. Jede Seite bringt neuen Schwung.`
+                (w, f) => `Am frühen Morgen begann eine spannende Reise, bei der ${f[0]} als erster Wegweiser diente. Unterwegs merkten alle bald, wie ${f[1]} dabei hilft, die Ereignisse rundherum klarer zu verstehen. Jede Entdeckung weckte die Neugier, weiter aufmerksam zuzuhören.`,
+                (w, f) => `Als der Pfad über einen Hügel führte, entstand eine unerwartete Lage, in der ${f[1]} und schnelles Denken gefragt waren. Die Gefährten besprachen in Ruhe die nächsten Schritte, sodass auch ${f[2]} eine wichtige Rolle spielte. Gemeinsames Überlegen machte den Moment lehrreich.`,
+                (w, f) => `Zur Mittagszeit hielten sie an einem schattigen Platz inne und sprachen darüber, wie ${f[2]} den Ablauf des Tages im Gleichgewicht hält. Im Gespräch wurde deutlich, warum ${f[3]} neuen Schwung und Klarheit bringt. Ein ruhiges Tempo half, feine Einzelheiten zu erkennen.`,
+                (w, f) => `Am Nachmittag brachte der Weg eine neue Aufgabe, bei der ${f[3]} Aufmerksamkeit und Geduld prüfte. Alle probierten verschiedene Ideen aus und erlebten, wie ${f[4]} zu einem guten Ergebnis führt. Je bewusster man neue Wörter hört, desto leichter bleiben sie im Gedächtnis.`,
+                (w, f) => `Vor der Abenddämmerung erinnerten sie sich an die wichtigsten Eindrücke, die ${f[0]} und ${f[2]} gezeigt hatten. Dabei fiel auch auf, wie ${f[4]} neue Gedanken mit bekanntem Wissen verbindet. Kurzes Wiederholen festigte den Wortschatz ganz entspannt.`,
+                (w, f) => `Am Ende des Tages waren sich alle einig, dass ${f[1]} und die geübten Begriffe eine starke Basis für das nächste Abenteuer bilden. Besonders wertvoll blieb ${f[4]} als lebendiger Teil für zukünftige Gespräche. So wurde jeder Abschnitt zu einer fesselnden Reise in eine neue Sprache.`
               ];
             }
 
             const n = langObj.name;
             return [
-              (w, f, pageNo) => `${n} (${pageNo}): ${w[0]} meets ${f[0]} in an engaging opening scene. ${w[1]} connects with ${f[1]} to show how small details shape a bigger discovery. Exploring step by step with ${f[2]} turns every word into a practical lesson.`,
-              (w, f, pageNo) => `${n} (${pageNo}): ${w[1]} highlights ${f[1]} as the path takes an exciting turn. ${w[2]} works together with ${f[2]} so learners can compare ideas clearly. Calm focus with ${f[3]} makes challenging moments rewarding.`,
-              (w, f, pageNo) => `${n} (${pageNo}): ${w[2]} guides the midday rhythm alongside ${f[2]}. ${w[3]} pairs with ${f[3]} to reveal how steady movement builds understanding. Noticing patterns with ${f[4]} makes learning natural.`,
-              (w, f, pageNo) => `${n} (${pageNo}): ${w[3]} brings fresh energy together with ${f[3]} in the afternoon. ${w[4]} links with ${f[4]} to show how thoughtful practice leads to clear results. Trying again with ${f[0]} builds confidence.`,
-              (w, f, pageNo) => `${n} (${pageNo}): ${w[0]} and ${w[2]} return with ${f[0]} and ${f[2]} to reinforce key takeaways. ${w[4]} supports lasting recall alongside ${f[4]}. Reviewing calmly helps new vocabulary stay active.`,
-              (w, f, pageNo) => `${n} (${pageNo}): ${w[1]} wraps up page ${pageNo} together with ${f[1]} and ${f[4]}. ${w[3]} connects with ${f[3]} to prepare the next page ahead. Every page read adds real learning momentum.`
+              (w, f) => `${n}: ${w[0]} → ${f[0]}. ${w[1]} → ${f[1]}. ${w[2]} → ${f[2]}.`,
+              (w, f) => `${n}: ${w[1]} → ${f[1]}. ${w[2]} → ${f[2]}. ${w[3]} → ${f[3]}.`,
+              (w, f) => `${n}: ${w[2]} → ${f[2]}. ${w[3]} → ${f[3]}. ${w[4]} → ${f[4]}.`,
+              (w, f) => `${n}: ${w[3]} → ${f[3]}. ${w[4]} → ${f[4]}. ${w[0]} → ${f[0]}.`,
+              (w, f) => `${n}: ${w[0]} → ${f[0]}. ${w[2]} → ${f[2]}. ${w[4]} → ${f[4]}.`,
+              (w, f) => `${n}: ${w[1]} → ${f[1]}. ${w[3]} → ${f[3]}. ${w[4]} → ${f[4]}.`
             ];
           }
 
@@ -1367,10 +1393,10 @@
               logout: "🚪",
               pack60Head: `✨ ${tag} (6)`,
               unlockedBadge: "🔓",
-              buySinglePackBtn: "💳 2 € (+10 XP)",
+              buySinglePackBtn: "💳 2,00 € (+10 XP)",
               targetHead: `🌍 ${tag} (23)`,
               lockTarget: "✓",
-              buyLangs: `🌐 5 € (${tag} +10 XP)`,
+              buyLangs: `🌐 5,00 € (${tag} +10 XP)`,
               storyPrefix: wordIn("raamat", code),
               pBuilder: buildNaturalProseForLang(code),
               dialLines: [
@@ -1758,7 +1784,9 @@
               txtTargetHint: loc.targetHint, btnLockTarget: loc.lockTarget,
               btnBuyAllLangs: loc.buyLangs, modalSupportHead: loc.reportBtn,
               txtSupportInfo: loc.supportInfo, btnSendSupport: loc.sendBtn,
-              paypalExternalLink: loc.openPaypalBtn
+              paypalExternalLink: loc.openPaypalBtn,
+              lblPaidAmount: loc.paidAmountLbl,
+              btnVerifyPayment: loc.verifyPaymentBtn
             };
 
             Object.keys(textMap).forEach((id) => {
@@ -1864,13 +1892,13 @@
 
                 const parasHtml = builders.map((fn, pIdx) => {
                   const studyWords = rotatedWords.map((k) => wordIn(k, state.studyLang));
-                  const limit = state.density === "full" ? 5 : (state.density === "more" ? 3 : 1);
+                  const limit = state.density === "full" ? 5 : (state.density === "more" ? 3 : 2);
                   let used = 0;
 
                   const foreignTokens = rotatedWords.map((k, kIdx) => {
                     const fw = wordIn(k, state.targetLang);
                     const sw = wordIn(k, state.studyLang);
-                    const pick = ((kIdx + pIdx + curPage) % rotatedWords.length < limit) && used < limit;
+                    const pick = ((kIdx + pIdx + curPage) % rotatedWords.length < limit) || used < 2;
                     if (pick) {
                       used += 1;
                       return `<button type="button" data-action="speak-word" data-key="${escapeHtml(k)}" data-word="${escapeHtml(fw)}" class="foreign-word">${escapeHtml(fw)} <small>(${escapeHtml(sw)})</small> 🔊</button>`;
@@ -1878,7 +1906,7 @@
                     return `<span>${escapeHtml(sw)}</span>`;
                   });
 
-                  const baseSentence = fn(studyWords, foreignTokens, curPage);
+                  const baseSentence = fn(studyWords, foreignTokens);
                   if (state.density === "full") {
                     const foreignPhrase = rotatedWords.slice(0, 3).map((k) => wordIn(k, state.targetLang)).join(" • ");
                     return `<p class="story-para">${baseSentence}</p><div data-action="speak-word" data-key="${escapeHtml(rotatedWords[0])}" data-word="${escapeHtml(foreignPhrase)}" class="sentence-chip">${tLangObj.flag} <strong>${escapeHtml(foreignPhrase)}</strong> 🔊</div>`;
@@ -1901,7 +1929,7 @@
                   </div>
                   <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;">
                     <div class="row-between" style="margin-bottom:4px;">
-                      <span style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])} • A4 (${curPage}/${totalPages})</span>
+                      <span style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</span>
                       <span style="font-size:11px;font-weight:800;color:#475569;">${escapeHtml(loc.pageIndicator)} ${curPage} / ${totalPages}</span>
                     </div>
                     <h3 style="margin:0 0 12px;font-size:17px;">${escapeHtml(storyTitle(st, idx))}</h3>
@@ -1922,7 +1950,7 @@
               const done = state.readStories.includes(st.id);
               return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn">
                 <div>
-                  <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])} • A4 (1–${state.storyPageCount} lk)</div>
+                  <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])} (${state.storyPageCount} lk)</div>
                   <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(storyTitle(st, idx))}</div>
                 </div>
                 <span style="font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;background:${done ? "#d1fae5" : "#e0f2fe"};color:${done ? "#065f46" : "#0369a1"};">${done ? "✓" : "→"}</span>
@@ -2294,10 +2322,41 @@
             }
           }
 
-          function completePaidCheckout() {
+          // Verify paid amount before unlocking paid items
+          function verifyAndCompletePaidCheckout() {
             const loc = getLocale(state.studyLang);
             const pack = state.pendingCheckout;
+            const statusBox = document.getElementById("checkoutStatusBox");
+            const amountInput = document.getElementById("paidAmountInput");
             if (!pack) return;
+
+            if (!state.paypalOpened) {
+              if (statusBox) {
+                statusBox.className = "alert-box alert-err";
+                statusBox.textContent = loc.paypalNotOpened;
+              }
+              return;
+            }
+
+            const requiredPrice = getRequiredPriceForPack(pack);
+            const entered = Number(String(amountInput?.value || "").replace(",", "."));
+            if (requiredPrice > 0) {
+              if (!Number.isFinite(entered) || entered + 0.001 < requiredPrice) {
+                if (statusBox) {
+                  statusBox.className = "alert-box alert-err";
+                  statusBox.textContent = `${loc.paypalWrongAmount} (${requiredPrice.toFixed(2)} €).`;
+                }
+                return;
+              }
+            } else {
+              if (!Number.isFinite(entered) || entered <= 0) {
+                if (statusBox) {
+                  statusBox.className = "alert-box alert-err";
+                  statusBox.textContent = `${loc.paypalWrongAmount} (> 0.00 €).`;
+                }
+                return;
+              }
+            }
 
             if (pack.startsWith("pack_")) {
               if (!state.unlockedPacks.includes(pack)) state.unlockedPacks.push(pack);
@@ -2312,7 +2371,6 @@
               showToast(loc.toastPlus10);
             }
 
-            const statusBox = document.getElementById("checkoutStatusBox");
             if (statusBox) {
               statusBox.className = "alert-box alert-ok";
               statusBox.textContent = loc.paypalDone;
@@ -2325,17 +2383,6 @@
             renderTargetLangModal();
             setTimeout(() => closeModal("checkoutModal"), 900);
           }
-
-          document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && state.pendingCheckout && state.paypalOpened) {
-              completePaidCheckout();
-            }
-          });
-          window.addEventListener("focus", () => {
-            if (state.pendingCheckout && state.paypalOpened) {
-              completePaidCheckout();
-            }
-          });
 
           const tigerEl = document.getElementById("tigerLogo");
           if (tigerEl) {
@@ -2429,7 +2476,7 @@
               }
               saveState();
               renderStories();
-              showToast(`${loc.toastPagesConfirmed}: ${pages} (${pages} A4)`);
+              showToast(`${loc.toastPagesConfirmed}: ${pages}`);
             } else if (action === "prev-story-page") {
               state.storyCurrentPage = Math.max(1, (state.storyCurrentPage || 1) - 1);
               renderStories();
@@ -2562,12 +2609,25 @@
               const pack = btn.getAttribute("data-pack") || "support";
               state.pendingCheckout = pack;
               state.paypalOpened = false;
+              const reqPrice = getRequiredPriceForPack(pack);
               const titleEl = document.getElementById("checkoutTitle");
+              const priceBadgeEl = document.getElementById("checkoutPriceBadge");
               const descEl = document.getElementById("checkoutDesc");
               const hobbyNoteEl = document.getElementById("checkoutHobbyNote");
               const statusBox = document.getElementById("checkoutStatusBox");
               const linkEl = document.getElementById("paypalExternalLink");
+              const amountInput = document.getElementById("paidAmountInput");
+
               if (linkEl) linkEl.href = getPaypalUrlForPack(pack);
+              if (amountInput) {
+                amountInput.value = reqPrice > 0 ? reqPrice.toFixed(2) : "";
+                amountInput.placeholder = reqPrice > 0 ? reqPrice.toFixed(2) : "5.00";
+              }
+              if (priceBadgeEl) {
+                priceBadgeEl.textContent = reqPrice > 0
+                  ? `${loc.pricePresetLbl} ${reqPrice.toFixed(2)} € EUR`
+                  : loc.priceFreeLbl;
+              }
               if (statusBox) {
                 statusBox.className = "alert-box alert-warn";
                 statusBox.textContent = loc.paypalWaiting;
@@ -2592,6 +2652,8 @@
               openModal("checkoutModal");
             } else if (action === "start-paypal") {
               state.paypalOpened = true;
+            } else if (action === "verify-paid-amount") {
+              verifyAndCompletePaidCheckout();
             } else if (action === "send-support") {
               const txt = document.getElementById("supportText").value.trim();
               if (!txt) { showToast(loc.toastNeedMsg); return; }
