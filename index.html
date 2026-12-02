@@ -793,7 +793,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v15_state";
+          const STORE_KEY = "play2study_v16_state";
           const PAYPAL_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
           const memFallback = {};
@@ -1206,9 +1206,10 @@
           }
 
           function getLocale(code) {
-            const base = BASE_UI[code] || BASE_UI.en;
-            const extra = EXTRA_LANG_META[code] || {};
-            const merged = Object.assign({}, BASE_UI.en, extra, BASE_UI[code] || {});
+            const safeCode = code || "et";
+            const base = BASE_UI[safeCode] || BASE_UI.en;
+            const extra = EXTRA_LANG_META[safeCode] || {};
+            const merged = Object.assign({}, BASE_UI.en, extra, BASE_UI[safeCode] || {});
             if (!Array.isArray(merged.pBuilder) || merged.pBuilder.length < 6) {
               merged.pBuilder = BASE_UI.en.pBuilder;
             }
@@ -1419,7 +1420,8 @@
           }
 
           function setStudyLanguage(newLang, showConfirmToast) {
-            state.studyLang = newLang || "et";
+            const validLang = LANGUAGES.some((l) => l.code === newLang) ? newLang : "et";
+            state.studyLang = validLang;
             if (state.targetLang === state.studyLang) {
               state.targetLang = state.studyLang === "en" ? "et" : "en";
             }
@@ -1571,7 +1573,6 @@
             if (document.getElementById("leaderboardModal")?.classList.contains("open")) renderLeaderboard();
           }
 
-          // Levels: Beginner (0-499), Explorer (500-999), Adventurer (1000-1499), Master (1500-1999), Legend (2000+)
           function renderHeader() {
             const loc = getLocale(state.studyLang);
             document.getElementById("hdrAvatarEmoji").textContent = state.avatar;
