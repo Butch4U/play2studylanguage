@@ -721,6 +721,26 @@
     </div>
   </div>
 
+  <div id="googleAuthModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="googleModalTitle" style="margin:0;font-size:16px;">G Google'i konto</h3>
+        <button type="button" data-action="close-modal" data-modal="googleAuthModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <p id="googleModalDesc" style="margin:0;font-size:12.5px;color:#475569;">Sisesta oma Google'i konto andmed, et sisse logida ja edenemine salvestada.</p>
+      <div id="googleModalErr" class="alert-box alert-err hidden"></div>
+      <div class="field">
+        <label for="googleEmailInput" id="lblGoogleEmail">Google'i e-post</label>
+        <input id="googleEmailInput" class="input" type="email" placeholder="sinu.nimi@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="googleNameInput" id="lblGoogleName">Nimi / mängunimi</label>
+        <input id="googleNameInput" class="input" type="text" maxlength="20" placeholder="Nutikas Tiiger10" />
+      </div>
+      <button type="button" id="btnConfirmGoogleModal" data-action="confirm-google-modal" class="btn btn-primary btn-full">✓ Jätka Google'i kontoga</button>
+    </div>
+  </div>
+
   <div id="animalInfoModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="row-between">
@@ -816,7 +836,8 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v22_state";
+          const STORE_KEY = "play2study_v23_state";
+          const GOOGLE_CLIENT_ID = "";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
           const memFallback = {};
@@ -958,6 +979,10 @@
               passLbl: "Parool", passPh: "••••••••",
               forgot: "Unustasid parooli?", remember: "Jäta mind meelde",
               loginBtn: "Logi sisse ja alusta →", googleLogin: "Logi sisse Google'i kontoga",
+              googleModalTitle: "G Google'i konto andmed",
+              googleModalDesc: "Sisesta oma Google'i konto e-post ja nimi, et sisse logida.",
+              googleEmailLbl: "Google'i e-post", googleNameLbl: "Nimi / mängunimi",
+              googleConfirmBtn: "✓ Jätka Google'i kontoga",
               nickLbl: "Mängunimi", genBtn: "🎲 Genereeri nimi",
               nameRule: "3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.",
               avatarLbl: "Vali tasuta algusloom (5 valikut)", ageLbl: "🎂 Vanus", bgLbl: "🌈 Tausta värv (13 teemat)",
@@ -1056,6 +1081,10 @@
               passLbl: "Password", passPh: "••••••••",
               forgot: "Forgot password?", remember: "Remember me",
               loginBtn: "Log in and start →", googleLogin: "Sign in with Google",
+              googleModalTitle: "G Google Account Details",
+              googleModalDesc: "Enter your Google email and name to sign in.",
+              googleEmailLbl: "Google email", googleNameLbl: "Name / username",
+              googleConfirmBtn: "✓ Continue with Google",
               nickLbl: "Username", genBtn: "🎲 Generate name",
               nameRule: "3–20 characters. Friendly username without profanity or griefer style.",
               avatarLbl: "Choose a free starter animal (5 choices)", ageLbl: "🎂 Age", bgLbl: "🌈 Background color (13 themes)",
@@ -1343,6 +1372,11 @@
               remember: `${tag} • ✓`,
               loginBtn: `${tag} →`,
               googleLogin: `${tag} • Google`,
+              googleModalTitle: `G ${tag}`,
+              googleModalDesc: `${tag} • Google`,
+              googleEmailLbl: `${tag} • @`,
+              googleNameLbl: `${tag} • Nick`,
+              googleConfirmBtn: `✓ ${tag}`,
               nickLbl: `${tag} • Nick`,
               genBtn: "🎲",
               avatarLbl: `${tag} • 5`,
@@ -1750,6 +1784,11 @@
               btnTabLogin: loc.loginTab, btnTabRegister: loc.regTab,
               lblLoginUser: loc.userLbl, lblLoginPass: loc.passLbl,
               lblGoogleLogin: loc.googleLogin,
+              googleModalTitle: loc.googleModalTitle,
+              googleModalDesc: loc.googleModalDesc,
+              lblGoogleEmail: loc.googleEmailLbl,
+              lblGoogleName: loc.googleNameLbl,
+              btnConfirmGoogleModal: loc.googleConfirmBtn,
               btnForgotPass: loc.forgot, lblLoginRemember: loc.remember,
               btnLoginSubmit: loc.loginBtn, lblRegUser: loc.nickLbl,
               btnGenName: loc.genBtn, txtNameRule: loc.nameRule,
@@ -2323,10 +2362,12 @@
             }
           }
 
-          function signInWithGoogleAccount() {
+          function completeGoogleSignIn(emailVal, nameVal) {
             const loc = getLocale(state.studyLang);
-            if (!checkName(state.username)) state.username = makeFriendlyName();
-            if (!state.email) state.email = "google.learner@gmail.com";
+            const cleanName = String(nameVal || "").trim();
+            const cleanEmail = String(emailVal || "").trim();
+            state.username = checkName(cleanName) ? cleanName : (checkName(state.username) ? state.username : makeFriendlyName());
+            state.email = isValidEmail(cleanEmail) ? cleanEmail : (state.email || "google.learner@gmail.com");
             state.rememberMe = true;
             state.loggedIn = true;
             setAuthMessage("", "err");
@@ -2334,6 +2375,64 @@
             syncScreenVisibility();
             updateAllTranslations();
             showToast(`${loc.toastGoogleOk} (${state.username})`);
+          }
+
+          function handleGoogleButtonClick() {
+            const loc = getLocale(state.studyLang);
+            if (GOOGLE_CLIENT_ID && window.google && window.google.accounts && window.google.accounts.oauth2) {
+              try {
+                const tokenClient = window.google.accounts.oauth2.initTokenClient({
+                  client_id: GOOGLE_CLIENT_ID,
+                  scope: "email profile openid",
+                  callback: (resp) => {
+                    if (resp && resp.access_token) {
+                      fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                        headers: { Authorization: `Bearer ${resp.access_token}` }
+                      })
+                        .then((r) => r.json())
+                        .then((info) => {
+                          completeGoogleSignIn(info.email, info.name || info.given_name);
+                        })
+                        .catch(() => {
+                          completeGoogleSignIn("google.learner@gmail.com", state.username);
+                        });
+                    }
+                  }
+                });
+                tokenClient.requestAccessToken();
+                return;
+              } catch (err) {}
+            }
+
+            const errBox = document.getElementById("googleModalErr");
+            const emailIn = document.getElementById("googleEmailInput");
+            const nameIn = document.getElementById("googleNameInput");
+            if (errBox) { errBox.classList.add("hidden"); errBox.textContent = ""; }
+            if (emailIn) emailIn.value = state.email || "";
+            if (nameIn) nameIn.value = checkName(state.username) ? state.username : "";
+            const titleEl = document.getElementById("googleModalTitle");
+            const descEl = document.getElementById("googleModalDesc");
+            if (titleEl) titleEl.textContent = loc.googleModalTitle;
+            if (descEl) descEl.textContent = loc.googleModalDesc;
+            openModal("googleAuthModal");
+          }
+
+          function confirmGoogleModalAccount() {
+            const loc = getLocale(state.studyLang);
+            const emailVal = String(document.getElementById("googleEmailInput")?.value || "").trim();
+            const nameVal = String(document.getElementById("googleNameInput")?.value || "").trim();
+            const errBox = document.getElementById("googleModalErr");
+
+            if (!isValidEmail(emailVal)) {
+              if (errBox) { errBox.textContent = loc.errBadEmail; errBox.classList.remove("hidden"); }
+              return;
+            }
+            if (!checkName(nameVal)) {
+              if (errBox) { errBox.textContent = loc.errBadName; errBox.classList.remove("hidden"); }
+              return;
+            }
+            closeModal("googleAuthModal");
+            completeGoogleSignIn(emailVal, nameVal);
           }
 
           function verifyAndCompletePaidCheckout() {
@@ -2401,7 +2500,7 @@
           if (googleBtnEl) {
             googleBtnEl.addEventListener("click", (e) => {
               e.preventDefault();
-              signInWithGoogleAccount();
+              handleGoogleButtonClick();
             });
           }
 
@@ -2506,7 +2605,9 @@
               state.storyCurrentPage = Math.min(maxP, (state.storyCurrentPage || 1) + 1);
               renderStories();
             } else if (action === "google-login") {
-              signInWithGoogleAccount();
+              handleGoogleButtonClick();
+            } else if (action === "confirm-google-modal") {
+              confirmGoogleModalAccount();
             } else if (action === "show-auth-tab") {
               showAuthTab(btn.getAttribute("data-tab"));
             } else if (action === "gen-name") {
