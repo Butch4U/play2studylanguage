@@ -314,7 +314,445 @@
       cursor: pointer;
     }
     .kb-key.hit { background: #10b981; color: #ffffff; border-color: #059669; }
-    .kb-key
+    .kb-key.miss { background: #e2e8f0; color: #94a3b8; border-color: #e2e8f0; }
+
+    .memory-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .memory-cols { grid-template-columns: 1fr; } }
+    .mem-card {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .mem-card.selected { background: #fde047; border-color: #eab308; }
+    .mem-card.matched { background: #d1fae5; border-color: #10b981; color: #065f46; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .toast-banner {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+      z-index: 200;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-banner.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <div id="authScreen" class="container auth-container">
+    <header class="brand-header">
+      <div class="flag-arch-stage" id="flagArchStage" data-flag-arch="23">
+        <span class="arch-flag" style="left:8%;top:72%;--tilt:-38deg;--delay:0.0s" title="Estonia">🇪🇪</span>
+        <span class="arch-flag" style="left:7%;top:59%;--tilt:-34deg;--delay:0.1s" title="UK">🇬🇧</span>
+        <span class="arch-flag" style="left:8%;top:46%;--tilt:-30deg;--delay:0.2s" title="Latvia">🇱🇻</span>
+        <span class="arch-flag" style="left:11%;top:34%;--tilt:-26deg;--delay:0.3s" title="Lithuania">🇱🇹</span>
+        <span class="arch-flag" style="left:16%;top:23%;--tilt:-22deg;--delay:0.4s" title="Spain">🇪🇸</span>
+        <span class="arch-flag" style="left:22%;top:15%;--tilt:-18deg;--delay:0.5s" title="France">🇫🇷</span>
+        <span class="arch-flag" style="left:29%;top:10%;--tilt:-14deg;--delay:0.6s" title="Germany">🇩🇪</span>
+        <span class="arch-flag" style="left:36%;top:7%;--tilt:-10deg;--delay:0.7s" title="Italy">🇮🇹</span>
+        <span class="arch-flag" style="left:43%;top:5%;--tilt:-5deg;--delay:0.8s" title="Japan">🇯🇵</span>
+        <span class="arch-flag" style="left:50%;top:4%;--tilt:0deg;--delay:0.9s" title="Korea">🇰🇷</span>
+        <span class="arch-flag" style="left:57%;top:5%;--tilt:5deg;--delay:1.0s" title="China">🇨🇳</span>
+        <span class="arch-flag" style="left:64%;top:7%;--tilt:10deg;--delay:1.1s" title="Finland">🇫🇮</span>
+        <span class="arch-flag" style="left:71%;top:10%;--tilt:14deg;--delay:1.2s" title="Sweden">🇸🇪</span>
+        <span class="arch-flag" style="left:78%;top:15%;--tilt:18deg;--delay:1.3s" title="Norway">🇳🇴</span>
+        <span class="arch-flag" style="left:84%;top:23%;--tilt:22deg;--delay:1.4s" title="Denmark">🇩🇰</span>
+        <span class="arch-flag" style="left:89%;top:34%;--tilt:26deg;--delay:1.5s" title="Poland">🇵🇱</span>
+        <span class="arch-flag" style="left:92%;top:46%;--tilt:30deg;--delay:1.6s" title="Ukraine">🇺🇦</span>
+        <span class="arch-flag" style="left:93%;top:59%;--tilt:34deg;--delay:1.7s" title="Russia">🇷🇺</span>
+        <span class="arch-flag" style="left:92%;top:72%;--tilt:38deg;--delay:1.8s" title="Netherlands">🇳🇱</span>
+        <span class="arch-flag" style="left:19%;top:80%;--tilt:-42deg;--delay:1.9s" title="Portugal">🇵🇹</span>
+        <span class="arch-flag" style="left:81%;top:80%;--tilt:42deg;--delay:2.0s" title="Turkey">🇹🇷</span>
+        <span class="arch-flag" style="left:31%;top:84%;--tilt:-45deg;--delay:2.1s" title="Greece">🇬🇷</span>
+        <span class="arch-flag" style="left:69%;top:84%;--tilt:45deg;--delay:2.2s" title="Arabia">🇸🇦</span>
+
+        <div class="tiger-badge" id="tigerLogo">
+          <svg viewBox="0 0 64 64" width="70" height="70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Tiger Mascot">
+            <circle cx="16" cy="18" r="8" fill="#F97316"/><circle cx="16" cy="18" r="4" fill="#FED7AA"/>
+            <circle cx="48" cy="18" r="8" fill="#F97316"/><circle cx="48" cy="18" r="4" fill="#FED7AA"/>
+            <circle cx="32" cy="34" r="22" fill="#FB923C"/>
+            <path d="M26 14L32 21L38 14" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
+            <path d="M12 31H19M12 37H18M52 31H45M52 37H46" stroke="#7C2D12" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="32" cy="41" rx="9" ry="7" fill="#FFF7ED"/>
+            <circle cx="24" cy="31" r="3.2" fill="#1E293B"/><circle cx="40" cy="31" r="3.2" fill="#1E293B"/>
+            <circle cx="25" cy="30" r="1.1" fill="#FFFFFF"/><circle cx="41" cy="30" r="1.1" fill="#FFFFFF"/>
+            <path d="M29 38H35L32 41.5L29 38Z" fill="#EC4899"/>
+            <path d="M27 44C30 46.5 34 46.5 37 44" stroke="#7C2D12" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="brand-plate">
+        <h1>Play2Study <span>Language</span></h1>
+        <p id="txtSubtitle">Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude</p>
+      </div>
+    </header>
+
+    <main class="card" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="row-between" style="background:#f0f9ff;border:1px solid #bae6fd;padding:8px 12px;border-radius:14px;">
+        <label for="authStudyLangSelect" id="lblAuthStudyLang" style="font-size:12px;font-weight:800;color:#0c4a6e;">🗣️ Õppimiskeel:</label>
+        <select id="authStudyLangSelect" class="select" style="width:auto;min-width:170px;padding:6px 10px;font-size:13px;"></select>
+      </div>
+
+      <div class="tab-switch">
+        <button type="button" id="btnTabLogin" data-action="show-auth-tab" data-tab="login" class="tab-active">Logi sisse</button>
+        <button type="button" id="btnTabRegister" data-action="show-auth-tab" data-tab="register" class="tab-inactive">Loo konto</button>
+      </div>
+
+      <div id="authMessage" class="alert-box alert-err hidden"></div>
+
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;" novalidate>
+        <div class="field">
+          <label for="loginUser" id="lblLoginUser">Mängunimi või e-post</label>
+          <input id="loginUser" class="input" type="text" placeholder="Nutikas Tiiger10" />
+        </div>
+        <div class="field">
+          <div class="row-between">
+            <label for="loginPass" id="lblLoginPass">Parool</label>
+            <button type="button" id="btnForgotPass" data-action="forgot-pass" style="background:none;border:none;color:#0284c7;font-size:11px;font-weight:800;cursor:pointer;">Unustasid parooli?</button>
+          </div>
+          <input id="loginPass" class="input" type="password" placeholder="••••••••" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
+          <input id="loginRemember" type="checkbox" checked />
+          <span id="lblLoginRemember">Jäta mind meelde</span>
+        </label>
+        <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-full">Logi sisse ja alusta →</button>
+      </form>
+
+      <form id="registerForm" class="hidden" style="flex-direction:column;gap:10px;" novalidate>
+        <div class="field">
+          <div class="row-between">
+            <label for="regUser" id="lblRegUser">Mängunimi</label>
+            <button type="button" id="btnGenName" data-action="gen-name" class="btn btn-soft btn-sm">🎲 Genereeri nimi</button>
+          </div>
+          <input id="regUser" class="input" type="text" maxlength="20" placeholder="Nutikas Tiiger10" />
+          <small id="txtNameRule" style="font-size:11px;color:#475569;font-weight:600;">3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.</small>
+        </div>
+
+        <div class="field">
+          <label id="lblRegAvatar">Vali tasuta algusloom (5 valikut)</label>
+          <div id="regAvatarBox" class="avatar-grid-5"></div>
+        </div>
+
+        <div class="field" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:14px;">
+          <div class="row-between">
+            <label for="regAge" id="lblRegAge">🎂 Vanus</label>
+            <span id="regAgeDisplay" style="font-size:12px;font-weight:900;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:8px;">8</span>
+          </div>
+          <input id="regAge" type="range" min="5" max="99" value="8" style="width:100%;" />
+        </div>
+
+        <div class="field" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:14px;">
+          <label id="lblRegBg">🌈 Tausta värv (13 teemat)</label>
+          <div id="regBgSwatches" class="swatch-row"></div>
+        </div>
+
+        <div class="field">
+          <label for="regEmail" id="lblRegEmail">E-posti aadress (valikuline)</label>
+          <input id="regEmail" class="input" type="email" placeholder="valikuline" />
+          <div id="txtEmailWarn" class="alert-box alert-warn">⚠️ Konto loomiseks piisab kasutajanimest ja paroolist. Kui parool ununeb ilma e-postita, ei ole parooli taastamine võimalik.</div>
+        </div>
+
+        <div class="field">
+          <label for="regPass" id="lblRegPass">Parool (vähemalt 6 märki)</label>
+          <input id="regPass" class="input" type="password" placeholder="••••••••" />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
+          <input id="regRemember" type="checkbox" checked />
+          <span id="lblRegRemember">Jäta mind meelde</span>
+        </label>
+
+        <button type="submit" id="btnRegSubmit" class="btn btn-success btn-full">Loo konto ja alusta →</button>
+      </form>
+
+      <div style="text-align:center;font-size:11px;font-weight:800;color:#94a3b8;" id="txtOr">VÕI</div>
+      <button type="button" id="btnPlayGuest" data-action="play-guest" class="btn btn-amber btn-full">🎮 Mängi külalisena (proovi kohe)</button>
+    </main>
+  </div>
+
+  <div id="gameScreen" class="container hidden">
+    <header class="card row-between" style="padding:12px 14px;">
+      <button type="button" data-action="open-modal" data-modal="profileModal" class="btn btn-soft" style="padding:6px 12px;">
+        <span id="hdrAvatarEmoji" style="font-size:20px;">🐯</span>
+        <span id="hdrUsername" style="font-size:14px;font-weight:900;">Nutikas Tiiger10</span>
+      </button>
+      <div class="row-center">
+        <span id="hdrStreakBadge" style="background:#ffedd5;color:#9a3412;padding:6px 10px;border-radius:12px;font-size:12px;font-weight:900;">🔥 1</span>
+        <button type="button" id="btnLeaderboard" data-action="open-modal" data-modal="leaderboardModal" class="btn btn-amber btn-sm">🏆 Edetabel</button>
+      </div>
+    </header>
+
+    <section class="card row-between" style="padding:10px 14px;">
+      <button type="button" data-action="open-modal" data-modal="profileModal" class="btn btn-soft btn-sm">
+        <span id="lblBarStudy">Õppimiskeel:</span>
+        <strong id="hdrStudyLangText">🇪🇪 Eesti keel</strong>
+      </button>
+      <div class="row-center">
+        <span id="lblBarTarget" style="font-size:11px;font-weight:800;color:#0369a1;background:#e0f2fe;padding:4px 8px;border-radius:8px;">Võõrkeel:</span>
+        <strong id="hdrTargetLangText" style="font-size:13px;">🇬🇧 English</strong>
+        <button type="button" id="btnOpenTargetModal" data-action="open-modal" data-modal="targetLangModal" class="btn btn-primary btn-sm">
+          <span id="hdrLockIcon">🔓</span>
+          <span id="lblChooseTarget">Vali keel</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+      <div class="row-between">
+        <span id="hdrLevelBadge" style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:900;">🌱 Algaja</span>
+        <span style="font-size:13px;font-weight:900;"><span id="hdrXpVal">0</span> XP</span>
+      </div>
+      <div class="xp-track"><div id="hdrXpFill" class="xp-fill" style="width:0%;"></div></div>
+      <div class="row-between" style="font-size:11px;font-weight:700;color:#64748b;">
+        <span id="txtNextLevel">Järgmine tase: Avastaja (300 XP)</span>
+        <span id="txtLegendGoal">Legend: 1500 XP (+1 lisakeel)</span>
+      </div>
+    </section>
+
+    <nav class="game-nav" aria-label="Game sections">
+      <button type="button" id="nav-stories" data-action="switch-view" data-view="stories" class="nav-pill active"><span>📖</span><span id="navTxtStories">Jutud</span></button>
+      <button type="button" id="nav-favorites" data-action="switch-view" data-view="favorites" class="nav-pill"><span>⭐</span><span id="navTxtFavorites">Lemmikud</span></button>
+      <button type="button" id="nav-hangman" data-action="switch-view" data-view="hangman" class="nav-pill"><span>🪢</span><span id="navTxtHangman">Poomine</span></button>
+      <button type="button" id="nav-memory" data-action="switch-view" data-view="memory" class="nav-pill"><span>🧠</span><span id="navTxtMemory">Mälumäng</span></button>
+      <button type="button" id="nav-vocab" data-action="switch-view" data-view="vocab" class="nav-pill"><span>📒</span><span id="navTxtVocab">Sõnavara</span></button>
+      <button type="button" id="nav-dialogues" data-action="switch-view" data-view="dialogues" class="nav-pill"><span>💬</span><span id="navTxtDialogues">Vestlused</span></button>
+    </nav>
+
+    <main class="card" style="min-height:400px;">
+      <div id="view-stories" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row-between" style="background:#f1f5f9;padding:8px 12px;border-radius:14px;">
+          <div class="row-center">
+            <label for="gameAgeSlider" id="lblGameAge" style="font-size:12px;font-weight:800;">🎂 Vanus</label>
+            <input id="gameAgeSlider" type="range" min="5" max="99" value="8" style="width:100px;" />
+            <span id="gameAgeVal" style="font-size:12px;font-weight:900;background:#ffffff;padding:2px 8px;border-radius:8px;border:1px solid #cbd5e1;">8</span>
+          </div>
+          <button type="button" id="btnNextRandomStory" data-action="next-story" class="btn btn-primary btn-sm">🎲 Järgmine lugu</button>
+        </div>
+
+        <div class="row-between" style="background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:14px;">
+          <span id="lblImmersion" style="font-size:12px;font-weight:800;color:#78350f;">📚 Võõrkeel jutus:</span>
+          <div class="row-center">
+            <button type="button" id="btnDensityOne" data-action="set-density" data-density="one" class="btn btn-amber btn-sm">1 sõna lauses</button>
+            <button type="button" id="btnDensityMore" data-action="set-density" data-density="more" class="btn btn-soft btn-sm">Rohkem sõnu (2–4)</button>
+            <button type="button" id="btnDensityFull" data-action="set-density" data-density="full" class="btn btn-soft btn-sm">Terved laused</button>
+          </div>
+        </div>
+
+        <div id="storyListBox"></div>
+        <div id="storyReaderBox" class="hidden"></div>
+      </div>
+
+      <div id="view-favorites" class="hidden" style="flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <h2 id="lblFavHeading" style="margin:0;font-size:17px;">⭐ Sinu lemmiklood</h2>
+          <span id="favCountPill" style="background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:900;">0</span>
+        </div>
+        <p id="txtFavInfo" style="margin:0;font-size:12px;color:#475569;">Märgi lemmikuks lood, mida soovid igal ajal uuesti lugeda.</p>
+        <div id="favoritesBox"></div>
+      </div>
+
+      <div id="view-hangman" class="hidden" style="flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <div>
+            <h2 id="lblHangmanHeading" style="margin:0;font-size:17px;">🪢 Poomismäng</h2>
+            <p id="txtHangmanSub" style="margin:2px 0 0;font-size:12px;color:#475569;">Arva tähthaaval võõrkeelne sõna (+10 XP)</p>
+          </div>
+          <button type="button" id="btnNewHangman" data-action="new-hangman" class="btn btn-primary btn-sm">🔄 Uus sõna</button>
+        </div>
+        <div id="hangmanBox" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;"></div>
+      </div>
+
+      <div id="view-memory" class="hidden" style="flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <div>
+            <h2 id="lblMemoryHeading" style="margin:0;font-size:17px;">🧠 Mälumäng</h2>
+            <p id="txtMemorySub" style="margin:2px 0 0;font-size:12px;color:#475569;">Ühenda 4 võõrsõna tõlkega! 3 võõrsõna jäävad üle (+15 XP)</p>
+          </div>
+          <button type="button" id="btnNewMemory" data-action="new-memory" class="btn btn-primary btn-sm">🔄 Uus mäng</button>
+        </div>
+        <div id="memoryBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div id="view-vocab" class="hidden" style="flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <div>
+            <h2 id="lblVocabHeading" style="margin:0;font-size:17px;">📒 Sõnavara vihik</h2>
+            <p id="txtVocabSub" style="margin:2px 0 0;font-size:12px;color:#475569;">Kõik lugudes puudutatud ja mängudes õpitud sõnad</p>
+          </div>
+          <div class="row-center">
+            <span id="vocabCountPill" style="background:#e0f2fe;color:#0369a1;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:900;">0</span>
+            <button type="button" id="btnClearVocab" data-action="clear-vocab" class="btn btn-soft btn-sm">🗑️</button>
+          </div>
+        </div>
+        <div id="vocabBox"></div>
+      </div>
+
+      <div id="view-dialogues" class="hidden" style="flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <h2 id="lblDialoguesHeading" style="margin:0;font-size:17px;">💬 Päriselu vestlused</h2>
+          <button type="button" id="btnNextDialogue" data-action="next-dialogue" class="btn btn-primary btn-sm">🔄 Järgmine vestlus</button>
+        </div>
+        <div id="dialoguesBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </main>
+
+    <footer class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+      <div class="row-between">
+        <span id="txtSupportProj" style="font-size:13px;font-weight:800;">❤️ Toeta Play2Study projekti</span>
+        <button type="button" data-action="open-checkout" data-pack="support" class="btn btn-amber btn-sm">💳 PayPal (+25 XP)</button>
+      </div>
+      <div class="row-center" style="justify-content:center;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <button type="button" id="btnSupportModal" data-action="open-modal" data-modal="supportModal" class="btn btn-soft btn-sm">📩 Teata probleemist / jaga soovitusi</button>
+      </div>
+      <div class="row-center" style="justify-content:center;font-size:11px;font-weight:700;color:#475569;">
+        <button type="button" id="btnPrivacyDoc" data-action="open-legal" data-doc="privacy" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-weight:700;">🔒 Privaatsuspoliitika</button>
+        <span>•</span>
+        <button type="button" id="btnTermsDoc" data-action="open-legal" data-doc="terms" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-weight:700;">📜 Kasutus- ja ostutingimused</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="modalProfileHead" style="margin:0;font-size:16px;">🐾 Profiil ja seaded</h3>
+        <button type="button" data-action="close-modal" data-modal="profileModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+        <div class="row-between">
+          <strong id="lblLockStatus" style="font-size:12px;">🔒 Seaded kinnitatud</strong>
+          <button type="button" id="btnToggleEdit" data-action="toggle-edit" class="btn btn-soft btn-sm">🔓 Muuda seadeid</button>
+        </div>
+        <div class="field">
+          <label for="editUsername" id="lblEditName">Mängunimi</label>
+          <input id="editUsername" class="input" type="text" maxlength="20" disabled />
+        </div>
+        <div class="field">
+          <label for="editStudyLang" id="lblEditStudyLang">🗣️ Õppimiskeel</label>
+          <select id="editStudyLang" class="select" disabled></select>
+        </div>
+        <button type="button" id="btnSaveSettings" data-action="save-settings" class="btn btn-success btn-full">✓ Kinnita seaded</button>
+      </div>
+      <div class="field">
+        <label id="lblStarterPack">Tasuta algusloomad (5)</label>
+        <div id="modalStarterGrid" class="avatar-grid-5"></div>
+      </div>
+      <div class="field">
+        <label id="lblModalBg">🌈 Tausta värv</label>
+        <div id="modalBgSwatches" class="swatch-row"></div>
+      </div>
+      <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <div class="row-between">
+          <strong id="lbl60Pack" style="font-size:12px;">✨ 60 loomaavatari pakett (6 kategooriat)</strong>
+          <span id="badge60Pack" style="font-size:11px;font-weight:800;background:#fef3c7;padding:2px 8px;border-radius:8px;">🔒 5 €</span>
+        </div>
+        <div id="animalCategoriesBox" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+        <button type="button" data-action="open-checkout" data-pack="avatars" class="btn btn-amber btn-full">💳 PayPal (5 €)</button>
+      </div>
+      <button type="button" id="btnLogout" data-action="logout" class="btn btn-danger btn-full">🚪 Logi välja</button>
+    </div>
+  </div>
+
+  <div id="targetLangModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="modalTargetHead" style="margin:0;font-size:16px;">🌍 Vali õpitav võõrkeel (23 keelt)</h3>
+        <button type="button" data-action="close-modal" data-modal="targetLangModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <p id="txtTargetHint" style="margin:0;font-size:12px;color:#475569;">Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (1500 XP) või täispaketiga.</p>
+      <div id="targetLangGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+      <button type="button" id="btnLockTarget" data-action="lock-target-lang" class="btn btn-success btn-full">✓ Kinnita keele valik</button>
+      <button type="button" id="btnBuyAllLangs" data-action="open-checkout" data-pack="languages" class="btn btn-amber btn-full">🌐 Ava kõik 23 keelt (5 € PayPal)</button>
+    </div>
+  </div>
+
+  <div id="leaderboardModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="modalLeaderHead" style="margin:0;font-size:16px;">🏆 Edetabel</h3>
+        <button type="button" data-action="close-modal" data-modal="leaderboardModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <div id="leaderboardListBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="checkoutTitle" style="margin:0;font-size:16px;">💳 PayPal</h3>
+        <button type="button" data-action="close-modal" data-modal="checkoutModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <p id="checkoutDesc" style="margin:0;font-size:13px;color:#334155;"></p>
+      <button type="button" id="btnConfirmCheckout" data-action="confirm-checkout" class="btn btn-success btn-full">✓ Kinnita ja ava kohe</button>
+    </div>
+  </div>
+
+  <div id="supportModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="modalSupportHead" style="margin:0;font-size:16px;">📩 Teata probleemist / jaga soovitusi</h3>
+        <button type="button" data-action="close-modal" data-modal="supportModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <p id="txtSupportInfo" style="margin:0;font-size:12px;color:#475569;">Kirjuta meile (Play2Study Team: fielaurakeel@gmail.com).</p>
+      <textarea id="supportText" class="textarea" rows="4" placeholder="..."></textarea>
+      <button type="button" id="btnSendSupport" data-action="send-support" class="btn btn-primary btn-full">✉️ Saada teade</button>
+    </div>
+  </div>
+
+  <div id="legalModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="legalHead" style="margin:0;font-size:16px;">🔒 Privaatsuspoliitika</h3>
+        <button type="button" data-action="close-modal" data-modal="legalModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <div id="legalBody" style="font-size:12.5px;line-height:1.55;color:#334155;"></div>
+    </div>
+  </div>
   <script>
     (function () {
       "use strict";
@@ -456,4 +894,971 @@
               allStories: "← All stories", favAdd: "⭐ Favorite", favAdded: "⭐ Favorited", doneStory: "✅ Complete story (+15 XP)",
               favHead: "⭐ Your favorite stories", favInfo: "Bookmark stories you want to re-read anytime.",
               hangHead: "🪢 Hangman", hangSub: "Guess the foreign word letter by letter (+10 XP)", newWord: "🔄 New word",
-              hangClue: "💡 Clue", hangErr: "Mistakes", hang
+              hangClue: "💡 Clue", hangErr: "Mistakes", hangWin: "🎉 Correct! +10 XP", hangLose: "The word was:", listen: "🔊 Listen",
+              memHead: "🧠 Memory Match", memSub: "Match 4 foreign words with meanings! 3 foreign words remain extra (+15 XP)", newGame: "🔄 New game",
+              memPairs: "Matched pairs", memExtra: "⚠️ 3 of 7 foreign words remain extra", memWin: "🎉 All 4 pairs matched! +15 XP!",
+              memCol1: "Foreign words (7 choices)", memCol2: "Translations (4 meanings)",
+              vocabHead: "📒 Vocabulary notebook", vocabSub: "All words tapped in stories and learned in games",
+              dialHead: "💬 Real-life conversations", nextDial: "🔄 Next dialogue",
+              supportProj: "❤️ Support Play2Study project", reportBtn: "📩 Report a problem / share suggestions",
+              privacyBtn: "🔒 Privacy Policy", termsBtn: "📜 Terms & Purchase Conditions",
+              profHead: "🐾 Profile & Settings", lockOk: "🔒 Settings confirmed", lockEdit: "🔓 Edit settings",
+              saveSet: "✓ Confirm settings", logout: "🚪 Log out",
+              targetHead: "🌍 Choose foreign language (23 languages)",
+              targetHint: "Pick 1 free language and confirm. Others unlock at Legend level (1500 XP) or with the full pack.",
+              lockTarget: "✓ Confirm language", buyLangs: "🌐 Unlock all 23 languages (€5 PayPal)",
+              animals: ["Tiger", "Fox", "Owl", "Bear", "Hedgehog"],
+              cats: ["🌲 Forest", "🏡 Domestic", "🦅 Birds", "🌴 Exotic", "🐾 Small", "🦁 Predators"],
+              topics: ["⚽ Sports & Movement", "🚗 Cars & Traffic", "🌲 Nature & Animals", "🏛️ Seafaring & History", "🚀 Space & Science", "🌱 Educational Stories for Children"]
+            }
+          };
+
+          function getLocale(code) { return UI[code] || UI.en; }
+
+          const DICT = {
+            jalgpall: { et: "jalgpall", en: "football", lv: "futbols", lt: "futbolas", es: "fútbol", fr: "football", de: "Fußball", it: "calcio", ja: "サッカー", ko: "축구", zh: "足球", fi: "jalkapallo", sv: "fotboll", no: "fotball", da: "fodbold", pl: "piłka nożna", uk: "футбол", ru: "футбол", nl: "voetbal", pt: "futebol", tr: "futbol", el: "ποδόσφαιρο", ar: "كرة القدم" },
+            värav: { et: "värav", en: "goal", lv: "vārti", lt: "įvartis", es: "gol", fr: "but", de: "Tor", it: "porta", ja: "ゴール", ko: "골", zh: "球门", fi: "maali", sv: "mål", no: "mål", da: "mål", pl: "bramka", uk: "гол", ru: "гол", nl: "doel", pt: "gol", tr: "gol", el: "γκολ", ar: "هدف" },
+            auto: { et: "auto", en: "car", lv: "automašīna", lt: "automobilis", es: "coche", fr: "voiture", de: "Auto", it: "auto", ja: "車", ko: "자동차", zh: "汽车", fi: "auto", sv: "bil", no: "bil", da: "bil", pl: "samochód", uk: "автомобіль", ru: "автомобиль", nl: "auto", pt: "carro", tr: "araba", el: "αυτοκίνητο", ar: "سيارة" },
+            kiirus: { et: "kiirus", en: "speed", lv: "ātrums", lt: "greitis", es: "velocidad", fr: "vitesse", de: "Geschwindigkeit", it: "velocità", ja: "速度", ko: "속도", zh: "速度", fi: "nopeus", sv: "hastighet", no: "fart", da: "fart", pl: "prędkość", uk: "швидкість", ru: "скорость", nl: "snelheid", pt: "velocidade", tr: "hız", el: "ταχύτητα", ar: "سرعة" },
+            mets: { et: "mets", en: "forest", lv: "mežs", lt: "miškas", es: "bosque", fr: "forêt", de: "Wald", it: "foresta", ja: "森", ko: "숲", zh: "森林", fi: "metsä", sv: "skog", no: "skog", da: "skov", pl: "las", uk: "ліс", ru: "лес", nl: "bos", pt: "floresta", tr: "orman", el: "δάσος", ar: "غابة" },
+            sõber: { et: "sõber", en: "friend", lv: "draugs", lt: "draugas", es: "amigo", fr: "ami", de: "Freund", it: "amico", ja: "友達", ko: "친구", zh: "朋友", fi: "ystävä", sv: "vän", no: "venn", da: "ven", pl: "przyjaciel", uk: "друг", ru: "друг", nl: "vriend", pt: "amigo", tr: "arkadaş", el: "φίλος", ar: "صديق" },
+            tähed: { et: "tähed", en: "stars", lv: "zvaigznes", lt: "žvaigždės", es: "estrellas", fr: "étoiles", de: "Sterne", it: "stelle", ja: "星", ko: "별", zh: "星星", fi: "tähdet", sv: "stjärnor", no: "stjerner", da: "stjerner", pl: "gwiazdy", uk: "зірки", ru: "звёзды", nl: "sterren", pt: "estrelas", tr: "yıldızlar", el: "αστέρια", ar: "نجوم" },
+            raamat: { et: "raamat", en: "book", lv: "grāmata", lt: "knyga", es: "libro", fr: "livre", de: "Buch", it: "libro", ja: "本", ko: "책", zh: "书", fi: "kirja", sv: "bok", no: "bok", da: "bog", pl: "książka", uk: "книга", ru: "книга", nl: "boek", pt: "livro", tr: "kitap", el: "βιβλίο", ar: "كتاب" },
+            meri: { et: "meri", en: "sea", lv: "jūra", lt: "jūra", es: "mar", fr: "mer", de: "Meer", it: "mare", ja: "海", ko: "바다", zh: "大海", fi: "meri", sv: "hav", no: "hav", da: "hav", pl: "morze", uk: "море", ru: "море", nl: "zee", pt: "mar", tr: "deniz", el: "θάλασσα", ar: "بحر" },
+            päike: { et: "päike", en: "sun", lv: "saule", lt: "saulė", es: "sol", fr: "soleil", de: "Sonne", it: "sole", ja: "太陽", ko: "태양", zh: "太阳", fi: "aurinko", sv: "sol", no: "sol", da: "sol", pl: "słońce", uk: "сонце", ru: "солнце", nl: "zon", pt: "sol", tr: "güneş", el: "ήλιος", ar: "شمس" },
+            laev: { et: "laev", en: "ship", lv: "kuģis", lt: "laivas", es: "barco", fr: "navire", de: "Schiff", it: "nave", ja: "船", ko: "배", zh: "船", fi: "laiva", sv: "skepp", no: "skip", da: "skib", pl: "statek", uk: "корабель", ru: "корабль", nl: "schip", pt: "navio", tr: "gemi", el: "πλοίο", ar: "سفينة" },
+            kool: { et: "kool", en: "school", lv: "skola", lt: "mokykla", es: "escuela", fr: "école", de: "Schule", it: "scuola", ja: "学校", ko: "학교", zh: "学校", fi: "koulu", sv: "skola", no: "skole", da: "skole", pl: "szkoła", uk: "школа", ru: "школа", nl: "school", pt: "escola", tr: "okul", el: "σχολείο", ar: "مدرسة" },
+            ausus: { et: "ausus", en: "honesty", lv: "godīgums", lt: "sąžiningumas", es: "honestidad", fr: "honnêteté", de: "Ehrlichkeit", it: "onestà", ja: "正直", ko: "정직", zh: "诚实", fi: "rehellisyys", sv: "ärlighet", no: "ærlighet", da: "ærlighed", pl: "uczciwość", uk: "чесність", ru: "честность", nl: "eerlijkheid", pt: "honestidade", tr: "dürüstlük", el: "ειλικρίνεια", ar: "صدق" },
+            lahkus: { et: "lahkus", en: "kindness", lv: "laipnība", lt: "gerumas", es: "amabilidad", fr: "gentillesse", de: "Freundlichkeit", it: "gentilezza", ja: "親切", ko: "친절", zh: "善良", fi: "ystävällisyys", sv: "vänlighet", no: "vennlighet", da: "venlighed", pl: "życzliwość", uk: "доброта", ru: "доброта", nl: "vriendelijkheid", pt: "gentileza", tr: "nezaket", el: "καλοσύνη", ar: "لطف" },
+            viisakus: { et: "viisakus", en: "politeness", lv: "pieklājība", lt: "mandagumas", es: "cortesía", fr: "politesse", de: "Höflichkeit", it: "cortesia", ja: "礼儀", ko: "예의", zh: "礼貌", fi: "kohteliaisuus", sv: "artighet", no: "høflighet", da: "høflighed", pl: "uprzejmość", uk: "ввічливість", ru: "вежливость", nl: "beleefdheid", pt: "educação", tr: "kibarlık", el: "ευγένεια", ar: "أدب" },
+            kannatlikkus: { et: "kannatlikkus", en: "patience", lv: "pacietība", lt: "kantrybė", es: "paciencia", fr: "patience", de: "Geduld", it: "pazienza", ja: "忍耐", ko: "인내", zh: "耐心", fi: "kärsivällisyys", sv: "tålamod", no: "tålmodighet", da: "tålmodighed", pl: "cierpliwość", uk: "терпіння", ru: "терпение", nl: "geduld", pt: "paciência", tr: "sabır", el: "υπομονή", ar: "صبر" },
+            vesi: { et: "vesi", en: "water", lv: "ūdens", lt: "vanduo", es: "agua", fr: "eau", de: "Wasser", it: "acqua", ja: "水", ko: "물", zh: "水", fi: "vesi", sv: "vatten", no: "vann", da: "vand", pl: "woda", uk: "вода", ru: "вода", nl: "water", pt: "água", tr: "su", el: "νερό", ar: "ماء" },
+            lill: { et: "lill", en: "flower", lv: "puķe", lt: "gėlė", es: "flor", fr: "fleur", de: "Blume", it: "fiore", ja: "花", ko: "꽃", zh: "花", fi: "kukka", sv: "blomma", no: "blomst", da: "blomst", pl: "kwiat", uk: "квітка", ru: "цветок", nl: "bloem", pt: "flor", tr: "çiçek", el: "λουλούδι", ar: "زهرة" },
+            kuu: { et: "kuu", en: "moon", lv: "mēness", lt: "mėnulis", es: "luna", fr: "lune", de: "Mond", it: "luna", ja: "月", ko: "달", zh: "月亮", fi: "kuu", sv: "måne", no: "måne", da: "måne", pl: "księżyc", uk: "місяць", ru: "луна", nl: "maan", pt: "lua", tr: "ay", el: "φεγγάρι", ar: "قمر" },
+            öökull: { et: "öökull", en: "owl", lv: "pūce", lt: "pelėda", es: "búho", fr: "hibou", de: "Eule", it: "gufo", ja: "フクロウ", ko: "올빼미", zh: "猫头鹰", fi: "pöllö", sv: "uggla", no: "ugle", da: "ugle", pl: "sowa", uk: "сова", ru: "сова", nl: "uil", pt: "coruja", tr: "baykuş", el: "κουκουβάγια", ar: "بومة" }
+          };
+
+          function wordIn(key, lang) {
+            return (DICT[key] && (DICT[key][lang] || DICT[key].en)) || key;
+          }
+
+          const STORIES = [
+            { id: "s1", topicIdx: 0, titleEt: "1. Õhtune jalgpall staadionil", words: ["jalgpall", "värav", "sõber", "kiirus", "päike"] },
+            { id: "s2", topicIdx: 0, titleEt: "2. Suur rattamatk läbi männimetsa", words: ["mets", "kiirus", "sõber", "päike", "vesi"] },
+            { id: "s3", topicIdx: 0, titleEt: "3. Talvine suusapäev ja esimene laskumine", words: ["päike", "kiirus", "sõber", "mets", "kannatlikkus"] },
+            { id: "s4", topicIdx: 1, titleEt: "4. Punane auto ja pikk maanteesõit", words: ["auto", "kiirus", "päike", "mets", "viisakus"] },
+            { id: "s5", topicIdx: 1, titleEt: "5. Töökoda, kus parandatakse väsinud autosid", words: ["auto", "kannatlikkus", "kool", "sõber", "ausus"] },
+            { id: "s6", topicIdx: 1, titleEt: "6. Tuleviku elektriauto ja vaikne linn", words: ["auto", "kool", "kiirus", "mets", "päike"] },
+            { id: "s7", topicIdx: 2, titleEt: "7. Salapärane öine mets ja tark öökull", words: ["mets", "öökull", "kuu", "tähed", "sõber"] },
+            { id: "s8", topicIdx: 2, titleEt: "8. Väike rebane ja talvevarude otsing", words: ["mets", "sõber", "päike", "kiirus", "lahkus"] },
+            { id: "s9", topicIdx: 2, titleEt: "9. Kevadine jõgi ja kopra suur tamm", words: ["vesi", "mets", "sõber", "kannatlikkus", "päike"] },
+            { id: "s10", topicIdx: 3, titleEt: "10. Muistsed meresõitjad ja tähtede kaart", words: ["laev", "meri", "tähed", "päike", "kuu"] },
+            { id: "s11", topicIdx: 3, titleEt: "11. Vana lossi saladus ja kivist tornid", words: ["raamat", "kool", "sõber", "ausus", "viisakus"] },
+            { id: "s12", topicIdx: 3, titleEt: "12. Siiditee karavan ja kauged turud", words: ["päike", "vesi", "sõber", "viisakus", "lahkus"] },
+            { id: "s13", topicIdx: 3, titleEt: "13. Trükikunsti sünd ja esimesed raamatud", words: ["raamat", "kool", "kannatlikkus", "sõber", "ausus"] },
+            { id: "s14", topicIdx: 4, titleEt: "14. Lend Kuule ja pilk sinisele Maale", words: ["kuu", "tähed", "kiirus", "päike", "kool"] },
+            { id: "s15", topicIdx: 4, titleEt: "15. Väike labor ja vikerkaar klaasis", words: ["vesi", "päike", "raamat", "kannatlikkus", "sõber"] },
+            { id: "s16", topicIdx: 4, titleEt: "16. Mesilased ja lillede salajane koostöö", words: ["lill", "päike", "vesi", "lahkus", "mets"] },
+            { id: "s17", topicIdx: 5, titleEt: "17. Ausus ja katki läinud lillepott", words: ["ausus", "lill", "sõber", "lahkus", "viisakus"] },
+            { id: "s18", topicIdx: 5, titleEt: "18. Jagatud võileib ja uus sõber kooliteel", words: ["sõber", "lahkus", "kool", "viisakus", "päike"] },
+            { id: "s19", topicIdx: 5, titleEt: "19. Võlusõnad ja viisakas abi pagaripoes", words: ["viisakus", "lahkus", "sõber", "päike", "ausus"] },
+            { id: "s20", topicIdx: 5, titleEt: "20. Kannatlikkus ja väike seeme aknalaual", words: ["kannatlikkus", "lill", "vesi", "päike", "kool"] }
+          ];
+
+          const PARAGRAPH_BUILDERS = {
+            et: [
+              (w) => `Ühel ilusal ja selgel hommikul algas põnev teekond, kus kõige tähtsamat rolli mängisid ${w[0]} ja ${w[1]}. Kõik osalejad jälgisid tähelepanelikult ümbrust, kuulasid üksteise nõuandeid ning tundsid siirast rõõmu sellest, et saavad koos midagi uut avastada ja õppida.`,
+              (w) => `Kui teekond edasi liikus, sai kõigile peagi selgeks, kui tihedalt on omavahel seotud ${w[1]} ja ${w[2]}. Iga uus olukord nõudis tähelepanelikkust, rahulikku meelt ja nutikust, sest just väikesed detailid aitavad mõista suuremat tervikut.`,
+              (w) => `Keskpäeval tegid kaaslased lühikese puhkepausi, et arutada, kuidas ${w[2]} ja ${w[3]} mõjutavad kogu päeva kulgu. Rahulik vestlus, sõbralik huumor ja üksteise julgustamine andsid kõigile värsket energiat edasi liikumiseks.`,
+              (w) => `Pärastlõunal muutus ülesanne veelgi huvitavamaks, sest mängu tulid ${w[3]} ja ${w[4]}. Koostöös katsetati erinevaid võimalusi, võrreldi tulemusi ning leiti lahendus, mis tõi naeratuse iga osaleja näole.`,
+              (w) => `Enne päeva lõppu vaadati veel kord üle kõik tähtsamad tähelepanekud, mida ${w[0]}, ${w[2]} ja ${w[4]} olid selle seikluse jooksul õpetanud. Igaüks pani tähele, kuidas kannatlik harjutamine muudab keerulised asjad lihtsaks.`,
+              (w) => `Õhtu saabudes pöörduti rahulolevalt tagasi koju, südames uhkus tehtud töö ja uute teadmiste üle. Selline sisukas kogemus jääb kauaks meelde ning innustab juba järgmisel hommikul uue hooga edasi avastama.`
+            ],
+            en: [
+              (w) => `On a bright and clear morning an exciting journey began where ${w[0]} and ${w[1]} played the leading roles. Everyone observed their surroundings carefully, listened to each other's advice, and felt genuine joy in discovering something new together.`,
+              (w) => `As the journey continued, it soon became clear how closely ${w[1]} and ${w[2]} are connected. Every new situation required attentiveness, calm thinking, and curiosity, because noticing small details helps us understand the bigger picture.`,
+              (w) => `At midday the companions took a short break to talk about how ${w[2]} and ${w[3]} shape the whole day. Calm conversation, friendly encouragement, and teamwork gave everyone fresh energy to keep moving forward.`,
+              (w) => `In the afternoon the challenge became even more interesting as ${w[3]} and ${w[4]} entered the story. Working side by side, they tested different ideas, compared results, and found a clever solution that brought smiles all around.`,
+              (w) => `Before the day ended, they reviewed the most important lessons that ${w[0]}, ${w[2]}, and ${w[4]} had taught them during the adventure. Everyone noticed how steady practice turns difficult tasks into easy habits.`,
+              (w) => `When evening arrived they returned home happily, proud of their effort and new knowledge. Such a meaningful experience stays in memory for a long time and inspires them to keep learning the very next morning.`
+            ]
+          };
+
+          const DIALOGUES = [
+            {
+              title: "☕ Kohvikus / At the Café",
+              lines: [
+                { speaker: "A", key: "vesi", extraEt: "Tere! Kas saaksin ühe suure vee ja raamatu?", extraEn: "Hello! Could I get a large water and a book?" },
+                { speaker: "B", key: "viisakus", extraEt: "Muidugi! Siin see on, ja päike paistab akna taga.", extraEn: "Of course! Here you go, and the sun is shining outside." }
+              ]
+            },
+            {
+              title: "⚽ Staadionil / At the Stadium",
+              lines: [
+                { speaker: "A", key: "jalgpall", extraEt: "Meie sõber tegi suurepärase kiirusega jooksu!", extraEn: "Our friend made a run with great speed!" },
+                { speaker: "B", key: "värav", extraEt: "Ja see oligi võiduvärav! Palju õnne!", extraEn: "And that was the winning goal! Congratulations!" }
+              ]
+            },
+            {
+              title: "🌲 Metsamatkal / In the Forest",
+              lines: [
+                { speaker: "A", key: "mets", extraEt: "Vaata, tark öökull istub oksal ja tähed süttivad.", extraEn: "Look, a wise owl sits on the branch and the stars come out." },
+                { speaker: "B", key: "kuu", extraEt: "Kuu valgustab rada ja meil on piisavalt aega.", extraEn: "The moon lights the path and we have plenty of time." }
+              ]
+            }
+          ];
+
+          const saved = readStore();
+          const state = {
+            loggedIn: Boolean(saved.loggedIn && saved.rememberMe),
+            rememberMe: saved.rememberMe !== undefined ? Boolean(saved.rememberMe) : true,
+            username: saved.username || "Nutikas Tiiger10",
+            password: saved.password || "",
+            email: saved.email || "",
+            avatar: saved.avatar || "🐯",
+            age: saved.age || 8,
+            bgId: saved.bgId || "sky",
+            studyLang: saved.studyLang || "et",
+            targetLang: saved.targetLang || "en",
+            targetLocked: Boolean(saved.targetLocked),
+            settingsLocked: saved.settingsLocked !== undefined ? Boolean(saved.settingsLocked) : true,
+            editMode: false,
+            xp: Number(saved.xp) || 0,
+            streak: Number(saved.streak) || 1,
+            allLangsUnlocked: Boolean(saved.allLangsUnlocked),
+            allAvatarsUnlocked: Boolean(saved.allAvatarsUnlocked),
+            favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
+            readStories: Array.isArray(saved.readStories) ? saved.readStories : [],
+            vocab: Array.isArray(saved.vocab) ? saved.vocab : [],
+            activeView: "stories",
+            density: "one",
+            openStoryId: null,
+            hangmanIdx: 0,
+            hangmanGuessed: [],
+            hangmanWrong: 0,
+            hangmanRewarded: false,
+            memoryIdx: 0,
+            memoryPickTarget: null,
+            memoryPickStudy: null,
+            memoryMatched: [],
+            memoryRewarded: false,
+            dialogueIdx: 0,
+            pendingCheckout: null
+          };
+
+          function saveState() {
+            writeStore({
+              loggedIn: state.loggedIn,
+              rememberMe: state.rememberMe,
+              username: state.username,
+              password: state.password,
+              email: state.email,
+              avatar: state.avatar,
+              age: state.age,
+              bgId: state.bgId,
+              studyLang: state.studyLang,
+              targetLang: state.targetLang,
+              targetLocked: state.targetLocked,
+              settingsLocked: state.settingsLocked,
+              xp: state.xp,
+              streak: state.streak,
+              allLangsUnlocked: state.allLangsUnlocked,
+              allAvatarsUnlocked: state.allAvatarsUnlocked,
+              favorites: state.favorites,
+              readStories: state.readStories,
+              vocab: state.vocab
+            });
+          }
+
+          let toastTimer = null;
+          function showToast(msg) {
+            const el = document.getElementById("toastBanner");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+          }
+
+          const BCP47 = {
+            et: "et-EE", en: "en-US", lv: "lv-LV", lt: "lt-LT", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT",
+            ja: "ja-JP", ko: "ko-KR", zh: "zh-CN", fi: "fi-FI", sv: "sv-SE", no: "nb-NO", da: "da-DK", pl: "pl-PL",
+            uk: "uk-UA", ru: "ru-RU", nl: "nl-NL", pt: "pt-PT", tr: "tr-TR", el: "el-GR", ar: "ar-SA"
+          };
+
+          function pronounce(text, langCode) {
+            const clean = String(text || "").replace(/[🔊⭐✓]/g, "").trim();
+            if (!clean) return;
+            showToast(`🔊 ${clean}`);
+            try {
+              if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(clean);
+                u.lang = BCP47[langCode] || "en-US";
+                u.rate = 0.92;
+                window.speechSynthesis.speak(u);
+              }
+            } catch (e) {}
+            try {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (Ctx) {
+                if (!window._p2sCtx) window._p2sCtx = new Ctx();
+                const ctx = window._p2sCtx;
+                if (ctx.state === "suspended") ctx.resume();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.15);
+              }
+            } catch (e) {}
+          }
+
+          function addVocab(key, foreignText) {
+            const fWord = foreignText || wordIn(key, state.targetLang);
+            const sWord = wordIn(key, state.studyLang);
+            if (!state.vocab.some((v) => v.foreign === fWord && v.lang === state.targetLang)) {
+              state.vocab.unshift({ foreign: fWord, native: sWord, lang: state.targetLang });
+              saveState();
+              renderVocab();
+            }
+          }
+
+          function addXP(pts) {
+            state.xp += pts;
+            saveState();
+            renderHeader();
+          }
+
+          const BAD_WORDS = ["loll", "idioot", "kurat", "raisk", "pask", "sitt", "perse", "munn", "vitt", "lits", "fuck", "shit", "bitch", "asshole", "dick", "cunt", "nigger", "griefer", "troll", "hacker", "noob", "killer", "toxic"];
+          function checkName(raw) {
+            const clean = String(raw || "").trim().replace(/\s+/g, " ");
+            if (clean.length < 3 || clean.length > 20) return false;
+            const low = clean.toLowerCase();
+            return !BAD_WORDS.some((w) => low.includes(w));
+          }
+          function makeFriendlyName() {
+            const adj = ["Nutikas", "Vapper", "Rõõmus", "Tark", "Kiire", "Sõbralik", "Kuldne", "Usin"];
+            const noun = ["Tiiger", "Rebane", "Öökull", "Karu", "Siil", "Kotkas", "Ilves", "Delfiin"];
+            return `${adj[Math.floor(Math.random() * adj.length)]} ${noun[Math.floor(Math.random() * noun.length)]}${Math.floor(10 + Math.random() * 89)}`;
+          }
+
+          function applyTheme() {
+            const bg = BG_THEMES.find((b) => b.id === state.bgId) || BG_THEMES[0];
+            document.documentElement.style.setProperty("--bg-gradient", bg.css);
+            document.body.style.background = bg.css;
+          }
+
+          function renderSwatches(containerId) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            box.innerHTML = BG_THEMES.map((b) => `<button type="button" data-action="pick-bg" data-bg="${b.id}" class="swatch-btn ${state.bgId === b.id ? "selected" : ""}" style="background:${b.swatch};"></button>`).join("");
+          }
+
+          function renderStarterGrids() {
+            const loc = getLocale(state.studyLang);
+            ["regAvatarBox", "modalStarterGrid"].forEach((id) => {
+              const box = document.getElementById(id);
+              if (!box) return;
+              box.innerHTML = STARTERS.map((s, idx) => `<button type="button" data-action="pick-avatar" data-emoji="${s.emoji}" class="avatar-pick ${state.avatar === s.emoji ? "selected" : ""}"><span style="font-size:22px;">${s.emoji}</span><span>${loc.animals[idx] || s.id}</span></button>`).join("");
+            });
+          }
+
+          function populateLangSelect(selectEl, selectedCode) {
+            if (!selectEl) return;
+            selectEl.innerHTML = LANGUAGES.map((l) => `<option value="${l.code}">${l.flag} ${l.name}</option>`).join("");
+            selectEl.value = selectedCode;
+          }
+
+          function syncScreenVisibility() {
+            const authEl = document.getElementById("authScreen");
+            const gameEl = document.getElementById("gameScreen");
+            if (state.loggedIn) {
+              authEl.classList.add("hidden");
+              gameEl.classList.remove("hidden");
+            } else {
+              gameEl.classList.add("hidden");
+              authEl.classList.remove("hidden");
+            }
+          }
+
+          function switchView(viewName) {
+            state.activeView = viewName;
+            const views = ["stories", "favorites", "hangman", "memory", "vocab", "dialogues"];
+            views.forEach((v) => {
+              const el = document.getElementById(`view-${v}`);
+              const pill = document.getElementById(`nav-${v}`);
+              if (el) {
+                if (v === viewName) {
+                  el.classList.remove("hidden");
+                  el.style.display = "flex";
+                } else {
+                  el.classList.add("hidden");
+                  el.style.display = "none";
+                }
+              }
+              if (pill) pill.classList.toggle("active", v === viewName);
+            });
+          }
+
+          function updateAllTranslations() {
+            const loc = getLocale(state.studyLang);
+            document.documentElement.lang = state.studyLang;
+
+            const map = {
+              txtSubtitle: loc.subtitle, lblAuthStudyLang: loc.studyLangLbl,
+              btnTabLogin: loc.loginTab, btnTabRegister: loc.regTab,
+              lblLoginUser: loc.userLbl, lblLoginPass: loc.passLbl,
+              btnForgotPass: loc.forgot, lblLoginRemember: loc.remember,
+              btnLoginSubmit: loc.loginBtn, lblRegUser: loc.nickLbl,
+              btnGenName: loc.genBtn, txtNameRule: loc.nameRule,
+              lblRegAvatar: loc.avatarLbl, lblRegAge: loc.ageLbl,
+              lblGameAge: loc.ageLbl, lblRegBg: loc.bgLbl,
+              lblRegEmail: loc.emailLbl, txtEmailWarn: loc.emailWarn,
+              lblRegPass: loc.newPassLbl, lblRegRemember: loc.remember,
+              btnRegSubmit: loc.regBtn, txtOr: loc.orTxt,
+              btnPlayGuest: loc.guestBtn, btnLeaderboard: loc.leaderboard,
+              modalLeaderHead: loc.leaderboard, lblBarStudy: loc.barStudy,
+              lblBarTarget: loc.barTarget, lblChooseTarget: loc.chooseTarget,
+              txtNextLevel: loc.nextLvl, txtLegendGoal: loc.legendLvl,
+              navTxtStories: loc.navStories, navTxtFavorites: loc.navFav,
+              navTxtHangman: loc.navHang, navTxtMemory: loc.navMem,
+              navTxtVocab: loc.navVocab, navTxtDialogues: loc.navDial,
+              btnNextRandomStory: loc.nextStory, lblImmersion: loc.immersionLbl,
+              btnDensityOne: loc.dOne, btnDensityMore: loc.dMore,
+              btnDensityFull: loc.dFull, lblFavHeading: loc.favHead,
+              txtFavInfo: loc.favInfo, lblHangmanHeading: loc.hangHead,
+              txtHangmanSub: loc.hangSub, btnNewHangman: loc.newWord,
+              lblMemoryHeading: loc.memHead, txtMemorySub: loc.memSub,
+              btnNewMemory: loc.newGame, lblVocabHeading: loc.vocabHead,
+              txtVocabSub: loc.vocabSub, lblDialoguesHeading: loc.dialHead,
+              btnNextDialogue: loc.nextDial, txtSupportProj: loc.supportProj,
+              btnSupportModal: loc.reportBtn, btnPrivacyDoc: loc.privacyBtn,
+              btnTermsDoc: loc.termsBtn, modalProfileHead: loc.profHead,
+              lblEditName: loc.nickLbl, lblEditStudyLang: loc.studyLangLbl,
+              btnSaveSettings: loc.saveSet, lblStarterPack: loc.avatarLbl,
+              lblModalBg: loc.bgLbl, btnLogout: loc.logout,
+              modalTargetHead: loc.targetHead, txtTargetHint: loc.targetHint,
+              btnLockTarget: loc.lockTarget, btnBuyAllLangs: loc.buyLangs,
+              modalSupportHead: loc.reportBtn
+            };
+
+            Object.keys(map).forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = map[id];
+            });
+
+            populateLangSelect(document.getElementById("authStudyLangSelect"), state.studyLang);
+            populateLangSelect(document.getElementById("editStudyLang"), state.studyLang);
+            renderStarterGrids();
+            renderSwatches("regBgSwatches");
+            renderSwatches("modalBgSwatches");
+            renderHeader();
+            renderStories();
+            renderFavorites();
+            renderHangman();
+            renderMemory();
+            renderVocab();
+            renderDialogues();
+          }
+
+          function renderHeader() {
+            const loc = getLocale(state.studyLang);
+            document.getElementById("hdrAvatarEmoji").textContent = state.avatar;
+            document.getElementById("hdrUsername").textContent = state.username;
+            document.getElementById("hdrStreakBadge").textContent = `🔥 ${state.streak}`;
+            document.getElementById("hdrXpVal").textContent = String(state.xp);
+
+            const sLang = LANGUAGES.find((l) => l.code === state.studyLang) || LANGUAGES[0];
+            const tLang = LANGUAGES.find((l) => l.code === state.targetLang) || LANGUAGES[1];
+            document.getElementById("hdrStudyLangText").textContent = `${sLang.flag} ${sLang.name}`;
+            document.getElementById("hdrTargetLangText").textContent = `${tLang.flag} ${tLang.name}`;
+            document.getElementById("hdrLockIcon").textContent = (state.targetLocked && !state.allLangsUnlocked && state.xp < 1500) ? "🔒" : "🔓";
+
+            let lvl = loc.lvl1;
+            let pct = Math.min(100, Math.round((state.xp / 300) * 100));
+            if (state.xp >= 1500) { lvl = loc.lvl3; pct = 100; }
+            else if (state.xp >= 300) { lvl = loc.lvl2; pct = Math.min(100, Math.round(((state.xp - 300) / 1200) * 100)); }
+            document.getElementById("hdrLevelBadge").textContent = lvl;
+            document.getElementById("hdrXpFill").style.width = `${pct}%`;
+          }
+
+          function storyTitle(st, idx) {
+            if (state.studyLang === "et") return st.titleEt;
+            const loc = getLocale(state.studyLang);
+            const w1 = wordIn(st.words[0], state.studyLang);
+            const w2 = wordIn(st.words[1], state.studyLang);
+            return `${idx + 1}. ${loc.navStories}: ${w1} & ${w2}`;
+          }
+
+          function renderStories() {
+            const listBox = document.getElementById("storyListBox");
+            const readBox = document.getElementById("storyReaderBox");
+            if (!listBox || !readBox) return;
+            const loc = getLocale(state.studyLang);
+
+            document.getElementById("btnDensityOne").className = `btn btn-sm ${state.density === "one" ? "btn-amber" : "btn-soft"}`;
+            document.getElementById("btnDensityMore").className = `btn btn-sm ${state.density === "more" ? "btn-amber" : "btn-soft"}`;
+            document.getElementById("btnDensityFull").className = `btn btn-sm ${state.density === "full" ? "btn-amber" : "btn-soft"}`;
+
+            if (state.openStoryId) {
+              const idx = STORIES.findIndex((s) => s.id === state.openStoryId);
+              const st = STORIES[idx];
+              if (st) {
+                listBox.classList.add("hidden");
+                readBox.classList.remove("hidden");
+                const isFav = state.favorites.includes(st.id);
+                const builders = PARAGRAPH_BUILDERS[state.studyLang] || PARAGRAPH_BUILDERS.en;
+                const tLangObj = LANGUAGES.find((l) => l.code === state.targetLang) || LANGUAGES[1];
+
+                const parasHtml = builders.map((fn, pIdx) => {
+                  const limit = state.density === "full" ? 5 : (state.density === "more" ? 3 : 1);
+                  let used = 0;
+                  const tokens = st.words.map((k, kIdx) => {
+                    const fw = wordIn(k, state.targetLang);
+                    const sw = wordIn(k, state.studyLang);
+                    const pick = ((kIdx + pIdx) % st.words.length < limit) && used < limit;
+                    if (pick) {
+                      used += 1;
+                      if (state.density === "full") {
+                        return `<strong style="color:#0369a1;text-decoration:underline;">${fw}</strong>`;
+                      }
+                      return `<button type="button" data-action="speak-word" data-key="${k}" data-word="${fw}" class="foreign-word">${fw} <small>(${sw})</small> 🔊</button>`;
+                    }
+                    return `<span>${sw}</span>`;
+                  });
+                  const text = fn(tokens);
+                  if (state.density === "full") {
+                    const plain = text.replace(/<[^>]+>/g, "");
+                    return `<div data-action="speak-word" data-key="${st.words[0]}" data-word="${plain.replace(/"/g, "")}" class="sentence-chip">${tLangObj.flag} ${text} 🔊</div>`;
+                  }
+                  return `<p class="story-para">${text}</p>`;
+                }).join("");
+
+                readBox.innerHTML = `
+                  <div class="row-between" style="margin-bottom:10px;">
+                    <button type="button" data-action="close-story" class="btn btn-soft btn-sm">${loc.allStories}</button>
+                    <button type="button" data-action="toggle-fav" data-id="${st.id}" class="btn ${isFav ? "btn-amber" : "btn-soft"} btn-sm">${isFav ? loc.favAdded : loc.favAdd}</button>
+                  </div>
+                  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;">
+                    <div style="font-size:11px;font-weight:800;color:#0284c7;margin-bottom:4px;">${loc.topics[st.topicIdx]} • A4</div>
+                    <h3 style="margin:0 0 12px;font-size:17px;">${storyTitle(st, idx)}</h3>
+                    <div>${parasHtml}</div>
+                    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+                      <button type="button" data-action="finish-story" data-id="${st.id}" class="btn btn-success btn-sm">${loc.doneStory}</button>
+                    </div>
+                  </div>
+                `;
+                return;
+              }
+            }
+
+            readBox.classList.add("hidden");
+            listBox.classList.remove("hidden");
+            listBox.innerHTML = STORIES.map((st, idx) => {
+              const done = state.readStories.includes(st.id);
+              return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn">
+                <div>
+                  <div style="font-size:11px;font-weight:800;color:#0284c7;">${loc.topics[st.topicIdx]}</div>
+                  <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${storyTitle(st, idx)}</div>
+                </div>
+                <span style="font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;background:${done ? "#d1fae5" : "#e0f2fe"};color:${done ? "#065f46" : "#0369a1"};">${done ? "✓" : "→"}</span>
+              </button>`;
+            }).join("");
+          }
+
+          function renderFavorites() {
+            const box = document.getElementById("favoritesBox");
+            const pill = document.getElementById("favCountPill");
+            if (!box || !pill) return;
+            const favs = STORIES.filter((s) => state.favorites.includes(s.id));
+            pill.textContent = String(favs.length);
+            if (!favs.length) {
+              box.innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:13px;">—</div>`;
+              return;
+            }
+            box.innerHTML = favs.map((st) => {
+              const idx = STORIES.findIndex((x) => x.id === st.id);
+              return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn"><strong>⭐ ${storyTitle(st, idx)}</strong><span>→</span></button>`;
+            }).join("");
+          }
+
+          function getHangmanItem() {
+            const keys = Object.keys(DICT);
+            const key = keys[state.hangmanIdx % keys.length];
+            const raw = wordIn(key, state.targetLang).toUpperCase().replace(/\s+/g, "");
+            return { key, word: raw || "CAR", clue: wordIn(key, state.studyLang) };
+          }
+
+          function renderHangman() {
+            const box = document.getElementById("hangmanBox");
+            if (!box) return;
+            const loc = getLocale(state.studyLang);
+            const item = getHangmanItem();
+            const chars = item.word.split("");
+            const won = chars.every((c) => state.hangmanGuessed.includes(c));
+            const lost = state.hangmanWrong >= 6;
+
+            if (won && !state.hangmanRewarded) {
+              state.hangmanRewarded = true;
+              addXP(10);
+              addVocab(item.key, item.word.toLowerCase());
+            }
+
+            const baseLetters = "AEIOURSTLNMDKPGVBH";
+            const set = new Set(chars);
+            for (let i = 0; i < baseLetters.length && set.size < Math.max(12, chars.length + 6); i++) {
+              set.add(baseLetters[i]);
+            }
+            const kb = Array.from(set).sort();
+
+            const bodyParts = [
+              `<circle cx="105" cy="40" r="10" stroke="#0f172a" stroke-width="3" fill="none"/>`,
+              `<line x1="105" y1="50" x2="105" y2="80" stroke="#0f172a" stroke-width="3"/>`,
+              `<line x1="105" y1="58" x2="88" y2="72" stroke="#0f172a" stroke-width="3"/>`,
+              `<line x1="105" y1="58" x2="122" y2="72" stroke="#0f172a" stroke-width="3"/>`,
+              `<line x1="105" y1="80" x2="90" y2="102" stroke="#0f172a" stroke-width="3"/>`,
+              `<line x1="105" y1="80" x2="120" y2="102" stroke="#0f172a" stroke-width="3"/>`
+            ].slice(0, state.hangmanWrong).join("");
+
+            const slotsHtml = chars.map((ch) => {
+              const show = won || lost || state.hangmanGuessed.includes(ch);
+              return `<span class="letter-slot ${show ? "revealed" : ""}">${show ? ch : ""}</span>`;
+            }).join("");
+
+            const kbHtml = kb.map((letter) => {
+              const guessed = state.hangmanGuessed.includes(letter);
+              const isHit = guessed && chars.includes(letter);
+              const isMiss = guessed && !chars.includes(letter);
+              const cls = isHit ? "hit" : (isMiss ? "miss" : "");
+              return `<button type="button" data-action="guess-letter" data-letter="${letter}" class="kb-key ${cls}" ${(won || lost || guessed) ? "disabled" : ""}>${letter}</button>`;
+            }).join("");
+
+            let statusHtml = "";
+            if (won) {
+              statusHtml = `<div class="alert-box alert-ok">${loc.hangWin} — <button type="button" data-action="speak-word" data-key="${item.key}" data-word="${item.word}" class="btn btn-soft btn-sm">${loc.listen}</button></div>`;
+            } else if (lost) {
+              statusHtml = `<div class="alert-box alert-err">${loc.hangLose} <strong>${item.word}</strong></div>`;
+            }
+
+            box.innerHTML = `
+              <div class="row-between" style="width:100%;font-size:12px;font-weight:800;">
+                <span style="background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:10px;">${loc.hangClue}: ${item.clue}</span>
+                <span style="background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:10px;">${loc.hangErr}: ${state.hangmanWrong}/6</span>
+              </div>
+              <svg viewBox="0 0 150 115" width="150" height="115">
+                <line x1="20" y1="108" x2="85" y2="108" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                <line x1="42" y1="108" x2="42" y2="15" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                <line x1="42" y1="15" x2="105" y2="15" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                <line x1="105" y1="15" x2="105" y2="30" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+                ${bodyParts}
+              </svg>
+              <div class="letter-slots">${slotsHtml}</div>
+              ${statusHtml}
+              <div class="kb-grid">${kbHtml}</div>
+            `;
+          }
+
+          function getMemoryRound() {
+            const keys = Object.keys(DICT);
+            const start = (state.memoryIdx * 3) % keys.length;
+            const picked = [];
+            for (let i = 0; i < 7; i++) picked.push(keys[(start + i) % keys.length]);
+            const targetKeys = picked.slice(0, 4);
+            const foreignList = picked.map((k, idx) => ({
+              key: k, order: (idx * 3 + state.memoryIdx) % 7, label: wordIn(k, state.targetLang)
+            })).sort((a, b) => a.order - b.order);
+
+            const studyList = targetKeys.map((k, idx) => ({
+              key: k, order: (idx * 2 + state.memoryIdx) % 4, label: wordIn(k, state.studyLang)
+            })).sort((a, b) => a.order - b.order);
+
+            return { foreignList, studyList };
+          }
+
+          function renderMemory() {
+            const box = document.getElementById("memoryBox");
+            if (!box) return;
+            const loc = getLocale(state.studyLang);
+            const round = getMemoryRound();
+            const allDone = state.memoryMatched.length >= 4;
+
+            if (allDone && !state.memoryRewarded) {
+              state.memoryRewarded = true;
+              addXP(15);
+            }
+
+            const col1Html = round.foreignList.map((item) => {
+              const matched = state.memoryMatched.includes(item.key);
+              const sel = state.memoryPickTarget === item.key;
+              return `<button type="button" data-action="mem-target" data-key="${item.key}" class="mem-card ${matched ? "matched" : (sel ? "selected" : "")}" ${matched ? "disabled" : ""}>${matched ? "✓ " : "🔊 "}${item.label}</button>`;
+            }).join("");
+
+            const col2Html = round.studyList.map((item) => {
+              const matched = state.memoryMatched.includes(item.key);
+              const sel = state.memoryPickStudy === item.key;
+              return `<button type="button" data-action="mem-study" data-key="${item.key}" class="mem-card ${matched ? "matched" : (sel ? "selected" : "")}" ${matched ? "disabled" : ""}>${matched ? "✓ " : ""}${item.label}</button>`;
+            }).join("");
+
+            box.innerHTML = `
+              <div class="row-between" style="font-size:12px;font-weight:800;">
+                <span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:10px;">${loc.memPairs}: ${state.memoryMatched.length}/4</span>
+                <span style="background:#f1f5f9;color:#475569;padding:4px 10px;border-radius:10px;">${loc.memExtra}</span>
+              </div>
+              ${allDone ? `<div class="alert-box alert-ok">${loc.memWin}</div>` : ""}
+              <div class="memory-cols">
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="font-size:11px;font-weight:800;color:#0369a1;">${loc.memCol1}</div>
+                  ${col1Html}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="font-size:11px;font-weight:800;color:#0f172a;">${loc.memCol2}</div>
+                  ${col2Html}
+                </div>
+              </div>
+            `;
+          }
+
+          function renderVocab() {
+            const box = document.getElementById("vocabBox");
+            const pill = document.getElementById("vocabCountPill");
+            if (!box || !pill) return;
+            pill.textContent = String(state.vocab.length);
+            if (!state.vocab.length) {
+              box.innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:13px;">—</div>`;
+              return;
+            }
+            box.innerHTML = state.vocab.map((item) => `
+              <div class="row-between" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:6px;">
+                <div>
+                  <strong style="font-size:14px;color:#0369a1;">${item.foreign}</strong>
+                  <div style="font-size:12px;color:#475569;font-weight:700;">${item.native}</div>
+                </div>
+                <button type="button" data-action="speak-word" data-word="${item.foreign}" class="btn btn-soft btn-sm">🔊</button>
+              </div>
+            `).join("");
+          }
+
+          function renderDialogues() {
+            const box = document.getElementById("dialoguesBox");
+            if (!box) return;
+            const d = DIALOGUES[state.dialogueIdx % DIALOGUES.length];
+            const linesHtml = d.lines.map((ln) => {
+              const fw = wordIn(ln.key, state.targetLang);
+              const lineText = state.studyLang === "et" ? ln.extraEt : ln.extraEn;
+              return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">
+                <div style="font-size:12px;font-weight:900;color:#0284c7;margin-bottom:4px;">${ln.speaker}: ${lineText}</div>
+                <button type="button" data-action="speak-word" data-key="${ln.key}" data-word="${fw}" class="foreign-word">${fw} 🔊</button>
+              </div>`;
+            }).join("");
+
+            box.innerHTML = `<div style="font-size:14px;font-weight:900;color:#0f172a;">${d.title}</div>${linesHtml}`;
+          }
+
+          function renderTargetLangModal() {
+            const grid = document.getElementById("targetLangGrid");
+            if (!grid) return;
+            const canPickAny = state.allLangsUnlocked || state.xp >= 1500 || !state.targetLocked;
+            grid.innerHTML = LANGUAGES.filter((l) => l.code !== state.studyLang).map((l) => {
+              const isSelected = state.targetLang === l.code;
+              const allowed = canPickAny || isSelected;
+              return `<button type="button" data-action="pick-target-lang" data-code="${l.code}" class="btn ${isSelected ? "btn-primary" : "btn-soft"}" style="justify-content:flex-start;padding:8px 10px;" ${allowed ? "" : "disabled"}>
+                <span>${l.flag}</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${l.name}</span>
+                ${!allowed ? "<span>🔒</span>" : ""}
+              </button>`;
+            }).join("");
+          }
+
+          function renderProfileModal() {
+            const loc = getLocale(state.studyLang);
+            const nameInput = document.getElementById("editUsername");
+            const langSelect = document.getElementById("editStudyLang");
+            const lockLbl = document.getElementById("lblLockStatus");
+            const editBtn = document.getElementById("btnToggleEdit");
+            const badge60 = document.getElementById("badge60Pack");
+            const catBox = document.getElementById("animalCategoriesBox");
+
+            const canEdit = !state.settingsLocked || state.editMode;
+            if (nameInput) { nameInput.value = state.username; nameInput.disabled = !canEdit; }
+            if (langSelect) { langSelect.value = state.studyLang; langSelect.disabled = !canEdit; }
+            if (lockLbl) lockLbl.textContent = canEdit ? loc.lockEdit : loc.lockOk;
+            if (editBtn) editBtn.textContent = canEdit ? loc.lockOk : loc.lockEdit;
+            if (badge60) badge60.textContent = state.allAvatarsUnlocked ? "🔓 Avatud" : "🔒 5 €";
+
+            if (catBox) {
+              catBox.innerHTML = ANIMAL_PACK_60.map((row, idx) => `
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px;">
+                  <div style="font-size:11px;font-weight:800;color:#475569;margin-bottom:4px;">${loc.cats[idx] || ("Pack " + (idx + 1))}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                    ${row.map((em) => `<button type="button" data-action="pick-pack-avatar" data-emoji="${em}" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:8px;padding:4px 6px;font-size:16px;cursor:pointer;">${em}</button>`).join("")}
+                  </div>
+                </div>
+              `).join("");
+            }
+          }
+
+          function renderLeaderboard() {
+            const box = document.getElementById("leaderboardListBox");
+            if (!box) return;
+            const entries = [
+              { name: state.username, avatar: state.avatar, xp: state.xp, me: true },
+              { name: "Kiire Rebane42", avatar: "🦊", xp: 420, me: false },
+              { name: "Tark Öökull19", avatar: "🦉", xp: 280, me: false },
+              { name: "Vapper Karu88", avatar: "🐻", xp: 150, me: false }
+            ].sort((a, b) => b.xp - a.xp);
+
+            box.innerHTML = entries.map((e, i) => `
+              <div class="row-between" style="background:${e.me ? "#e0f2fe" : "#f8fafc"};border:1px solid ${e.me ? "#7dd3fc" : "#e2e8f0"};border-radius:12px;padding:10px 12px;">
+                <div class="row-center">
+                  <strong style="font-size:13px;">#${i + 1}</strong>
+                  <span style="font-size:20px;">${e.avatar}</span>
+                  <strong style="font-size:13px;">${e.name}</strong>
+                </div>
+                <strong style="font-size:13px;color:#0369a1;">${e.xp} XP</strong>
+              </div>
+            `).join("");
+          }
+
+          function openModal(id) {
+            if (id === "profileModal") renderProfileModal();
+            if (id === "targetLangModal") renderTargetLangModal();
+            if (id === "leaderboardModal") renderLeaderboard();
+            const el = document.getElementById(id);
+            if (el) el.classList.add("open");
+          }
+
+          function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove("open");
+          }
+
+          function setAuthMessage(msg, type) {
+            const box = document.getElementById("authMessage");
+            if (!box) return;
+            if (!msg) { box.classList.add("hidden"); box.textContent = ""; return; }
+            box.className = `alert-box ${type === "ok" ? "alert-ok" : "alert-err"}`;
+            box.textContent = msg;
+            box.classList.remove("hidden");
+          }
+
+          function showAuthTab(tab) {
+            const loginForm = document.getElementById("loginForm");
+            const regForm = document.getElementById("registerForm");
+            const btnLogin = document.getElementById("btnTabLogin");
+            const btnReg = document.getElementById("btnTabRegister");
+            setAuthMessage("", "err");
+            if (tab === "register") {
+              loginForm.classList.add("hidden"); loginForm.style.display = "none";
+              regForm.classList.remove("hidden"); regForm.style.display = "flex";
+              btnReg.className = "tab-active"; btnLogin.className = "tab-inactive";
+            } else {
+              regForm.classList.add("hidden"); regForm.style.display = "none";
+              loginForm.classList.remove("hidden"); loginForm.style.display = "flex";
+              btnLogin.className = "tab-active"; btnReg.className = "tab-inactive";
+            }
+          }
+
+          document.getElementById("authStudyLangSelect").addEventListener("change", (e) => {
+            state.studyLang = e.target.value;
+            saveState();
+            updateAllTranslations();
+          });
+
+          document.getElementById("regAge").addEventListener("input", (e) => {
+            state.age = Number(e.target.value) || 8;
+            document.getElementById("regAgeDisplay").textContent = String(state.age);
+            document.getElementById("gameAgeSlider").value = String(state.age);
+            document.getElementById("gameAgeVal").textContent = String(state.age);
+          });
+
+          document.getElementById("gameAgeSlider").addEventListener("input", (e) => {
+            state.age = Number(e.target.value) || 8;
+            document.getElementById("gameAgeVal").textContent = String(state.age);
+            document.getElementById("regAge").value = String(state.age);
+            document.getElementById("regAgeDisplay").textContent = String(state.age);
+            saveState();
+          });
+
+          document.getElementById("loginForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const u = document.getElementById("loginUser").value.trim();
+            const p = document.getElementById("loginPass").value;
+            const rem = document.getElementById("loginRemember").checked;
+            if (!u) { setAuthMessage("Sisesta mängunimi või e-post.", "err"); return; }
+            if (state.password && p !== state.password) { setAuthMessage("Vale parool.", "err"); return; }
+            if (!state.password && (!p || p.length < 4)) { setAuthMessage("Sisesta parool.", "err"); return; }
+            state.username = u;
+            if (!state.password) state.password = p;
+            state.rememberMe = rem;
+            state.loggedIn = true;
+            saveState();
+            syncScreenVisibility();
+            updateAllTranslations();
+          });
+
+          document.getElementById("registerForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const u = document.getElementById("regUser").value.trim();
+            const em = document.getElementById("regEmail").value.trim();
+            const p = document.getElementById("regPass").value;
+            const rem = document.getElementById("regRemember").checked;
+            if (!checkName(u)) { setAuthMessage("Nimi peab olema 3–20 märki ja sobilik.", "err"); return; }
+            if (!p || p.length < 6) { setAuthMessage("Parool peab olema vähemalt 6 märki.", "err"); return; }
+            state.username = u; state.email = em; state.password = p; state.rememberMe = rem; state.loggedIn = true;
+            saveState();
+            syncScreenVisibility();
+            updateAllTranslations();
+          });
+
+          document.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-action]");
+            if (!btn) return;
+            const action = btn.getAttribute("data-action");
+
+            if (action === "show-auth-tab") showAuthTab(btn.getAttribute("data-tab"));
+            else if (action === "gen-name") {
+              document.getElementById("regUser").value = makeFriendlyName();
+              setAuthMessage("", "err");
+            } else if (action === "forgot-pass") {
+              if (state.email) setAuthMessage(`Taastamisinfo saadeti aadressile ${state.email} (salvestatud parool: ${state.password || "—"}).`, "ok");
+              else setAuthMessage("Konto loomisel ei lisatud e-posti aadressi – parooli taastamine pole võimalik.", "err");
+            } else if (action === "play-guest") {
+              state.username = makeFriendlyName(); state.loggedIn = true; state.rememberMe = false;
+              saveState(); syncScreenVisibility(); updateAllTranslations();
+            } else if (action === "pick-avatar") {
+              state.avatar = btn.getAttribute("data-emoji") || "🐯";
+              saveState(); renderStarterGrids(); renderHeader();
+            } else if (action === "pick-pack-avatar") {
+              if (!state.allAvatarsUnlocked) { showToast("🔒 60 looma pakett on lukus (5 € PayPal)"); openModal("profileModal"); return; }
+              state.avatar = btn.getAttribute("data-emoji") || "🐯";
+              saveState(); renderHeader(); showToast(`Avatari vahetatud: ${state.avatar}`);
+            } else if (action === "pick-bg") {
+              state.bgId = btn.getAttribute("data-bg") || "sky";
+              applyTheme(); saveState(); renderSwatches("regBgSwatches"); renderSwatches("modalBgSwatches");
+            } else if (action === "switch-view") switchView(btn.getAttribute("data-view") || "stories");
+            else if (action === "open-story") { state.openStoryId = btn.getAttribute("data-id"); renderStories(); }
+            else if (action === "close-story") { state.openStoryId = null; renderStories(); }
+            else if (action === "next-story") { state.openStoryId = STORIES[Math.floor(Math.random() * STORIES.length)].id; renderStories(); }
+            else if (action === "set-density") { state.density = btn.getAttribute("data-density") || "one"; renderStories(); }
+            else if (action === "toggle-fav") {
+              const id = btn.getAttribute("data-id");
+              state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : state.favorites.concat(id);
+              saveState(); renderStories(); renderFavorites();
+            } else if (action === "finish-story") {
+              const id = btn.getAttribute("data-id");
+              if (!state.readStories.includes(id)) state.readStories.push(id);
+              addXP(15); renderStories(); showToast("✅ +15 XP!");
+            } else if (action === "speak-word") {
+              const word = btn.getAttribute("data-word") || "";
+              const key = btn.getAttribute("data-key");
+              if (key) addVocab(key, word);
+              pronounce(word, state.targetLang);
+            } else if (action === "new-hangman") {
+              state.hangmanIdx += 1; state.hangmanGuessed = []; state.hangmanWrong = 0; state.hangmanRewarded = false; renderHangman();
+            } else if (action === "guess-letter") {
+              const letter = btn.getAttribute("data-letter");
+              if (!letter || state.hangmanGuessed.includes(letter)) return;
+              state.hangmanGuessed.push(letter);
+              if (!getHangmanItem().word.includes(letter)) state.hangmanWrong += 1;
+              renderHangman();
+            } else if (action === "new-memory") {
+              state.memoryIdx += 1; state.memoryPickTarget = null; state.memoryPickStudy = null; state.memoryMatched = []; state.memoryRewarded = false; renderMemory();
+            } else if (action === "mem-target") {
+              const k = btn.getAttribute("data-key");
+              state.memoryPickTarget = k;
+              pronounce(wordIn(k, state.targetLang), state.targetLang);
+              if (state.memoryPickStudy) {
+                if (state.memoryPickTarget === state.memoryPickStudy && !state.memoryMatched.includes(k)) { state.memoryMatched.push(k); addVocab(k); }
+                state.memoryPickTarget = null; state.memoryPickStudy = null;
+              }
+              renderMemory();
+            } else if (action === "mem-study") {
+              const k = btn.getAttribute("data-key");
+              state.memoryPickStudy = k;
+              if (state.memoryPickTarget) {
+                if (state.memoryPickTarget === state.memoryPickStudy && !state.memoryMatched.includes(k)) { state.memoryMatched.push(k); addVocab(k); }
+                state.memoryPickTarget = null; state.memoryPickStudy = null;
+              }
+              renderMemory();
+            } else if (action === "clear-vocab") { state.vocab = []; saveState(); renderVocab(); }
+            else if (action === "next-dialogue") { state.dialogueIdx += 1; renderDialogues(); }
+            else if (action === "open-modal") openModal(btn.getAttribute("data-modal"));
+            else if (action === "close-modal") closeModal(btn.getAttribute("data-modal"));
+            else if (action === "toggle-edit") { state.editMode = !state.editMode; state.settingsLocked = !state.editMode; renderProfileModal(); }
+            else if (action === "save-settings") {
+              const newName = document.getElementById("editUsername").value.trim();
+              const newLang = document.getElementById("editStudyLang").value;
+              if (newName && checkName(newName)) state.username = newName;
+              if (newLang) state.studyLang = newLang;
+              state.settingsLocked = true; state.editMode = false;
+              saveState(); updateAllTranslations(); closeModal("profileModal"); showToast("✓ Seaded kinnitatud");
+            } else if (action === "pick-target-lang") {
+              const code = btn.getAttribute("data-code");
+              if (code) { state.targetLang = code; renderTargetLangModal(); }
+            } else if (action === "lock-target-lang") {
+              state.targetLocked = true; saveState(); renderHeader(); updateAllTranslations(); closeModal("targetLangModal"); showToast("✓ Keele valik kinnitatud");
+            } else if (action === "open-checkout") {
+              const pack = btn.getAttribute("data-pack");
+              state.pendingCheckout = pack;
+              const titleEl = document.getElementById("checkoutTitle");
+              const descEl = document.getElementById("checkoutDesc");
+              if (pack === "avatars") { titleEl.textContent = "💳 PayPal — 60 loomaavatari pakett (5 €)"; descEl.textContent = "Avab kohe kõik 60 loomaavatari 6 kategoorias."; }
+              else if (pack === "languages") { titleEl.textContent = "💳 PayPal — Kõik 23 keelt (5 €)"; descEl.textContent = "Avab kohe kõik 23 õpitavat võõrkeelt."; }
+              else { titleEl.textContent = "💳 PayPal — Toeta Play2Study projekti"; descEl.textContent = "Toetad arendust ja saad kohe +25 XP."; }
+              openModal("checkoutModal");
+            } else if (action === "confirm-checkout") {
+              const pack = state.pendingCheckout;
+              if (pack === "avatars") { state.allAvatarsUnlocked = true; showToast("✨ 60 loomaavatari avatud!"); }
+              else if (pack === "languages") { state.allLangsUnlocked = true; showToast("🌍 Kõik 23 keelt avatud!"); }
+              else { addXP(25); showToast("❤️ Aitäh toetuse eest! +25 XP"); }
+              state.pendingCheckout = null; saveState(); renderHeader(); renderProfileModal(); renderTargetLangModal(); closeModal("checkoutModal");
+            } else if (action === "send-support") {
+              const txt = document.getElementById("supportText").value.trim();
+              if (!txt) { showToast("Kirjuta esmalt teade."); return; }
+              document.getElementById("supportText").value = ""; closeModal("supportModal"); showToast("✉️ Teade saadetud (fielaurakeel@gmail.com)");
+            } else if (action === "open-legal") {
+              const doc = btn.getAttribute("data-doc");
+              const head = document.getElementById("legalHead");
+              const body = document.getElementById("legalBody");
+              if (doc === "terms") {
+                head.textContent = "📜 Kasutus- ja ostutingimused";
+                body.innerHTML = "<p>Play2Study Language on keeleõppe veebirakendus. Digitaalsed lisapaketid (60 loomaavatari ja 23 keelt) rakenduvad kohe pärast kinnitamist. Kontakt: fielaurakeel@gmail.com.</p>";
+              } else {
+                head.textContent = "🔒 Privaatsuspoliitika";
+                body.innerHTML = "<p>Sinu õppimise edenemine, sõnavara ja eelistused salvestatakse seadme lokaalsesse mällu (localStorage). E-posti aadress on valikuline ja vajalik vaid parooli meeldetuletamiseks. Kontakt: fielaurakeel@gmail.com.</p>";
+              }
+              openModal("legalModal");
+            } else if (action === "logout") {
+              state.loggedIn = false; saveState(); closeModal("profileModal"); syncScreenVisibility();
+            }
+          });
+
+          document.getElementById("regAge").value = String(state.age);
+          document.getElementById("regAgeDisplay").textContent = String(state.age);
+          document.getElementById("gameAgeSlider").value = String(state.age);
+          document.getElementById("gameAgeVal").textContent = String(state.age);
+
+          applyTheme();
+          syncScreenVisibility();
+          switchView(state.activeView);
+          updateAllTranslations();
+        } catch (err) {
+          console.error("Play2Study init error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
