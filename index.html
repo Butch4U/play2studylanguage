@@ -75,6 +75,7 @@
     .btn-amber { background: #fbbf24; color: #0f172a; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
     .btn-soft { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-google { background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08); }
     .btn-full { width: 100%; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
 
@@ -434,7 +435,10 @@
     <main class="card" style="display:flex;flex-direction:column;gap:12px;">
       <div class="row-between" style="background:#f0f9ff;border:1px solid #bae6fd;padding:8px 12px;border-radius:14px;">
         <label for="authStudyLangSelect" id="lblAuthStudyLang" style="font-size:12px;font-weight:800;color:#0c4a6e;">🗣️ Õppimiskeel:</label>
-        <select id="authStudyLangSelect" class="select" style="width:auto;min-width:170px;padding:6px 10px;font-size:13px;"></select>
+        <div class="row-center" style="gap:6px;">
+          <select id="authStudyLangSelect" class="select" style="width:auto;min-width:145px;padding:6px 10px;font-size:13px;"></select>
+          <button type="button" id="btnConfirmAuthLang" data-action="confirm-auth-lang" class="btn btn-primary btn-sm">✓ Kinnita</button>
+        </div>
       </div>
 
       <div class="tab-switch">
@@ -461,6 +465,10 @@
           <span id="lblLoginRemember">Jäta mind meelde</span>
         </label>
         <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-full">Logi sisse ja alusta →</button>
+        <button type="button" id="btnGoogleLogin" data-action="google-login" class="btn btn-google btn-full">
+          <span>G</span>
+          <span id="lblGoogleLogin">Logi sisse Google'i kontoga</span>
+        </button>
       </form>
 
       <form id="registerForm" class="hidden" style="flex-direction:column;gap:10px;" novalidate>
@@ -492,9 +500,9 @@
         </div>
 
         <div class="field">
-          <label for="regEmail" id="lblRegEmail">E-posti aadress (valikuline)</label>
-          <input id="regEmail" class="input" type="email" placeholder="valikuline" />
-          <div id="txtEmailWarn" class="alert-box alert-warn">⚠️ Konto loomiseks piisab kasutajanimest ja paroolist. Kui parool ununeb ilma e-postita, ei ole parooli taastamine võimalik.</div>
+          <label for="regEmail" id="lblRegEmail">E-posti aadress (registreerimiseks / taastamiseks)</label>
+          <input id="regEmail" class="input" type="email" placeholder="nimi@näide.ee" />
+          <div id="txtEmailWarn" class="alert-box alert-warn">⚠️ Sisesta kehtiv e-posti aadress registreerimiseks ja parooli taastamiseks.</div>
         </div>
 
         <div class="field">
@@ -644,7 +652,7 @@
     <footer class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
       <div class="row-between">
         <span id="txtSupportProj" style="font-size:13px;font-weight:800;">❤️ Toeta Play2Study projekti</span>
-        <button type="button" data-action="open-checkout" data-pack="support" class="btn btn-amber btn-sm">💳 PayPal (+25 XP)</button>
+        <button type="button" id="btnPaypalFooter" data-action="open-checkout" data-pack="support" class="btn btn-amber btn-sm">💳 PayPal (+25 XP)</button>
       </div>
       <div class="row-center" style="justify-content:center;border-top:1px solid #e2e8f0;padding-top:10px;">
         <button type="button" id="btnSupportModal" data-action="open-modal" data-modal="supportModal" class="btn btn-soft btn-sm">📩 Teata probleemist / jaga soovitusi</button>
@@ -728,6 +736,7 @@
         <button type="button" data-action="close-modal" data-modal="checkoutModal" class="btn btn-soft btn-sm">✕</button>
       </div>
       <p id="checkoutDesc" style="margin:0;font-size:13px;color:#334155;"></p>
+      <a id="paypalExternalLink" href="https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-full" style="text-decoration:none;">💳 Ava PayPal makseleht</a>
       <button type="button" id="btnConfirmCheckout" data-action="confirm-checkout" class="btn btn-success btn-full">✓ Kinnita ja ava kohe</button>
     </div>
   </div>
@@ -739,7 +748,7 @@
         <button type="button" data-action="close-modal" data-modal="supportModal" class="btn btn-soft btn-sm">✕</button>
       </div>
       <p id="txtSupportInfo" style="margin:0;font-size:12px;color:#475569;">Kirjuta meile (Play2Study Team: fielaurakeel@gmail.com).</p>
-      <textarea id="supportText" class="textarea" rows="4" placeholder="..."></textarea>
+      <textarea id="supportText" class="textarea" rows="4" placeholder="Kirjuta oma küsimus või ettepanek..."></textarea>
       <button type="button" id="btnSendSupport" data-action="send-support" class="btn btn-primary btn-full">✉️ Saada teade</button>
     </div>
   </div>
@@ -759,8 +768,11 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v11_state";
+          const STORE_KEY = "play2study_v12_state";
+          const PAYPAL_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
+          const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
           const memFallback = {};
+
           function readStore() {
             try {
               const raw = localStorage.getItem(STORE_KEY);
@@ -769,6 +781,7 @@
               return memFallback[STORE_KEY] || {};
             }
           }
+
           function writeStore(obj) {
             try {
               localStorage.setItem(STORE_KEY, JSON.stringify(obj));
@@ -839,14 +852,17 @@
           const BASE_UI = {
             et: {
               subtitle: "Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude",
-              studyLangLbl: "🗣️ Õppimiskeel:", loginTab: "Logi sisse", regTab: "Loo konto",
-              userLbl: "Mängunimi või e-post", userPh: "Nutikas Tiiger10", passLbl: "Parool", passPh: "••••••••",
-              forgot: "Unustasid parooli?", remember: "Jäta mind meelde", loginBtn: "Logi sisse ja alusta →",
+              studyLangLbl: "🗣️ Õppimiskeel:", confirmAuthLang: "✓ Kinnita",
+              loginTab: "Logi sisse", regTab: "Loo konto",
+              userLbl: "Mängunimi või e-post", userPh: "Nutikas Tiiger10",
+              passLbl: "Parool", passPh: "••••••••",
+              forgot: "Unustasid parooli?", remember: "Jäta mind meelde",
+              loginBtn: "Logi sisse ja alusta →", googleLogin: "Logi sisse Google'i kontoga",
               nickLbl: "Mängunimi", genBtn: "🎲 Genereeri nimi",
               nameRule: "3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.",
               avatarLbl: "Vali tasuta algusloom (5 valikut)", ageLbl: "🎂 Vanus", bgLbl: "🌈 Tausta värv (13 teemat)",
-              emailLbl: "E-posti aadress (valikuline)", emailPh: "valikuline",
-              emailWarn: "⚠️ Konto loomiseks piisab kasutajanimest ja paroolist. Kui parool ununeb ilma e-postita, ei ole parooli taastamine võimalik.",
+              emailLbl: "E-posti aadress", emailPh: "nimi@näide.ee",
+              emailWarn: "⚠️ Sisesta kehtiv e-posti aadress registreerimiseks ja parooli taastamiseks.",
               newPassLbl: "Parool (vähemalt 6 märki)", regBtn: "Loo konto ja alusta →", orTxt: "VÕI",
               guestBtn: "🎮 Mängi külalisena (proovi kohe)", leaderboard: "🏆 Edetabel",
               barStudy: "Õppimiskeel:", barTarget: "Võõrkeel:", chooseTarget: "Vali keel",
@@ -874,11 +890,12 @@
               targetHint: "Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (1500 XP) või täispaketiga.",
               lockTarget: "✓ Kinnita keele valik", buyLangs: "🌐 Ava kõik 23 keelt (5 € PayPal)",
               supportInfo: "Kirjuta meile (Play2Study Team: fielaurakeel@gmail.com).", supportPh: "Kirjuta oma küsimus või ettepanek...", sendBtn: "✉️ Saada teade",
-              confirmBtn: "✓ Kinnita ja ava kohe",
+              openPaypalBtn: "💳 Ava PayPal makseleht", confirmBtn: "✓ Kinnita ja ava kohe",
               errUser: "Sisesta mängunimi või e-post.", errWrongPass: "Vale parool.", errNeedPass: "Sisesta parool.",
-              errBadName: "Nimi peab olema 3–20 märki ja sobilik.", errShortPass: "Parool peab olema vähemalt 6 märki.",
-              noEmailReset: "Konto loomisel ei lisatud e-posti aadressi – parooli taastamine pole võimalik.",
-              toastSaved: "✓ Seaded kinnitatud", toastLangSaved: "✓ Keele valik kinnitatud",
+              errBadName: "Nimi peab olema 3–20 märki ja sobilik.", errBadEmail: "Sisesta kehtiv e-posti aadress (nt nimi@näide.ee).",
+              errShortPass: "Parool peab olema vähemalt 6 märki.",
+              noEmailReset: "Sellel kontol pole e-posti aadressi – parooli taastamine pole võimalik.",
+              toastLangSwitched: "🗣️ Õppekeel vahetatud", toastSaved: "✓ Seaded kinnitatud", toastLangSaved: "✓ Keele valik kinnitatud",
               toastAvatarLocked: "🔒 60 looma pakett on lukus (5 € PayPal)", toastSent: "✉️ Teade saadetud (fielaurakeel@gmail.com)",
               toastNeedMsg: "Kirjuta esmalt teade.", toastPlus15: "✅ +15 XP!", toastPlus25: "❤️ Aitäh toetuse eest! +25 XP",
               toastAvatarsUnlocked: "✨ 60 loomaavatari avatud!", toastLangsUnlocked: "🌍 Kõik 23 keelt avatud!",
@@ -888,7 +905,7 @@
               checkoutLangsDesc: "Avab kohe kõik 23 õpitavat võõrkeelt.",
               checkoutSupportTitle: "💳 PayPal — Toeta Play2Study projekti",
               checkoutSupportDesc: "Toetad arendust ja saad kohe +25 XP.",
-              privacyText: "Sinu õppimise edenemine, sõnavara ja eelistused salvestatakse seadme lokaalsesse mällu (localStorage). E-posti aadress on valikuline. Kontakt: fielaurakeel@gmail.com.",
+              privacyText: "Sinu õppimise edenemine, sõnavara ja eelistused salvestatakse seadme lokaalsesse mällu (localStorage). E-post aitab kontot taastada. Kontakt: fielaurakeel@gmail.com.",
               termsText: "Play2Study Language on keeleõppe veebirakendus. Digitaalsed lisapaketid (60 loomaavatari ja 23 keelt) rakenduvad kohe pärast kinnitamist. Kontakt: fielaurakeel@gmail.com.",
               animals: ["Tiiger", "Rebane", "Öökull", "Karupoeg", "Siil"],
               cats: ["🌲 Metsloomad", "🏡 Koduloomad", "🦅 Linnud", "🌴 Eksootilised", "🐾 Väiksed loomad", "🦁 Kiskjad"],
@@ -913,14 +930,17 @@
             },
             en: {
               subtitle: "Learn languages through exciting stories, pronunciation, and word games",
-              studyLangLbl: "🗣️ Study language:", loginTab: "Log in", regTab: "Create account",
-              userLbl: "Username or email", userPh: "Smart Tiger10", passLbl: "Password", passPh: "••••••••",
-              forgot: "Forgot password?", remember: "Remember me", loginBtn: "Log in and start →",
+              studyLangLbl: "🗣️ Study language:", confirmAuthLang: "✓ Confirm",
+              loginTab: "Log in", regTab: "Create account",
+              userLbl: "Username or email", userPh: "Smart Tiger10",
+              passLbl: "Password", passPh: "••••••••",
+              forgot: "Forgot password?", remember: "Remember me",
+              loginBtn: "Log in and start →", googleLogin: "Sign in with Google",
               nickLbl: "Username", genBtn: "🎲 Generate name",
               nameRule: "3–20 characters. Friendly username without profanity or griefer style.",
               avatarLbl: "Choose a free starter animal (5 choices)", ageLbl: "🎂 Age", bgLbl: "🌈 Background color (13 themes)",
-              emailLbl: "Email address (optional)", emailPh: "optional",
-              emailWarn: "⚠️ Username and password are enough to create an account. Without email, forgotten passwords cannot be recovered.",
+              emailLbl: "Email address", emailPh: "name@example.com",
+              emailWarn: "⚠️ Enter a valid email address for registration and password recovery.",
               newPassLbl: "Password (at least 6 characters)", regBtn: "Create account and start →", orTxt: "OR",
               guestBtn: "🎮 Play as guest (try now)", leaderboard: "🏆 Leaderboard",
               barStudy: "Study in:", barTarget: "Target:", chooseTarget: "Choose",
@@ -948,11 +968,12 @@
               targetHint: "Pick 1 free language and confirm. Others unlock at Legend level (1500 XP) or with the full pack.",
               lockTarget: "✓ Confirm language", buyLangs: "🌐 Unlock all 23 languages (€5 PayPal)",
               supportInfo: "Write to us (Play2Study Team: fielaurakeel@gmail.com).", supportPh: "Write your message or suggestion...", sendBtn: "✉️ Send message",
-              confirmBtn: "✓ Confirm and unlock now",
+              openPaypalBtn: "💳 Open PayPal checkout", confirmBtn: "✓ Confirm and unlock now",
               errUser: "Enter a username or email.", errWrongPass: "Wrong password.", errNeedPass: "Enter a password.",
-              errBadName: "Name must be 3–20 characters and friendly.", errShortPass: "Password must be at least 6 characters.",
-              noEmailReset: "No email was added during registration – password recovery is unavailable.",
-              toastSaved: "✓ Settings confirmed", toastLangSaved: "✓ Language confirmed",
+              errBadName: "Name must be 3–20 characters and friendly.", errBadEmail: "Enter a valid email address (e.g. name@example.com).",
+              errShortPass: "Password must be at least 6 characters.",
+              noEmailReset: "No email was saved on this account – password recovery is unavailable.",
+              toastLangSwitched: "🗣️ Study language updated", toastSaved: "✓ Settings confirmed", toastLangSaved: "✓ Language confirmed",
               toastAvatarLocked: "🔒 60-animal pack is locked (€5 PayPal)", toastSent: "✉️ Message sent (fielaurakeel@gmail.com)",
               toastNeedMsg: "Write a message first.", toastPlus15: "✅ +15 XP!", toastPlus25: "❤️ Thanks for supporting! +25 XP",
               toastAvatarsUnlocked: "✨ 60 animal avatars unlocked!", toastLangsUnlocked: "🌍 All 23 languages unlocked!",
@@ -962,7 +983,7 @@
               checkoutLangsDesc: "Unlocks all 23 target languages immediately.",
               checkoutSupportTitle: "💳 PayPal — Support Play2Study",
               checkoutSupportDesc: "Support development and get +25 XP immediately.",
-              privacyText: "Your progress, vocabulary, and preferences are stored locally in your browser (localStorage). Email is optional. Contact: fielaurakeel@gmail.com.",
+              privacyText: "Your progress, vocabulary, and preferences are stored locally in your browser (localStorage). Email helps recover your account. Contact: fielaurakeel@gmail.com.",
               termsText: "Play2Study Language is a language learning web app. Digital packs (60 animal avatars and 23 languages) apply immediately after confirmation. Contact: fielaurakeel@gmail.com.",
               animals: ["Tiger", "Fox", "Owl", "Bear", "Hedgehog"],
               cats: ["🌲 Forest", "🏡 Domestic", "🦅 Birds", "🌴 Exotic", "🐾 Small", "🦁 Predators"],
@@ -987,15 +1008,16 @@
             }
           };
 
-          // Generate localized UI profiles for all 23 languages so every language switches UI, stories, dialogues, and modals
           const EXTRA_LANG_META = {
             lv: {
               subtitle: "Mācies valodas ar aizraujošiem stāstiem, izrunu un vārdu spēlēm",
-              studyLangLbl: "🗣️ Mācību valoda:", loginTab: "Pieslēgties", regTab: "Izveidot kontu",
+              studyLangLbl: "🗣️ Mācību valoda:", confirmAuthLang: "✓ Apstiprināt",
+              loginTab: "Pieslēgties", regTab: "Izveidot kontu",
               userLbl: "Lietotājvārds vai e-pasts", passLbl: "Parole", forgot: "Aizmirsi paroli?", remember: "Atcerēties mani",
-              loginBtn: "Pieslēgties un sākt →", nickLbl: "Spēlētāja vārds", genBtn: "🎲 Ģenerēt vārdu",
+              loginBtn: "Pieslēgties un sākt →", googleLogin: "Pieslēgties ar Google",
+              nickLbl: "Spēlētāja vārds", genBtn: "🎲 Ģenerēt vārdu",
               avatarLbl: "Izvēlies bezmaksas dzīvnieku (5)", ageLbl: "🎂 Vecums", bgLbl: "🌈 Fona krāsa (13 tēmas)",
-              emailLbl: "E-pasts (neobligāti)", newPassLbl: "Parole (vismaz 6 rakstzīmes)", regBtn: "Izveidot kontu un sākt →",
+              emailLbl: "E-pasta adrese", newPassLbl: "Parole (vismaz 6 rakstzīmes)", regBtn: "Izveidot kontu un sākt →",
               guestBtn: "🎮 Spēlēt kā viesim", leaderboard: "🏆 Līderu saraksts", barStudy: "Mācību valoda:", barTarget: "Svešvaloda:",
               chooseTarget: "Izvēlēties", navStories: "Stāsti", navFav: "Izlase", navHang: "Karātavas", navMem: "Atmiņa",
               navVocab: "Vārdnīca", navDial: "Dialogi", nextStory: "🎲 Nākamais stāsts", immersionLbl: "📚 Svešvārdi:",
@@ -1007,16 +1029,18 @@
               privacyBtn: "🔒 Privātums", termsBtn: "📜 Noteikumi", profHead: "🐾 Profils un iestatījumi",
               lockOk: "🔒 Apstiprināts", lockEdit: "🔓 Mainīt", saveSet: "✓ Apstiprināt", logout: "🚪 Iziet",
               targetHead: "🌍 Izvēlies svešvalodu (23 valodas)", lockTarget: "✓ Apstiprināt valodu",
-              buyLangs: "🌐 Atvērt visas 23 valodas (5 € PayPal)",
+              buyLangs: "🌐 Atvērt visas 23 valodas (5 € PayPal)", storyPrefix: "Stāsts",
               animals: ["Tīģeris", "Lapsa", "Pūce", "Lācis", "Ezis"]
             },
             lt: {
               subtitle: "Mokykitės kalbų per įdomias istorijas, tarimą ir žodžių žaidimus",
-              studyLangLbl: "🗣️ Mokymosi kalba:", loginTab: "Prisijungti", regTab: "Sukurti paskyrą",
+              studyLangLbl: "🗣️ Mokymosi kalba:", confirmAuthLang: "✓ Patvirtinti",
+              loginTab: "Prisijungti", regTab: "Sukurti paskyrą",
               userLbl: "Vardas arba el. paštas", passLbl: "Slaptažodis", forgot: "Pamiršote slaptažodį?", remember: "Prisiminti mane",
-              loginBtn: "Prisijungti ir pradėti →", nickLbl: "Žaidėjo vardas", genBtn: "🎲 Sugeneruoti vardą",
+              loginBtn: "Prisijungti ir pradėti →", googleLogin: "Prisijungti su „Google“",
+              nickLbl: "Žaidėjo vardas", genBtn: "🎲 Sugeneruoti vardą",
               avatarLbl: "Pasirinkite nemokamą gyvūną (5)", ageLbl: "🎂 Amžius", bgLbl: "🌈 Fono spalva (13)",
-              emailLbl: "El. paštas (neprivaloma)", newPassLbl: "Slaptažodis (bent 6 simboliai)", regBtn: "Sukurti paskyrą ir pradėti →",
+              emailLbl: "El. pašto adresas", newPassLbl: "Slaptažodis (bent 6 simboliai)", regBtn: "Sukurti paskyrą ir pradėti →",
               guestBtn: "🎮 Žaisti kaip svečiui", leaderboard: "🏆 Lyderių lentelė", barStudy: "Mokymosi kalba:", barTarget: "Užsienio:",
               chooseTarget: "Pasirinkti", navStories: "Istorijos", navFav: "Mėgstami", navHang: "Kartuvės", navMem: "Atmintis",
               navVocab: "Žodynas", navDial: "Dialogai", nextStory: "🎲 Kita istorija", immersionLbl: "📚 Užsienio žodžiai:",
@@ -1028,16 +1052,18 @@
               privacyBtn: "🔒 Privatumas", termsBtn: "📜 Sąlygos", profHead: "🐾 Profilis ir nustatymai",
               lockOk: "🔒 Patvirtinta", lockEdit: "🔓 Keisti", saveSet: "✓ Patvirtinti", logout: "🚪 Atsijungti",
               targetHead: "🌍 Pasirinkite užsienio kalbą (23 kalbos)", lockTarget: "✓ Patvirtinti kalbą",
-              buyLangs: "🌐 Atrakinti visas 23 kalbas (5 € PayPal)",
+              buyLangs: "🌐 Atrakinti visas 23 kalbas (5 € PayPal)", storyPrefix: "Istorija",
               animals: ["Tigras", "Lapė", "Pelėda", "Lokys", "Ežys"]
             },
             es: {
               subtitle: "Aprende idiomas con historias emocionantes, pronunciación y juegos",
-              studyLangLbl: "🗣️ Idioma de estudio:", loginTab: "Iniciar sesión", regTab: "Crear cuenta",
+              studyLangLbl: "🗣️ Idioma de estudio:", confirmAuthLang: "✓ Confirmar",
+              loginTab: "Iniciar sesión", regTab: "Crear cuenta",
               userLbl: "Usuario o correo", passLbl: "Contraseña", forgot: "¿Olvidaste tu contraseña?", remember: "Recordarme",
-              loginBtn: "Entrar y empezar →", nickLbl: "Nombre de usuario", genBtn: "🎲 Generar nombre",
+              loginBtn: "Entrar y empezar →", googleLogin: "Iniciar sesión con Google",
+              nickLbl: "Nombre de usuario", genBtn: "🎲 Generar nombre",
               avatarLbl: "Elige tu animal inicial gratis (5)", ageLbl: "🎂 Edad", bgLbl: "🌈 Color de fondo (13 temas)",
-              emailLbl: "Correo electrónico (opcional)", newPassLbl: "Contraseña (mín. 6 caracteres)", regBtn: "Crear cuenta y empezar →",
+              emailLbl: "Correo electrónico", newPassLbl: "Contraseña (mín. 6 caracteres)", regBtn: "Crear cuenta y empezar →",
               guestBtn: "🎮 Jugar como invitado", leaderboard: "🏆 Clasificación", barStudy: "Estudiar en:", barTarget: "Idioma:",
               chooseTarget: "Elegir", navStories: "Historias", navFav: "Favoritos", navHang: "Ahorcado", navMem: "Memoria",
               navVocab: "Vocabulario", navDial: "Diálogos", nextStory: "🎲 Siguiente historia", immersionLbl: "📚 Palabras extranjeras:",
@@ -1049,7 +1075,7 @@
               privacyBtn: "🔒 Privacidad", termsBtn: "📜 Términos", profHead: "🐾 Perfil y ajustes",
               lockOk: "🔒 Confirmado", lockEdit: "🔓 Editar", saveSet: "✓ Confirmar", logout: "🚪 Cerrar sesión",
               targetHead: "🌍 Elige idioma extranjero (23 idiomas)", lockTarget: "✓ Confirmar idioma",
-              buyLangs: "🌐 Desbloquear 23 idiomas (5 € PayPal)",
+              buyLangs: "🌐 Desbloquear 23 idiomas (5 € PayPal)", storyPrefix: "Historia",
               animals: ["Tigre", "Zorro", "Búho", "Oso", "Erizo"]
             }
           };
@@ -1086,14 +1112,14 @@
             const extra = EXTRA_LANG_META[code];
             const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
             const merged = Object.assign({}, base, extra || {});
-            if (!merged.pBuilder || code !== "et" && code !== "en") {
+            if (!merged.pBuilder || (code !== "et" && code !== "en")) {
               merged.pBuilder = [
-                (w) => `[${langObj.name}] ${w[0]} — ${w[1]}.`,
-                (w) => `[${langObj.name}] ${w[1]} — ${w[2]}.`,
-                (w) => `[${langObj.name}] ${w[2]} — ${w[3]}.`,
-                (w) => `[${langObj.name}] ${w[3]} — ${w[4]}.`,
-                (w) => `[${langObj.name}] ${w[0]} + ${w[2]} + ${w[4]}.`,
-                (w) => `[${langObj.name}] ${w[1]} + ${w[4]}.`
+                (w) => `[${langObj.name}] ${w[0]} & ${w[1]}.`,
+                (w) => `[${langObj.name}] ${w[1]} & ${w[2]}.`,
+                (w) => `[${langObj.name}] ${w[2]} & ${w[3]}.`,
+                (w) => `[${langObj.name}] ${w[3]} & ${w[4]}.`,
+                (w) => `[${langObj.name}] ${w[0]}, ${w[2]}, ${w[4]}.`,
+                (w) => `[${langObj.name}] ${w[1]}, ${w[4]}.`
               ];
             }
             if (!merged.dialLines || (code !== "et" && code !== "en")) {
@@ -1254,10 +1280,27 @@
             const low = clean.toLowerCase();
             return !BAD_WORDS.some((w) => low.includes(w));
           }
+          function isValidEmail(val) {
+            const v = String(val || "").trim();
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+          }
           function makeFriendlyName() {
             const adj = ["Nutikas", "Vapper", "Rõõmus", "Tark", "Kiire", "Sõbralik", "Kuldne", "Usin"];
             const noun = ["Tiiger", "Rebane", "Öökull", "Karu", "Siil", "Kotkas", "Ilves", "Delfiin"];
             return `${adj[Math.floor(Math.random() * adj.length)]} ${noun[Math.floor(Math.random() * noun.length)]}${Math.floor(10 + Math.random() * 89)}`;
+          }
+
+          function applyStudyLanguage(newLang, showConfirmToast) {
+            state.studyLang = newLang || "et";
+            if (state.targetLang === state.studyLang) {
+              state.targetLang = state.studyLang === "en" ? "et" : "en";
+            }
+            saveState();
+            updateAllTranslations();
+            if (showConfirmToast) {
+              const langObj = LANGUAGES.find((l) => l.code === state.studyLang) || LANGUAGES[0];
+              showToast(`${getLocale(state.studyLang).toastLangSwitched}: ${langObj.flag} ${langObj.name}`);
+            }
           }
 
           function applyTheme() {
@@ -1324,8 +1367,10 @@
 
             const textMap = {
               txtSubtitle: loc.subtitle, lblAuthStudyLang: loc.studyLangLbl,
+              btnConfirmAuthLang: loc.confirmAuthLang,
               btnTabLogin: loc.loginTab, btnTabRegister: loc.regTab,
               lblLoginUser: loc.userLbl, lblLoginPass: loc.passLbl,
+              lblGoogleLogin: loc.googleLogin,
               btnForgotPass: loc.forgot, lblLoginRemember: loc.remember,
               btnLoginSubmit: loc.loginBtn, lblRegUser: loc.nickLbl,
               btnGenName: loc.genBtn, txtNameRule: loc.nameRule,
@@ -1359,7 +1404,8 @@
               modalTargetHead: loc.targetHead, txtTargetHint: loc.targetHint,
               btnLockTarget: loc.lockTarget, btnBuyAllLangs: loc.buyLangs,
               modalSupportHead: loc.reportBtn, txtSupportInfo: loc.supportInfo,
-              btnSendSupport: loc.sendBtn, btnConfirmCheckout: loc.confirmBtn
+              btnSendSupport: loc.sendBtn, paypalExternalLink: loc.openPaypalBtn,
+              btnConfirmCheckout: loc.confirmBtn
             };
 
             Object.keys(textMap).forEach((id) => {
@@ -1371,10 +1417,12 @@
             const regUserEl = document.getElementById("regUser");
             const regEmailEl = document.getElementById("regEmail");
             const supportTextEl = document.getElementById("supportText");
+            const paypalLinkEl = document.getElementById("paypalExternalLink");
             if (loginUserEl) loginUserEl.placeholder = loc.userPh;
             if (regUserEl) regUserEl.placeholder = loc.userPh;
             if (regEmailEl) regEmailEl.placeholder = loc.emailPh;
             if (supportTextEl) supportTextEl.placeholder = loc.supportPh;
+            if (paypalLinkEl) paypalLinkEl.href = PAYPAL_URL;
 
             populateLangSelect(document.getElementById("authStudyLangSelect"), state.studyLang);
             populateLangSelect(document.getElementById("editStudyLang"), state.studyLang);
@@ -1804,12 +1852,7 @@
           }
 
           document.getElementById("authStudyLangSelect").addEventListener("change", (e) => {
-            state.studyLang = e.target.value;
-            if (state.targetLang === state.studyLang) {
-              state.targetLang = state.studyLang === "en" ? "et" : "en";
-            }
-            saveState();
-            updateAllTranslations();
+            applyStudyLanguage(e.target.value, false);
           });
 
           document.getElementById("regAge").addEventListener("input", (e) => {
@@ -1837,6 +1880,7 @@
             if (state.password && p !== state.password) { setAuthMessage(loc.errWrongPass, "err"); return; }
             if (!state.password && (!p || p.length < 4)) { setAuthMessage(loc.errNeedPass, "err"); return; }
             state.username = u;
+            if (isValidEmail(u)) state.email = u;
             if (!state.password) state.password = p;
             state.rememberMe = rem;
             state.loggedIn = true;
@@ -1853,6 +1897,7 @@
             const p = document.getElementById("regPass").value;
             const rem = document.getElementById("regRemember").checked;
             if (!checkName(u)) { setAuthMessage(loc.errBadName, "err"); return; }
+            if (!isValidEmail(em)) { setAuthMessage(loc.errBadEmail, "err"); return; }
             if (!p || p.length < 6) { setAuthMessage(loc.errShortPass, "err"); return; }
             state.username = u; state.email = em; state.password = p; state.rememberMe = rem; state.loggedIn = true;
             saveState();
@@ -1866,8 +1911,21 @@
             const action = btn.getAttribute("data-action");
             const loc = getLocale(state.studyLang);
 
-            if (action === "show-auth-tab") showAuthTab(btn.getAttribute("data-tab"));
-            else if (action === "gen-name") {
+            if (action === "confirm-auth-lang") {
+              const sel = document.getElementById("authStudyLangSelect");
+              applyStudyLanguage(sel ? sel.value : state.studyLang, true);
+            } else if (action === "google-login") {
+              if (!checkName(state.username)) state.username = makeFriendlyName();
+              if (!state.email) state.email = "google.learner@gmail.com";
+              state.rememberMe = true;
+              state.loggedIn = true;
+              saveState();
+              syncScreenVisibility();
+              updateAllTranslations();
+              showToast(`✓ Google: ${state.username}`);
+            } else if (action === "show-auth-tab") {
+              showAuthTab(btn.getAttribute("data-tab"));
+            } else if (action === "gen-name") {
               document.getElementById("regUser").value = makeFriendlyName();
               setAuthMessage("", "err");
             } else if (action === "forgot-pass") {
@@ -1886,12 +1944,17 @@
             } else if (action === "pick-bg") {
               state.bgId = btn.getAttribute("data-bg") || "sky";
               applyTheme(); saveState(); renderSwatches("regBgSwatches"); renderSwatches("modalBgSwatches");
-            } else if (action === "switch-view") switchView(btn.getAttribute("data-view") || "stories");
-            else if (action === "open-story") { state.openStoryId = btn.getAttribute("data-id"); renderStories(); }
-            else if (action === "close-story") { state.openStoryId = null; renderStories(); }
-            else if (action === "next-story") { state.openStoryId = STORIES[Math.floor(Math.random() * STORIES.length)].id; renderStories(); }
-            else if (action === "set-density") { state.density = btn.getAttribute("data-density") || "one"; renderStories(); }
-            else if (action === "toggle-fav") {
+            } else if (action === "switch-view") {
+              switchView(btn.getAttribute("data-view") || "stories");
+            } else if (action === "open-story") {
+              state.openStoryId = btn.getAttribute("data-id"); renderStories();
+            } else if (action === "close-story") {
+              state.openStoryId = null; renderStories();
+            } else if (action === "next-story") {
+              state.openStoryId = STORIES[Math.floor(Math.random() * STORIES.length)].id; renderStories();
+            } else if (action === "set-density") {
+              state.density = btn.getAttribute("data-density") || "one"; renderStories();
+            } else if (action === "toggle-fav") {
               const id = btn.getAttribute("data-id");
               state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : state.favorites.concat(id);
               saveState(); renderStories(); renderFavorites();
@@ -1931,12 +1994,17 @@
                 state.memoryPickTarget = null; state.memoryPickStudy = null;
               }
               renderMemory();
-            } else if (action === "clear-vocab") { state.vocab = []; saveState(); renderVocab(); }
-            else if (action === "next-dialogue") { state.dialogueIdx += 1; renderDialogues(); }
-            else if (action === "open-modal") openModal(btn.getAttribute("data-modal"));
-            else if (action === "close-modal") closeModal(btn.getAttribute("data-modal"));
-            else if (action === "toggle-edit") { state.editMode = !state.editMode; state.settingsLocked = !state.editMode; renderProfileModal(); }
-            else if (action === "save-settings") {
+            } else if (action === "clear-vocab") {
+              state.vocab = []; saveState(); renderVocab();
+            } else if (action === "next-dialogue") {
+              state.dialogueIdx += 1; renderDialogues();
+            } else if (action === "open-modal") {
+              openModal(btn.getAttribute("data-modal"));
+            } else if (action === "close-modal") {
+              closeModal(btn.getAttribute("data-modal"));
+            } else if (action === "toggle-edit") {
+              state.editMode = !state.editMode; state.settingsLocked = !state.editMode; renderProfileModal();
+            } else if (action === "save-settings") {
               const newName = document.getElementById("editUsername").value.trim();
               const newLang = document.getElementById("editStudyLang").value;
               if (newName && checkName(newName)) state.username = newName;
@@ -1974,7 +2042,12 @@
             } else if (action === "send-support") {
               const txt = document.getElementById("supportText").value.trim();
               if (!txt) { showToast(loc.toastNeedMsg); return; }
-              document.getElementById("supportText").value = ""; closeModal("supportModal"); showToast(loc.toastSent);
+              try {
+                window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Play2Study Support")}&body=${encodeURIComponent(txt)}`;
+              } catch (err) {}
+              document.getElementById("supportText").value = "";
+              closeModal("supportModal");
+              showToast(loc.toastSent);
             } else if (action === "open-legal") {
               const doc = btn.getAttribute("data-doc");
               const head = document.getElementById("legalHead");
