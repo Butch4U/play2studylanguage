@@ -34,9 +34,7 @@
       align-items: center;
       padding: 12px;
     }
-    button, input, select, textarea {
-      font-family: inherit;
-    }
+    button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
     .container {
       width: 100%;
@@ -46,9 +44,7 @@
       flex-direction: column;
       gap: 12px;
     }
-    .auth-container {
-      max-width: 460px;
-    }
+    .auth-container { max-width: 460px; }
     .card {
       background: var(--card-bg);
       border: 1px solid rgba(255, 255, 255, 0.92);
@@ -82,7 +78,6 @@
     .btn-full { width: 100%; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
 
-    /* Flag Arch & Tiger Logo */
     .brand-header {
       display: flex;
       flex-direction: column;
@@ -143,21 +138,10 @@
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    .brand-plate h1 {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
+    .brand-plate h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.02em; }
     .brand-plate h1 span { color: #fcd34d; }
-    .brand-plate p {
-      margin: 4px 0 0;
-      font-size: 12px;
-      font-weight: 600;
-      color: #bae6fd;
-    }
+    .brand-plate p { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: #bae6fd; }
 
-    /* Form Controls */
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 12px; font-weight: 800; color: #334155; }
     .input, .select, .textarea {
@@ -194,11 +178,7 @@
     .tab-active { background: #ffffff; color: #0369a1; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
     .tab-inactive { background: transparent; color: #64748b; }
 
-    .avatar-grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
+    .avatar-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .avatar-pick {
       border: 1.5px solid #cbd5e1;
       background: #ffffff;
@@ -224,18 +204,11 @@
       cursor: pointer;
     }
     .swatch-btn.selected { border-color: #0f172a; transform: scale(1.14); }
-    .alert-box {
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.4;
-    }
+    .alert-box { padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.4; }
     .alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
     .alert-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
     .alert-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
 
-    /* Scrollable Game Nav */
     .game-nav {
       display: flex;
       align-items: center;
@@ -263,28 +236,11 @@
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
-    .nav-pill.active {
-      background: #fbbf24;
-      color: #0f172a;
-      border-color: #f59e0b;
-    }
+    .nav-pill.active { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
 
-    /* Progress Bar */
-    .xp-track {
-      width: 100%;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .xp-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #f59e0b, #ea580c);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
+    .xp-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ea580c); border-radius: 999px; transition: width 0.3s ease; }
 
-    /* Story & Foreign Word Chips */
     .foreign-word {
       display: inline-flex;
       align-items: center;
@@ -313,12 +269,7 @@
       cursor: pointer;
       margin-bottom: 4px;
     }
-    .story-para {
-      margin: 0 0 12px;
-      font-size: 14.5px;
-      line-height: 1.68;
-      color: #1e293b;
-    }
+    .story-para { margin: 0 0 12px; font-size: 14.5px; line-height: 1.68; color: #1e293b; }
     .story-item-btn {
       width: 100%;
       text-align: left;
@@ -335,7 +286,6 @@
     }
     .story-item-btn:hover { border-color: #38bdf8; background: #f0f9ff; }
 
-    /* Hangman & Memory */
     .letter-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
     .letter-slot {
       width: 34px;
@@ -364,203 +314,146 @@
       cursor: pointer;
     }
     .kb-key.hit { background: #10b981; color: #ffffff; border-color: #059669; }
-    .kb-key.miss { background: #e2e8f0; color: #94a3b8; border-color: #e2e8f0; }
+    .kb-key
+  <script>
+    (function () {
+      "use strict";
 
-    .memory-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 520px) {
-      .memory-cols { grid-template-columns: 1fr; }
-    }
-    .mem-card {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 13px;
-      text-align: left;
-      cursor: pointer;
-    }
-    .mem-card.selected { background: #fde047; border-color: #eab308; }
-    .mem-card.matched { background: #d1fae5; border-color: #10b981; color: #065f46; }
+      function initApp() {
+        try {
+          const STORE_KEY = "play2study_v10_state";
+          const memFallback = {};
+          function readStore() {
+            try {
+              const raw = localStorage.getItem(STORE_KEY);
+              return raw ? JSON.parse(raw) : (memFallback[STORE_KEY] || {});
+            } catch (e) {
+              return memFallback[STORE_KEY] || {};
+            }
+          }
+          function writeStore(obj) {
+            try {
+              localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+            } catch (e) {
+              memFallback[STORE_KEY] = obj;
+            }
+          }
 
-    /* Modals & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 22px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 18px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .toast-banner {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
-      z-index: 200;
-      display: none;
-      max-width: 92vw;
-      text-align: center;
-    }
-    .toast-banner.show { display: block; }
-  </style>
-</head>
-<body>
+          const LANGUAGES = [
+            { code: "et", name: "Eesti keel", flag: "🇪🇪" },
+            { code: "en", name: "English", flag: "🇬🇧" },
+            { code: "lv", name: "Latviešu valoda", flag: "🇱🇻" },
+            { code: "lt", name: "Lietuvių kalba", flag: "🇱🇹" },
+            { code: "es", name: "Español", flag: "🇪🇸" },
+            { code: "fr", name: "Français", flag: "🇫🇷" },
+            { code: "de", name: "Deutsch", flag: "🇩🇪" },
+            { code: "it", name: "Italiano", flag: "🇮🇹" },
+            { code: "ja", name: "日本語", flag: "🇯🇵" },
+            { code: "ko", name: "한국어", flag: "🇰🇷" },
+            { code: "zh", name: "中文", flag: "🇨🇳" },
+            { code: "fi", name: "Suomi", flag: "🇫🇮" },
+            { code: "sv", name: "Svenska", flag: "🇸🇪" },
+            { code: "no", name: "Norsk", flag: "🇳🇴" },
+            { code: "da", name: "Dansk", flag: "🇩🇰" },
+            { code: "pl", name: "Polski", flag: "🇵🇱" },
+            { code: "uk", name: "Українська", flag: "🇺🇦" },
+            { code: "ru", name: "Русский", flag: "🇷🇺" },
+            { code: "nl", name: "Nederlands", flag: "🇳🇱" },
+            { code: "pt", name: "Português", flag: "🇵🇹" },
+            { code: "tr", name: "Türkçe", flag: "🇹🇷" },
+            { code: "el", name: "Ελληνικά", flag: "🇬🇷" },
+            { code: "ar", name: "العربية", flag: "🇸🇦" }
+          ];
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toastBanner" class="toast-banner"></div>
+          const BG_THEMES = [
+            { id: "sky", css: "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #dbeafe 100%)", swatch: "#7dd3fc" },
+            { id: "rose", css: "linear-gradient(135deg, #ffe4e6 0%, #fecdd3 50%, #fee2e2 100%)", swatch: "#fda4af" },
+            { id: "orange", css: "linear-gradient(135deg, #ffedd5 0%, #fed7aa 50%, #fef3c7 100%)", swatch: "#fdba74" },
+            { id: "yellow", css: "linear-gradient(135deg, #fef9c3 0%, #fef08a 50%, #fef3c7 100%)", swatch: "#fde047" },
+            { id: "green", css: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 50%, #d1fae5 100%)", swatch: "#86efac" },
+            { id: "indigo", css: "linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 50%, #dbeafe 100%)", swatch: "#a5b4fc" },
+            { id: "violet", css: "linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 50%, #fce7f3 100%)", swatch: "#d8b4fe" },
+            { id: "deep-blue", css: "linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #1d4ed8 100%)", swatch: "#2563eb" },
+            { id: "deep-red", css: "linear-gradient(135deg, #e11d48 0%, #be123c 55%, #881337 100%)", swatch: "#e11d48" },
+            { id: "deep-green", css: "linear-gradient(135deg, #059669 0%, #047857 55%, #065f46 100%)", swatch: "#059669" },
+            { id: "deep-purple", css: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 55%, #4c1d95 100%)", swatch: "#7c3aed" },
+            { id: "midnight", css: "linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e1b4b 100%)", swatch: "#0f172a" },
+            { id: "charcoal", css: "linear-gradient(135deg, #18181b 0%, #27272a 55%, #312e81 100%)", swatch: "#27272a" }
+          ];
 
-  <!-- ===================================================================== -->
-  <!-- SCREEN 1: LOGIN & REGISTRATION                                        -->
-  <!-- ===================================================================== -->
-  <div id="authScreen" class="container auth-container">
-    <header class="brand-header">
-      <div class="flag-arch-stage" id="flagArchStage" data-flag-arch="23">
-        <span class="arch-flag" style="left:8%;top:72%;--tilt:-38deg;--delay:0.0s" title="Estonia">🇪🇪</span>
-        <span class="arch-flag" style="left:7%;top:59%;--tilt:-34deg;--delay:0.1s" title="UK">🇬🇧</span>
-        <span class="arch-flag" style="left:8%;top:46%;--tilt:-30deg;--delay:0.2s" title="Latvia">🇱🇻</span>
-        <span class="arch-flag" style="left:11%;top:34%;--tilt:-26deg;--delay:0.3s" title="Lithuania">🇱🇹</span>
-        <span class="arch-flag" style="left:16%;top:23%;--tilt:-22deg;--delay:0.4s" title="Spain">🇪🇸</span>
-        <span class="arch-flag" style="left:22%;top:15%;--tilt:-18deg;--delay:0.5s" title="France">🇫🇷</span>
-        <span class="arch-flag" style="left:29%;top:10%;--tilt:-14deg;--delay:0.6s" title="Germany">🇩🇪</span>
-        <span class="arch-flag" style="left:36%;top:7%;--tilt:-10deg;--delay:0.7s" title="Italy">🇮🇹</span>
-        <span class="arch-flag" style="left:43%;top:5%;--tilt:-5deg;--delay:0.8s" title="Japan">🇯🇵</span>
-        <span class="arch-flag" style="left:50%;top:4%;--tilt:0deg;--delay:0.9s" title="Korea">🇰🇷</span>
-        <span class="arch-flag" style="left:57%;top:5%;--tilt:5deg;--delay:1.0s" title="China">🇨🇳</span>
-        <span class="arch-flag" style="left:64%;top:7%;--tilt:10deg;--delay:1.1s" title="Finland">🇫🇮</span>
-        <span class="arch-flag" style="left:71%;top:10%;--tilt:14deg;--delay:1.2s" title="Sweden">🇸🇪</span>
-        <span class="arch-flag" style="left:78%;top:15%;--tilt:18deg;--delay:1.3s" title="Norway">🇳🇴</span>
-        <span class="arch-flag" style="left:84%;top:23%;--tilt:22deg;--delay:1.4s" title="Denmark">🇩🇰</span>
-        <span class="arch-flag" style="left:89%;top:34%;--tilt:26deg;--delay:1.5s" title="Poland">🇵🇱</span>
-        <span class="arch-flag" style="left:92%;top:46%;--tilt:30deg;--delay:1.6s" title="Ukraine">🇺🇦</span>
-        <span class="arch-flag" style="left:93%;top:59%;--tilt:34deg;--delay:1.7s" title="Russia">🇷🇺</span>
-        <span class="arch-flag" style="left:92%;top:72%;--tilt:38deg;--delay:1.8s" title="Netherlands">🇳🇱</span>
-        <span class="arch-flag" style="left:19%;top:80%;--tilt:-42deg;--delay:1.9s" title="Portugal">🇵🇹</span>
-        <span class="arch-flag" style="left:81%;top:80%;--tilt:42deg;--delay:2.0s" title="Turkey">🇹🇷</span>
-        <span class="arch-flag" style="left:31%;top:84%;--tilt:-45deg;--delay:2.1s" title="Greece">🇬🇷</span>
-        <span class="arch-flag" style="left:69%;top:84%;--tilt:45deg;--delay:2.2s" title="Arabia">🇸🇦</span>
+          const STARTERS = [
+            { id: "tiger", emoji: "🐯" },
+            { id: "fox", emoji: "🦊" },
+            { id: "owl", emoji: "🦉" },
+            { id: "bear", emoji: "🐻" },
+            { id: "hedgehog", emoji: "🦔" }
+          ];
 
-        <div class="tiger-badge" id="tigerLogo">
-          <svg viewBox="0 0 64 64" width="70" height="70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Tiger Mascot">
-            <circle cx="16" cy="18" r="8" fill="#F97316"/><circle cx="16" cy="18" r="4" fill="#FED7AA"/>
-            <circle cx="48" cy="18" r="8" fill="#F97316"/><circle cx="48" cy="18" r="4" fill="#FED7AA"/>
-            <circle cx="32" cy="34" r="22" fill="#FB923C"/>
-            <path d="M26 14L32 21L38 14" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
-            <path d="M12 31H19M12 37H18M52 31H45M52 37H46" stroke="#7C2D12" stroke-width="2.5" stroke-linecap="round"/>
-            <ellipse cx="32" cy="41" rx="9" ry="7" fill="#FFF7ED"/>
-            <circle cx="24" cy="31" r="3.2" fill="#1E293B"/><circle cx="40" cy="31" r="3.2" fill="#1E293B"/>
-            <circle cx="25" cy="30" r="1.1" fill="#FFFFFF"/><circle cx="41" cy="30" r="1.1" fill="#FFFFFF"/>
-            <path d="M29 38H35L32 41.5L29 38Z" fill="#EC4899"/>
-            <path d="M27 44C30 46.5 34 46.5 37 44" stroke="#7C2D12" stroke-width="2.3" stroke-linecap="round"/>
-          </svg>
-        </div>
-      </div>
+          const ANIMAL_PACK_60 = [
+            ["🐺", "🦊", "🐻", "🐱", "🫎", "🦌", "🐗", "🦡", "🐿️", "🦔"],
+            ["🐶", "🐈", "🐴", "🐮", "🐑", "🐐", "🐷", "🐰", "🐹", "🐓"],
+            ["🦉", "🦅", "🦢", "🦚", "🦩", "🐧", "🦜", "🕊️", "🦆", "🐥"],
+            ["🐼", "🐨", "🦘", "🐪", "🦒", "🦓", "🐘", "🦏", "🦛", "🐒"],
+            ["🐭", "🐀", "🦇", "🦦", "🦝", "🦫", "🦨", "🐢", "🐸", "🦎"],
+            ["🦁", "🐯", "🐆", "🐅", "🐈‍⬛", "🐻‍❄️", "🐊", "🦈", "🐍", "🦂"]
+          ];
 
-      <div class="brand-plate">
-        <h1>Play2Study <span>Language</span></h1>
-        <p id="txtSubtitle">Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude</p>
-      </div>
-    </header>
-
-    <main class="card" style="display:flex;flex-direction:column;gap:12px;">
-      <div class="row-between" style="background:#f0f9ff;border:1px solid #bae6fd;padding:8px 12px;border-radius:14px;">
-        <label for="authStudyLangSelect" id="lblAuthStudyLang" style="font-size:12px;font-weight:800;color:#0c4a6e;">🗣️ Õppimiskeel:</label>
-        <select id="authStudyLangSelect" class="select" style="width:auto;min-width:170px;padding:6px 10px;font-size:13px;"></select>
-      </div>
-
-      <div class="tab-switch">
-        <button type="button" id="btnTabLogin" data-action="show-auth-tab" data-tab="login" class="tab-active">Logi sisse</button>
-        <button type="button" id="btnTabRegister" data-action="show-auth-tab" data-tab="register" class="tab-inactive">Loo konto</button>
-      </div>
-
-      <div id="authMessage" class="alert-box alert-err hidden"></div>
-
-      <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;" novalidate>
-        <div class="field">
-          <label for="loginUser" id="lblLoginUser">Mängunimi või e-post</label>
-          <input id="loginUser" class="input" type="text" placeholder="Nutikas Tiiger10" />
-        </div>
-        <div class="field">
-          <div class="row-between">
-            <label for="loginPass" id="lblLoginPass">Parool</label>
-            <button type="button" id="btnForgotPass" data-action="forgot-pass" style="background:none;border:none;color:#0284c7;font-size:11px;font-weight:800;cursor:pointer;">Unustasid parooli?</button>
-          </div>
-          <input id="loginPass" class="input" type="password" placeholder="••••••••" />
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
-          <input id="loginRemember" type="checkbox" checked />
-          <span id="lblLoginRemember">Jäta mind meelde</span>
-        </label>
-        <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-full">Logi sisse ja alusta →</button>
-      </form>
-
-      <form id="registerForm" class="hidden" style="flex-direction:column;gap:10px;" novalidate>
-        <div class="field">
-          <div class="row-between">
-            <label for="regUser" id="lblRegUser">Mängunimi</label>
-            <button type="button" id="btnGenName" data-action="gen-name" class="btn btn-soft btn-sm">🎲 Genereeri nimi</button>
-          </div>
-          <input id="regUser" class="input" type="text" maxlength="20" placeholder="Nutikas Tiiger10" />
-          <small id="txtNameRule" style="font-size:11px;color:#475569;font-weight:600;">3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.</small>
-        </div>
-
-        <div class="field">
-          <label id="lblRegAvatar">Vali tasuta algusloom (5 valikut)</label>
-          <div id="regAvatarBox" class="avatar-grid-5"></div>
-        </div>
-
-        <div class="field" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:14px;">
-          <div class="row-between">
-            <label for="regAge" id="lblRegAge">🎂 Vanus</label>
-            <span id="regAgeDisplay" style="font-size:12px;font-weight:900;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:8px;">8</span>
-          </div>
-          <input id="regAge" type="range" min="5" max="99" value="8" style="width:100%;" />
-        </div>
-
-        <div class="field" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:14px;">
-          <label id="lblRegBg">🌈 Tausta värv (13 teemat)</label>
-          <div id="regBgSwatches" class="swatch-row"></div>
-        </div>
-
-        <div class="field">
-          <label for="regEmail" id="lblRegEmail">E-posti aadress (valikuline)</label>
-          <input id="regEmail" class="input" type="email" placeholder="valikuline" />
-          <div id="txtEmailWarn" class="alert-box alert-warn">⚠️ Konto loomiseks piisab kasutajanimest ja paroolist. Kui parool ununeb ilma e-postita, ei ole parooli taastamine võimalik.</div>
-        </div>
-
-        <div class="field">
-          <label for="regPass" id="lblRegPass">Parool (vähemalt 6 märki)</label>
-          <input id="regPass" class="input" type="password" placeholder="••••••••" />
-        </div>
-
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font
+          const UI = {
+            et: {
+              subtitle: "Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude",
+              studyLangLbl: "🗣️ Õppimiskeel:", loginTab: "Logi sisse", regTab: "Loo konto",
+              userLbl: "Mängunimi või e-post", passLbl: "Parool", forgot: "Unustasid parooli?", remember: "Jäta mind meelde",
+              loginBtn: "Logi sisse ja alusta →", nickLbl: "Mängunimi", genBtn: "🎲 Genereeri nimi",
+              nameRule: "3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.",
+              avatarLbl: "Vali tasuta algusloom (5 valikut)", ageLbl: "🎂 Vanus", bgLbl: "🌈 Tausta värv (13 teemat)",
+              emailLbl: "E-posti aadress (valikuline)",
+              emailWarn: "⚠️ Konto loomiseks piisab kasutajanimest ja paroolist. Kui parool ununeb ilma e-postita, ei ole parooli taastamine võimalik.",
+              newPassLbl: "Parool (vähemalt 6 märki)", regBtn: "Loo konto ja alusta →", orTxt: "VÕI",
+              guestBtn: "🎮 Mängi külalisena (proovi kohe)", leaderboard: "🏆 Edetabel",
+              barStudy: "Õppimiskeel:", barTarget: "Võõrkeel:", chooseTarget: "Vali keel",
+              lvl1: "🌱 Algaja", lvl2: "🧭 Avastaja", lvl3: "👑 Legend",
+              nextLvl: "Järgmine tase: Avastaja (300 XP)", legendLvl: "Legend: 1500 XP (+1 lisakeel)",
+              navStories: "Jutud", navFav: "Lemmikud", navHang: "Poomine", navMem: "Mälumäng", navVocab: "Sõnavara", navDial: "Vestlused",
+              nextStory: "🎲 Järgmine lugu", immersionLbl: "📚 Võõrkeel jutus:",
+              dOne: "1 sõna lauses", dMore: "Rohkem sõnu (2–4)", dFull: "Terved laused",
+              allStories: "← Kõik jutud", favAdd: "⭐ Lisa lemmikuks", favAdded: "⭐ Lemmik", doneStory: "✅ Lõpeta lugu (+15 XP)",
+              favHead: "⭐ Sinu lemmiklood", favInfo: "Märgi lemmikuks lood, mida soovid igal ajal uuesti lugeda.",
+              hangHead: "🪢 Poomismäng", hangSub: "Arva tähthaaval võõrkeelne sõna (+10 XP)", newWord: "🔄 Uus sõna",
+              hangClue: "💡 Vihje", hangErr: "Vigu", hangWin: "🎉 Õige! +10 XP", hangLose: "Sõna oli:", listen: "🔊 Kuula",
+              memHead: "🧠 Mälumäng", memSub: "Ühenda 4 võõrsõna tõlkega! 3 võõrsõna jäävad üle (+15 XP)", newGame: "🔄 Uus mäng",
+              memPairs: "Leitud paarid", memExtra: "⚠️ 7 võõrsõnast 3 jäävad üle", memWin: "🎉 Kõik 4 paari leitud! +15 XP!",
+              memCol1: "Võõrsõnad (7 valikut)", memCol2: "Tõlked (4 tähendust)",
+              vocabHead: "📒 Sõnavara vihik", vocabSub: "Kõik lugudes puudutatud ja mängudes õpitud sõnad",
+              dialHead: "💬 Päriselu vestlused", nextDial: "🔄 Järgmine vestlus",
+              supportProj: "❤️ Toeta Play2Study projekti", reportBtn: "📩 Teata probleemist / jaga soovitusi",
+              privacyBtn: "🔒 Privaatsuspoliitika", termsBtn: "📜 Kasutus- ja ostutingimused",
+              profHead: "🐾 Profiil ja seaded", lockOk: "🔒 Seaded kinnitatud", lockEdit: "🔓 Muuda seadeid",
+              saveSet: "✓ Kinnita seaded", logout: "🚪 Logi välja",
+              targetHead: "🌍 Vali õpitav võõrkeel (23 keelt)",
+              targetHint: "Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (1500 XP) või täispaketiga.",
+              lockTarget: "✓ Kinnita keele valik", buyLangs: "🌐 Ava kõik 23 keelt (5 € PayPal)",
+              animals: ["Tiiger", "Rebane", "Öökull", "Karupoeg", "Siil"],
+              cats: ["🌲 Metsloomad", "🏡 Koduloomad", "🦅 Linnud", "🌴 Eksootilised", "🐾 Väiksed loomad", "🦁 Kiskjad"],
+              topics: ["⚽ Sport ja liikumine", "🚗 Autod, tehnika ja liiklus", "🌲 Loodus, mets ja loomad", "🏛️ Meresõit, maadeavastajad ja ajalugu", "🚀 Kosmos, teadus ja avastused", "🌱 Õpetlikud jutud lastele"]
+            },
+            en: {
+              subtitle: "Learn languages through exciting stories, pronunciation, and word games",
+              studyLangLbl: "🗣️ Study language:", loginTab: "Log in", regTab: "Create account",
+              userLbl: "Username or email", passLbl: "Password", forgot: "Forgot password?", remember: "Remember me",
+              loginBtn: "Log in and start →", nickLbl: "Username", genBtn: "🎲 Generate name",
+              nameRule: "3–20 characters. Friendly username without profanity or griefer style.",
+              avatarLbl: "Choose a free starter animal (5 choices)", ageLbl: "🎂 Age", bgLbl: "🌈 Background color (13 themes)",
+              emailLbl: "Email address (optional)",
+              emailWarn: "⚠️ Username and password are enough to create an account. Without email, forgotten passwords cannot be recovered.",
+              newPassLbl: "Password (at least 6 characters)", regBtn: "Create account and start →", orTxt: "OR",
+              guestBtn: "🎮 Play as guest (try now)", leaderboard: "🏆 Leaderboard",
+              barStudy: "Study in:", barTarget: "Target:", chooseTarget: "Choose",
+              lvl1: "🌱 Beginner", lvl2: "🧭 Explorer", lvl3: "👑 Legend",
+              nextLvl: "Next level: Explorer (300 XP)", legendLvl: "Legend: 1500 XP (+1 extra language)",
+              navStories: "Stories", navFav: "Favorites", navHang: "Hangman", navMem: "Memory", navVocab: "Vocab", navDial: "Dialogues",
+              nextStory: "🎲 Next story", immersionLbl: "📚 Foreign words:",
+              dOne: "1 word / sentence", dMore: "More words (2–4)", dFull: "Full sentences",
+              allStories: "← All stories", favAdd: "⭐ Favorite", favAdded: "⭐ Favorited", doneStory: "✅ Complete story (+15 XP)",
+              favHead: "⭐ Your favorite stories", favInfo: "Bookmark stories you want to re-read anytime.",
+              hangHead: "🪢 Hangman", hangSub: "Guess the foreign word letter by letter (+10 XP)", newWord: "🔄 New word",
+              hangClue: "💡 Clue", hangErr: "Mistakes", hang
