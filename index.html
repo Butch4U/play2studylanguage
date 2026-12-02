@@ -583,6 +583,20 @@
           <button type="button" id="btnNextRandomStory" data-action="next-story" class="btn btn-primary btn-sm">🎲 Järgmine lugu</button>
         </div>
 
+        <div class="row-between" style="background:#f0f9ff;border:1px solid #bae6fd;padding:8px 12px;border-radius:14px;">
+          <label for="storyPageCountSelect" id="lblPageCount" style="font-size:12px;font-weight:800;color:#0c4a6e;">📄 Lehekülgi (A4):</label>
+          <div class="row-center" style="gap:6px;">
+            <select id="storyPageCountSelect" class="select" style="width:auto;min-width:95px;padding:6px 10px;font-size:12px;">
+              <option value="1">1 lk</option>
+              <option value="2">2 lk</option>
+              <option value="3">3 lk</option>
+              <option value="4">4 lk</option>
+              <option value="5">5 lk</option>
+            </select>
+            <button type="button" id="btnConfirmStoryPages" data-action="confirm-story-pages" class="btn btn-primary btn-sm">✓ Kinnita</button>
+          </div>
+        </div>
+
         <div class="row-between" style="background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:14px;">
           <span id="lblImmersion" style="font-size:12px;font-weight:800;color:#78350f;">📚 Võõrkeel jutus:</span>
           <div class="row-center">
@@ -792,7 +806,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v17_state";
+          const STORE_KEY = "play2study_v18_state";
           const PAYPAL_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
           const memFallback = {};
@@ -911,6 +925,8 @@
             et: {
               subtitle: "Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude",
               studyLangLbl: "🗣️ Õppimiskeel:", confirmAuthLang: "✓ Kinnita",
+              pageCountLbl: "📄 Lehekülgi (A4):", confirmPagesBtn: "✓ Kinnita",
+              prevPageBtn: "← Eelmine lk", nextPageBtn: "Järgmine lk →", pageIndicator: "Leht",
               loginTab: "Logi sisse", regTab: "Loo konto",
               userLbl: "Mängunimi või e-post", userPh: "Nutikas Tiiger10",
               passLbl: "Parool", passPh: "••••••••",
@@ -959,7 +975,8 @@
               errBadName: "Nimi peab olema 3–20 märki ja sobilik.", errBadEmail: "Sisesta kehtiv e-posti aadress (nt nimi@näide.ee).",
               errShortPass: "Parool peab olema vähemalt 6 märki.",
               noEmailReset: "Sellel kontol pole e-posti aadressi – parooli taastamine pole võimalik.",
-              toastLangSwitched: "🗣️ Õppekeel vahetatud", toastSaved: "✓ Seaded kinnitatud", toastLangSaved: "✓ Keele valik kinnitatud",
+              toastLangSwitched: "🗣️ Õppekeel vahetatud", toastPagesConfirmed: "📄 Lehekülgede arv kinnitatud",
+              toastSaved: "✓ Seaded kinnitatud", toastLangSaved: "✓ Keele valik kinnitatud",
               toastAvatarLocked: "🔒 Ava see loomaavatari pakk esmalt poest", toastSent: "✉️ Teade saadetud (fielaurakeel@gmail.com)",
               toastNeedMsg: "Kirjuta esmalt teade.", toastPlus5: "✅ Lugu lõpetatud! +5 XP", toastPlus10: "💳 Tasumine kinnitatud! +10 XP",
               toastPackUnlocked: "✨ Uus avatari pakk avatud! +10 XP", toastLangsUnlocked: "🌍 Kõik 23 keelt avatud! +10 XP",
@@ -979,12 +996,12 @@
               topics: ["⚽ Sport ja liikumine", "🚗 Autod, tehnika ja liiklus", "🌲 Loodus, mets ja loomad", "🏛️ Meresõit, maadeavastajad ja ajalugu", "🚀 Kosmos, teadus ja avastused", "🌱 Õpetlikud jutud lastele"],
               storyPrefix: "Lugu",
               pBuilder: [
-                (w, f) => `Ühel ilusal hommikul algas teekond, kus tähtsad olid ${f[0]} ja ${f[1]}. Kõik jälgisid tähelepanelikult ümbrust ja õppisid koos.`,
-                (w, f) => `Teekonna jooksul sai selgeks, kuidas ${f[1]} ja ${f[2]} üksteist täiendavad. Rahu ja tähelepanu aitasid iga sammu juures.`,
-                (w, f) => `Päeval tehti lühike paus ja arutati, kuidas ${f[2]} ning ${f[3]} mõjutavad kogu päeva kulgu.`,
-                (w, f) => `Pärastlõunal muutus ülesanne põnevamaks, kui lisandusid ${f[3]} ja ${f[4]}. Koos leiti nutikas lahendus.`,
-                (w, f) => `Enne õhtut korrati üle, mida ${f[0]}, ${f[2]} ja ${f[4]} olid õpetanud. Harjutamine teeb asjad selgeks.`,
-                (w, f) => `Õhtul jõuti rahulolevalt tagasi uute teadmiste ja hea tundega.`
+                (w, f, pageNo) => `Leheküljel ${pageNo} algab päev põneva avastusega, kus olulist rolli mängivad ${f[0]} ja ${f[1]}. Kõik osalejad jälgivad tähelepanelikult ümbrust, märkavad väikseid detaile ja arutavad koos, kuidas uued teadmised igapäevases tegevuses kasuks tulevad. Ühine uudishimu loob kindla ja rahuliku õhkkonna, kus iga mõte on väärtuslik.`,
+                (w, f, pageNo) => `Edasi liikudes muutub seos ${f[1]} ja ${f[2]} vahel üha selgemaks. Kaaslased võrdlevad erinevaid vaatenurki, katsetavad rahulikke lahendusi ja toetavad üksteist siis, kui ülesanne nõuab rohkem keskendumist. Just järjepidevus ja avatud meel aitavad leida parima tee ka keerulisemates olukordades.`,
+                (w, f, pageNo) => `Päeva keskel peatutakse hetkeks, et mõelda läbi, kuidas ${f[2]} ning ${f[3]} mõjutavad kogu teekonna rütmi. Vestluse käigus jagatakse tähelepanekuid sellest, kuidas tasakaal ja tähelepanelikkus aitavad hoida tempot nii, et keegi ei kiirusta liigselt ega jäta olulist tähelepanuta.`,
+                (w, f, pageNo) => `Pärastlõunal toob uus etapp kaasa värskeid ülesandeid, milles põimuvad ${f[3]} ja ${f[4]}. Osalejad katsetavad erinevaid lähenemisi, kuulavad üksteise selgitusi ja märkavad, kuidas koostöös sünnivad läbimõeldud ja toimivad lahendused. Iga katse annab juurde enesekindlust ja selgust.`,
+                (w, f, pageNo) => `Enne õhtut võetakse aega, et korrata üle peamised mõtted, mida ${f[0]}, ${f[2]} ja ${f[4]} on sellel leheküljel esile toonud. Rahulik kordamine kinnistab õpitu ja näitab, kuidas kannatlik harjutamine muudab esmapilgul rasked sammud lihtsaks ja loomulikuks.`,
+                (w, f, pageNo) => `Õhtu saabudes tehakse leheküljest ${pageNo} kokkuvõte ja liigutakse edasi uue innuga. Õpitud sõnad ja mõtted jäävad meelde ning loovad tugeva aluse järgmiseks lugemiseks ja keelepraktikaks.`
               ],
               dialLines: [
                 (w, f) => `Tere! Kas saaksin ${f.vesi} ja vaadata ${f.raamat}?`,
@@ -998,6 +1015,8 @@
             en: {
               subtitle: "Learn languages through exciting stories, pronunciation, and word games",
               studyLangLbl: "🗣️ Study language:", confirmAuthLang: "✓ Confirm",
+              pageCountLbl: "📄 Pages (A4):", confirmPagesBtn: "✓ Confirm",
+              prevPageBtn: "← Prev page", nextPageBtn: "Next page →", pageIndicator: "Page",
               loginTab: "Log in", regTab: "Create account",
               userLbl: "Username or email", userPh: "Smart Tiger10",
               passLbl: "Password", passPh: "••••••••",
@@ -1046,7 +1065,8 @@
               errBadName: "Name must be 3–20 characters and friendly.", errBadEmail: "Enter a valid email address (e.g. name@example.com).",
               errShortPass: "Password must be at least 6 characters.",
               noEmailReset: "No email was saved on this account – password recovery is unavailable.",
-              toastLangSwitched: "🗣️ Study language updated", toastSaved: "✓ Settings confirmed", toastLangSaved: "✓ Language confirmed",
+              toastLangSwitched: "🗣️ Study language updated", toastPagesConfirmed: "📄 Page count confirmed",
+              toastSaved: "✓ Settings confirmed", toastLangSaved: "✓ Language confirmed",
               toastAvatarLocked: "🔒 Unlock this animal pack in the store first", toastSent: "✉️ Message sent (fielaurakeel@gmail.com)",
               toastNeedMsg: "Write a message first.", toastPlus5: "✅ Story completed! +5 XP", toastPlus10: "💳 Payment confirmed! +10 XP",
               toastPackUnlocked: "✨ New avatar pack unlocked! +10 XP", toastLangsUnlocked: "🌍 All 23 languages unlocked! +10 XP",
@@ -1066,12 +1086,12 @@
               topics: ["⚽ Sports & Movement", "🚗 Cars & Traffic", "🌲 Nature & Animals", "🏛️ Seafaring & History", "🚀 Space & Science", "🌱 Educational Stories for Children"],
               storyPrefix: "Story",
               pBuilder: [
-                (w, f) => `On a bright morning a journey began where ${f[0]} and ${f[1]} mattered most. Everyone watched closely and learned together.`,
-                (w, f) => `As the journey went on, it became clear how ${f[1]} and ${f[2]} connect. Calm focus helped at every step.`,
-                (w, f) => `At midday they took a short break to talk about how ${f[2]} and ${f[3]} shape the day.`,
-                (w, f) => `In the afternoon the task grew even more interesting as ${f[3]} and ${f[4]} joined. Together they found a smart solution.`,
-                (w, f) => `Before evening they reviewed what ${f[0]}, ${f[2]}, and ${f[4]} had taught. Steady practice makes things clear.`,
-                (w, f) => `When evening came they headed back happily with new knowledge and good spirits.`
+                (w, f, pageNo) => `On page ${pageNo}, a bright morning journey begins where ${f[0]} and ${f[1]} take center stage. Everyone observes the surroundings closely, notices small details, and talks together about how new knowledge helps in everyday life. Shared curiosity creates a calm and welcoming space where every idea matters.`,
+                (w, f, pageNo) => `As the journey continues on page ${pageNo}, the connection between ${f[1]} and ${f[2]} becomes even clearer. Companions compare different viewpoints, test calm approaches, and support each other whenever a task calls for extra focus. Steady effort and openness help find thoughtful solutions.`,
+                (w, f, pageNo) => `Around midday on page ${pageNo}, they pause to reflect on how ${f[2]} and ${f[3]} shape the rhythm of the day. In conversation they share observations on pacing and mindfulness so nobody rushes past important clues or loses sight of the goal.`,
+                (w, f, pageNo) => `In the afternoon on page ${pageNo}, a new stage brings fresh challenges involving ${f[3]} and ${f[4]}. Learners try different methods, listen to each other's explanations, and see how teamwork leads to clear and practical results. Every step builds confidence.`,
+                (w, f, pageNo) => `Before evening on page ${pageNo}, they review the key ideas highlighted by ${f[0]}, ${f[2]}, and ${f[4]}. Calm review reinforces what was practiced and shows how patient repetition turns challenging steps into easy habits.`,
+                (w, f, pageNo) => `As evening settles on page ${pageNo}, they wrap up the page and move forward with renewed energy. The vocabulary and ideas stay memorable and build a strong foundation for the next reading session.`
               ],
               dialLines: [
                 (w, f) => `Hello! Could I get ${f.vesi} and see ${f.raamat}?`,
@@ -1081,18 +1101,96 @@
                 (w, f) => `Look, ${f.mets} is calm and ${f.tähed} shine in the sky.`,
                 (w, f) => `${f.kuu} lights the trail and we have plenty of time.`
               ]
+            }
+          };
+
+          const EXTRA_LANG_META = {
+            lv: {
+              subtitle: "Mācies valodas ar aizraujošiem stāstiem, izrunu un vārdu spēlēm",
+              studyLangLbl: "🗣️ Mācību valoda:", confirmAuthLang: "✓ Apstiprināt",
+              pageCountLbl: "📄 Lapas (A4):", confirmPagesBtn: "✓ Apstiprināt",
+              prevPageBtn: "← Iepriekšējā lapa", nextPageBtn: "Nākamā lapa →", pageIndicator: "Lapa",
+              loginTab: "Pieslēgties", regTab: "Izveidot kontu",
+              userLbl: "Lietotājvārds vai e-pasts", passLbl: "Parole", forgot: "Aizmirsi paroli?", remember: "Atcerēties mani",
+              loginBtn: "Pieslēgties un sākt →", googleLogin: "Pieslēgties ar Google",
+              nickLbl: "Spēlētāja vārds", genBtn: "🎲 Ģenerēt vārdu",
+              avatarLbl: "Izvēlies bezmaksas dzīvnieku (5)", ageLbl: "🎂 Vecums", bgLbl: "🌈 Fona krāsa (13 tēmas)",
+              emailLbl: "E-pasta adrese", newPassLbl: "Parole (vismaz 6 rakstzīmes)", regBtn: "Izveidot kontu un sākt →",
+              guestBtn: "🎮 Spēlēt kā viesim", leaderboard: "🏆 Līderu saraksts", barStudy: "Mācību valoda:", barTarget: "Svešvaloda:",
+              chooseTarget: "Izvēlēties", navStories: "Stāsti", navFav: "Izlase", navHang: "Karātavas", navMem: "Atmiņa",
+              navVocab: "Vārdnīca", navDial: "Dialogi", nextStory: "🎲 Nākamais stāsts", immersionLbl: "📚 Svešvārdi:",
+              dOne: "1 vārds teikumā", dMore: "Vairāk vārdu (2–4)", dFull: "Pilni teikumi", allStories: "← Visi stāsti",
+              favAdd: "⭐ Izlasei", favAdded: "⭐ Izlasē", doneStory: "✅ Pabeigt (+5 XP)", hangHead: "🪢 Karātavas",
+              newWord: "🔄 Jauns vārds", hangClue: "💡 Padoms", hangErr: "Kļūdas", listen: "🔊 Klausīties",
+              memHead: "🧠 Atmiņas spēle", newGame: "🔄 Jauna spēle", vocabHead: "📒 Vārdu burtnīca", dialHead: "💬 Dzīves dialogi",
+              nextDial: "🔄 Nākamais dialogs", supportProj: "❤️ Atbalstīt Play2Study", reportBtn: "📩 Ziņot par problēmu",
+              paypalFooterBtn: "💳 PayPal (+10 XP)", privacyBtn: "🔒 Privātums", termsBtn: "📜 Noteikumi",
+              profHead: "🐾 Profils un iestatījumi", lockOk: "🔒 Apstiprināts", lockEdit: "🔓 Mainīt", saveSet: "✓ Apstiprināt", logout: "🚪 Iziet",
+              targetHead: "🌍 Izvēlies svešvalodu (23 valodas)", lockTarget: "✓ Apstiprināt valodu",
+              buyLangs: "🌐 Atvērt visas 23 valodas (PayPal +10 XP)", storyPrefix: "Stāsts",
+              animals: ["Tīģeris", "Lapsa", "Pūce", "Lācis", "Ezis"]
+            },
+            lt: {
+              subtitle: "Mokykitės kalbų per įdomias istorijas, tarimą ir žodžių žaidimus",
+              studyLangLbl: "🗣️ Mokymosi kalba:", confirmAuthLang: "✓ Patvirtinti",
+              pageCountLbl: "📄 Puslapiai (A4):", confirmPagesBtn: "✓ Patvirtinti",
+              prevPageBtn: "← Ankstesnis psl.", nextPageBtn: "Kitas psl. →", pageIndicator: "Puslapis",
+              loginTab: "Prisijungti", regTab: "Sukurti paskyrą",
+              userLbl: "Vardas arba el. paštas", passLbl: "Slaptažodis", forgot: "Pamiršote slaptažodį?", remember: "Prisiminti mane",
+              loginBtn: "Prisijungti ir pradėti →", googleLogin: "Prisijungti su „Google“",
+              nickLbl: "Žaidėjo vardas", genBtn: "🎲 Sugeneruoti vardą",
+              avatarLbl: "Pasirinkite nemokamą gyvūną (5)", ageLbl: "🎂 Amžius", bgLbl: "🌈 Fono spalva (13)",
+              emailLbl: "El. pašto adresas", newPassLbl: "Slaptažodis (bent 6 simboliai)", regBtn: "Sukurti paskyrą ir pradėti →",
+              guestBtn: "🎮 Žaisti kaip svečiui", leaderboard: "🏆 Lyderių lentelė", barStudy: "Mokymosi kalba:", barTarget: "Užsienio:",
+              chooseTarget: "Pasirinkti", navStories: "Istorijos", navFav: "Mėgstami", navHang: "Kartuvės", navMem: "Atmintis",
+              navVocab: "Žodynas", navDial: "Dialogai", nextStory: "🎲 Kita istorija", immersionLbl: "📚 Užsienio žodžiai:",
+              dOne: "1 žodis sakinyje", dMore: "Daugiau žodžių (2–4)", dFull: "Visi sakiniai", allStories: "← Visos istorijos",
+              favAdd: "⭐ Mėgstamas", favAdded: "⭐ Mėgstamuose", doneStory: "✅ Užbaigti (+5 XP)", hangHead: "🪢 Kartuvės",
+              newWord: "🔄 Naujas žodis", hangClue: "💡 Užuomina", hangErr: "Klaidos", listen: "🔊 Klausyti",
+              memHead: "🧠 Atminties žaidimas", newGame: "🔄 Naujas žaidimas", vocabHead: "📒 Žodyno sąsiuvinis", dialHead: "💬 Kasdieniai dialogai",
+              nextDial: "🔄 Kitas dialogas", supportProj: "❤️ Paremti Play2Study", reportBtn: "📩 Pranešti apie problemą",
+              paypalFooterBtn: "💳 PayPal (+10 XP)", privacyBtn: "🔒 Privatumas", termsBtn: "📜 Sąlygos",
+              profHead: "🐾 Profilis ir nustatymai", lockOk: "🔒 Patvirtinta", lockEdit: "🔓 Keisti", saveSet: "✓ Patvirtinti", logout: "🚪 Atsijungti",
+              targetHead: "🌍 Pasirinkite užsienio kalbą (23 kalbos)", lockTarget: "✓ Patvirtinti kalbą",
+              buyLangs: "🌐 Atrakinti visas 23 kalbas (PayPal +10 XP)", storyPrefix: "Istorija",
+              animals: ["Tigras", "Lapė", "Pelėda", "Lokys", "Ežys"]
+            },
+            es: {
+              subtitle: "Aprende idiomas con historias emocionantes, pronunciación y juegos",
+              studyLangLbl: "🗣️ Idioma de estudio:", confirmAuthLang: "✓ Confirmar",
+              pageCountLbl: "📄 Páginas (A4):", confirmPagesBtn: "✓ Confirmar",
+              prevPageBtn: "← Pág. anterior", nextPageBtn: "Pág. siguiente →", pageIndicator: "Página",
+              loginTab: "Iniciar sesión", regTab: "Crear cuenta",
+              userLbl: "Usuario o correo", passLbl: "Contraseña", forgot: "¿Olvidaste tu contraseña?", remember: "Recordarme",
+              loginBtn: "Entrar y empezar →", googleLogin: "Iniciar sesión con Google",
+              nickLbl: "Nombre de usuario", genBtn: "🎲 Generar nombre",
+              avatarLbl: "Elige tu animal inicial gratis (5)", ageLbl: "🎂 Edad", bgLbl: "🌈 Color de fondo (13 temas)",
+              emailLbl: "Correo electrónico", newPassLbl: "Contraseña (mín. 6 caracteres)", regBtn: "Crear cuenta y empezar →",
+              guestBtn: "🎮 Jugar como invitado", leaderboard: "🏆 Clasificación", barStudy: "Estudiar en:", barTarget: "Idioma:",
+              chooseTarget: "Elegir", navStories: "Historias", navFav: "Favoritos", navHang: "Ahorcado", navMem: "Memoria",
+              navVocab: "Vocabulario", navDial: "Diálogos", nextStory: "🎲 Siguiente historia", immersionLbl: "📚 Palabras extranjeras:",
+              dOne: "1 palabra / frase", dMore: "Más palabras (2–4)", dFull: "Frases completas", allStories: "← Todas las historias",
+              favAdd: "⭐ Favorito", favAdded: "⭐ En favoritos", doneStory: "✅ Completar (+5 XP)", hangHead: "🪢 Ahorcado",
+              newWord: "🔄 Nueva palabra", hangClue: "💡 Pista", hangErr: "Errores", listen: "🔊 Escuchar",
+              memHead: "🧠 Juego de memoria", newGame: "🔄 Nuevo juego", vocabHead: "📒 Cuaderno de vocabulario", dialHead: "💬 Conversaciones reales",
+              nextDial: "🔄 Siguiente diálogo", supportProj: "❤️ Apoyar Play2Study", reportBtn: "📩 Reportar problema / sugerencias",
+              paypalFooterBtn: "💳 PayPal (+10 XP)", privacyBtn: "🔒 Privacidad", termsBtn: "📜 Términos",
+              profHead: "🐾 Perfil y ajustes", lockOk: "🔒 Confirmado", lockEdit: "🔓 Editar", saveSet: "✓ Confirmar", logout: "🚪 Cerrar sesión",
+              targetHead: "🌍 Elige idioma extranjero (23 idiomas)", lockTarget: "✓ Confirmar idioma",
+              buyLangs: "🌐 Desbloquear 23 idiomas (PayPal +10 XP)", storyPrefix: "Historia",
+              animals: ["Tigre", "Zorro", "Búho", "Oso", "Erizo"]
             },
             de: {
               subtitle: "Lerne Sprachen mit spannenden Geschichten, Aussprache und Wortspielen",
               studyLangLbl: "🗣️ Lernsprache:", confirmAuthLang: "✓ Bestätigen",
+              pageCountLbl: "📄 Seiten (A4):", confirmPagesBtn: "✓ Bestätigen",
+              prevPageBtn: "← Vorherige S.", nextPageBtn: "Nächste S. →", pageIndicator: "Seite",
               loginTab: "Anmelden", regTab: "Konto erstellen",
-              userLbl: "Benutzername oder E-Mail", userPh: "Kluger Tiger10",
-              passLbl: "Passwort", forgot: "Passwort vergessen?", remember: "Angemeldet bleiben",
+              userLbl: "Benutzername oder E-Mail", passLbl: "Passwort", forgot: "Passwort vergessen?", remember: "Angemeldet bleiben",
               loginBtn: "Anmelden und starten →", googleLogin: "Mit Google anmelden",
               nickLbl: "Benutzername", genBtn: "🎲 Namen erzeugen",
               avatarLbl: "Wähle ein kostenloses Starttier (5)", ageLbl: "🎂 Alter", bgLbl: "🌈 Hintergrundfarbe (13 Themen)",
-              emailLbl: "E-Mail-Adresse", emailPh: "name@beispiel.de",
-              newPassLbl: "Passwort (mind. 6 Zeichen)", regBtn: "Konto erstellen und starten →",
+              emailLbl: "E-Mail-Adresse", newPassLbl: "Passwort (mind. 6 Zeichen)", regBtn: "Konto erstellen und starten →",
               guestBtn: "🎮 Als Gast spielen", leaderboard: "🏆 Bestenliste", barStudy: "Lernsprache:", barTarget: "Zielsprache:",
               chooseTarget: "Wählen", navStories: "Geschichten", navFav: "Favoriten", navHang: "Galgenmännchen", navMem: "Memory",
               navVocab: "Wortschatz", navDial: "Dialoge", nextStory: "🎲 Nächste Geschichte", immersionLbl: "📚 Fremdwörter:",
@@ -1105,23 +1203,7 @@
               profHead: "🐾 Profil und Einstellungen", lockOk: "🔒 Bestätigt", lockEdit: "🔓 Bearbeiten", saveSet: "✓ Bestätigen", logout: "🚪 Abmelden",
               targetHead: "🌍 Zielsprache wählen (23 Sprachen)", lockTarget: "✓ Sprache bestätigen",
               buyLangs: "🌐 Alle 23 Sprachen freischalten (PayPal +10 XP)", storyPrefix: "Geschichte",
-              animals: ["Tiger", "Fuchs", "Eule", "Bär", "Igel"],
-              pBuilder: [
-                (w, f) => `An einem hellen Morgen begann eine Reise, bei der ${f[0]} und ${f[1]} wichtig waren. Alle achteten aufmerksam und lernten zusammen.`,
-                (w, f) => `Auf dem Weg wurde klar, wie ${f[1]} und ${f[2]} zusammenhängen. Ruhige Aufmerksamkeit half bei jedem Schritt.`,
-                (w, f) => `Zur Mittagszeit machten sie eine Pause und besprachen, wie ${f[2]} und ${f[3]} den Tag prägen.`,
-                (w, f) => `Am Nachmittag wurde die Aufgabe spannender, als ${f[3]} und ${f[4]} hinzukamen. Gemeinsam fanden sie eine kluge Lösung.`,
-                (w, f) => `Vor dem Abend wiederholten sie, was ${f[0]}, ${f[2]} und ${f[4]} gezeigt hatten. Regelmäßiges Üben macht vieles klar.`,
-                (w, f) => `Am Abend kehrten sie zufrieden mit neuem Wissen zurück.`
-              ],
-              dialLines: [
-                (w, f) => `Hallo! Könnte ich ${f.vesi} bekommen und ${f.raamat} ansehen?`,
-                (w, f) => `Natürlich! Bitteschön, und ${f.päike} scheint draußen.`,
-                (w, f) => `Unser Freund lief schnell und spielte ${f.jalgpall}!`,
-                (w, f) => `Und das war ein Siegtreffer (${f.värav})! Herzlichen Glückwunsch!`,
-                (w, f) => `Schau, ${f.mets} ist ruhig und ${f.tähed} leuchten am Himmel.`,
-                (w, f) => `${f.kuu} beleuchtet den Weg und wir haben genug Zeit.`
-              ]
+              animals: ["Tiger", "Fuchs", "Eule", "Bär", "Igel"]
             }
           };
 
@@ -1152,6 +1234,20 @@
             return (DICT[key] && (DICT[key][lang] || DICT[key].en)) || key;
           }
 
+          // Full A4-length paragraph builders for any language
+          function buildA4ParagraphsForLang(code) {
+            const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
+            const tag = `${langObj.flag} ${langObj.name}`;
+            return [
+              (w, f, pageNo) => `${tag} • #${pageNo}: ${w[0]} & ${w[1]} → ${f[0]} / ${f[1]}. We follow the journey step by step, observe every detail carefully, and discuss how these words help us understand new situations in daily life. Taking time at the start builds strong focus and confidence.`,
+              (w, f, pageNo) => `${tag} • #${pageNo}: ${w[1]} & ${w[2]} → ${f[1]} / ${f[2]}. Along the path we see how ${w[1]} connects with ${w[2]}, compare ideas calmly, and support one another when a task requires patience. Thoughtful reflection keeps the pace steady and clear.`,
+              (w, f, pageNo) => `${tag} • #${pageNo}: ${w[2]} & ${w[3]} → ${f[2]} / ${f[3]}. Mid-journey we examine how ${w[2]} and ${w[3]} influence the whole day, share helpful observations, and keep our attention on meaningful progress rather than rushing ahead.`,
+              (w, f, pageNo) => `${tag} • #${pageNo}: ${w[3]} & ${w[4]} → ${f[3]} / ${f[4]}. Later in the chapter ${w[3]} and ${w[4]} bring new challenges and discoveries. Working side by side helps turn difficult ideas into practical, easy-to-follow steps.`,
+              (w, f, pageNo) => `${tag} • #${pageNo}: ${w[0]}, ${w[2]}, ${w[4]} → ${f[0]}, ${f[2]}, ${f[4]}. Before moving on we revisit the key takeaways from ${w[0]}, ${w[2]}, and ${w[4]}. Consistent practice makes unfamiliar vocabulary natural to remember.`,
+              (w, f, pageNo) => `${tag} • #${pageNo}: ${w[1]}, ${w[4]} → ${f[1]}, ${f[4]}. At the close of page ${pageNo}, we summarize what we practiced and get ready for the next page or story with fresh energy and curiosity.`
+            ];
+          }
+
           function buildDynamicLocale(code) {
             const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
             const tag = `${langObj.flag} ${langObj.name}`;
@@ -1159,6 +1255,11 @@
               subtitle: `${tag} — Play2Study Language`,
               studyLangLbl: `🗣️ ${tag}:`,
               confirmAuthLang: "✓",
+              pageCountLbl: `📄 ${tag}:`,
+              confirmPagesBtn: "✓",
+              prevPageBtn: "←",
+              nextPageBtn: "→",
+              pageIndicator: "P.",
               loginTab: `${tag} • IN`,
               regTab: `${tag} • UP`,
               userLbl: `${tag} • ID`,
@@ -1223,14 +1324,7 @@
               lockTarget: "✓",
               buyLangs: `🌐 ${tag} (+10 XP)`,
               storyPrefix: wordIn("raamat", code),
-              pBuilder: [
-                (w, f) => `${tag}: ${w[0]} & ${w[1]} → ${f[0]} / ${f[1]}.`,
-                (w, f) => `${tag}: ${w[1]} & ${w[2]} → ${f[1]} / ${f[2]}.`,
-                (w, f) => `${tag}: ${w[2]} & ${w[3]} → ${f[2]} / ${f[3]}.`,
-                (w, f) => `${tag}: ${w[3]} & ${w[4]} → ${f[3]} / ${f[4]}.`,
-                (w, f) => `${tag}: ${w[0]}, ${w[2]}, ${w[4]} → ${f[0]}, ${f[2]}, ${f[4]}.`,
-                (w, f) => `${tag}: ${w[1]}, ${w[4]} → ${f[1]}, ${f[4]}.`
-              ],
+              pBuilder: buildA4ParagraphsForLang(code),
               dialLines: [
                 (w, f) => `${tag}: ${w.vesi} (${f.vesi}) • ${w.raamat} (${f.raamat})`,
                 (w, f) => `${tag}: ${w.päike} (${f.päike}) • ${w.viisakus} (${f.viisakus})`,
@@ -1330,6 +1424,8 @@
             activeView: "stories",
             activeLb: "weekly",
             density: "one",
+            storyPageCount: Number(saved.storyPageCount) || 1,
+            storyCurrentPage: 1,
             openStoryId: null,
             hangmanIdx: 0,
             hangmanGuessed: [],
@@ -1386,7 +1482,8 @@
               weekKey: state.weekKey,
               monthKey: state.monthKey,
               weeklyXp: state.weeklyXp,
-              monthlyXp: state.monthlyXp
+              monthlyXp: state.monthlyXp,
+              storyPageCount: state.storyPageCount
             });
           }
 
@@ -1536,6 +1633,7 @@
             const textMap = {
               txtSubtitle: loc.subtitle, lblAuthStudyLang: loc.studyLangLbl,
               btnConfirmAuthLang: loc.confirmAuthLang,
+              lblPageCount: loc.pageCountLbl, btnConfirmStoryPages: loc.confirmPagesBtn,
               btnTabLogin: loc.loginTab, btnTabRegister: loc.regTab,
               lblLoginUser: loc.userLbl, lblLoginPass: loc.passLbl,
               lblGoogleLogin: loc.googleLogin,
@@ -1581,6 +1679,9 @@
               const el = document.getElementById(id);
               if (el) el.textContent = textMap[id];
             });
+
+            const pageSel = document.getElementById("storyPageCountSelect");
+            if (pageSel) pageSel.value = String(state.storyPageCount);
 
             const loginUserEl = document.getElementById("loginUser");
             const regUserEl = document.getElementById("regUser");
@@ -1667,18 +1768,25 @@
                 listBox.classList.add("hidden");
                 readBox.classList.remove("hidden");
                 const isFav = state.favorites.includes(st.id);
+                const totalPages = Math.max(1, Math.min(5, Number(state.storyPageCount) || 1));
+                const curPage = Math.max(1, Math.min(totalPages, Number(state.storyCurrentPage) || 1));
+                state.storyCurrentPage = curPage;
+
                 const builders = loc.pBuilder;
                 const tLangObj = LANGUAGES.find((l) => l.code === state.targetLang) || LANGUAGES[1];
 
+                // Rotate vocabulary order slightly per page while preserving A4 length
+                const rotatedWords = st.words.map((_, i) => st.words[(i + (curPage - 1)) % st.words.length]);
+
                 const parasHtml = builders.map((fn, pIdx) => {
-                  const studyWords = st.words.map((k) => wordIn(k, state.studyLang));
+                  const studyWords = rotatedWords.map((k) => wordIn(k, state.studyLang));
                   const limit = state.density === "full" ? 5 : (state.density === "more" ? 3 : 1);
                   let used = 0;
 
-                  const foreignTokens = st.words.map((k, kIdx) => {
+                  const foreignTokens = rotatedWords.map((k, kIdx) => {
                     const fw = wordIn(k, state.targetLang);
                     const sw = wordIn(k, state.studyLang);
-                    const pick = ((kIdx + pIdx) % st.words.length < limit) && used < limit;
+                    const pick = ((kIdx + pIdx + curPage) % rotatedWords.length < limit) && used < limit;
                     if (pick) {
                       used += 1;
                       return `<button type="button" data-action="speak-word" data-key="${escapeHtml(k)}" data-word="${escapeHtml(fw)}" class="foreign-word">${escapeHtml(fw)} <small>(${escapeHtml(sw)})</small> 🔊</button>`;
@@ -1686,13 +1794,21 @@
                     return `<span>${escapeHtml(sw)}</span>`;
                   });
 
-                  const baseSentence = fn(studyWords, foreignTokens);
+                  const baseSentence = fn(studyWords, foreignTokens, curPage);
                   if (state.density === "full") {
-                    const foreignPhrase = st.words.slice(0, 3).map((k) => wordIn(k, state.targetLang)).join(" • ");
-                    return `<p class="story-para">${baseSentence}</p><div data-action="speak-word" data-key="${escapeHtml(st.words[0])}" data-word="${escapeHtml(foreignPhrase)}" class="sentence-chip">${tLangObj.flag} <strong>${escapeHtml(foreignPhrase)}</strong> 🔊</div>`;
+                    const foreignPhrase = rotatedWords.slice(0, 3).map((k) => wordIn(k, state.targetLang)).join(" • ");
+                    return `<p class="story-para">${baseSentence}</p><div data-action="speak-word" data-key="${escapeHtml(rotatedWords[0])}" data-word="${escapeHtml(foreignPhrase)}" class="sentence-chip">${tLangObj.flag} <strong>${escapeHtml(foreignPhrase)}</strong> 🔊</div>`;
                   }
                   return `<p class="story-para">${baseSentence}</p>`;
                 }).join("");
+
+                const pagerHtml = totalPages > 1
+                  ? `<div class="row-between" style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;">
+                      <button type="button" data-action="prev-story-page" class="btn btn-soft btn-sm" ${curPage <= 1 ? "disabled" : ""}>${loc.prevPageBtn}</button>
+                      <span style="font-size:12px;font-weight:900;color:#0369a1;">${escapeHtml(loc.pageIndicator)} ${curPage} / ${totalPages}</span>
+                      <button type="button" data-action="next-story-page" class="btn btn-soft btn-sm" ${curPage >= totalPages ? "disabled" : ""}>${loc.nextPageBtn}</button>
+                    </div>`
+                  : "";
 
                 readBox.innerHTML = `
                   <div class="row-between" style="margin-bottom:10px;">
@@ -1700,9 +1816,13 @@
                     <button type="button" data-action="toggle-fav" data-id="${st.id}" class="btn ${isFav ? "btn-amber" : "btn-soft"} btn-sm">${isFav ? loc.favAdded : loc.favAdd}</button>
                   </div>
                   <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;">
-                    <div style="font-size:11px;font-weight:800;color:#0284c7;margin-bottom:4px;">${escapeHtml(loc.topics[st.topicIdx])} • A4</div>
+                    <div class="row-between" style="margin-bottom:4px;">
+                      <span style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])} • A4 (${curPage}/${totalPages})</span>
+                      <span style="font-size:11px;font-weight:800;color:#475569;">${escapeHtml(loc.pageIndicator)} ${curPage} / ${totalPages}</span>
+                    </div>
                     <h3 style="margin:0 0 12px;font-size:17px;">${escapeHtml(storyTitle(st, idx))}</h3>
                     <div>${parasHtml}</div>
+                    ${pagerHtml}
                     <div style="display:flex;justify-content:flex-end;margin-top:12px;">
                       <button type="button" data-action="finish-story" data-id="${st.id}" class="btn btn-success btn-sm">${loc.doneStory}</button>
                     </div>
@@ -1718,7 +1838,7 @@
               const done = state.readStories.includes(st.id);
               return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn">
                 <div>
-                  <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</div>
+                  <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])} • A4 (1–${state.storyPageCount} lk)</div>
                   <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(storyTitle(st, idx))}</div>
                 </div>
                 <span style="font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;background:${done ? "#d1fae5" : "#e0f2fe"};color:${done ? "#065f46" : "#0369a1"};">${done ? "✓" : "→"}</span>
@@ -2215,6 +2335,24 @@
             if (action === "confirm-auth-lang") {
               const sel = document.getElementById("authStudyLangSelect");
               setStudyLanguage(sel ? sel.value : state.studyLang, true);
+            } else if (action === "confirm-story-pages") {
+              const sel = document.getElementById("storyPageCountSelect");
+              const pages = Math.max(1, Math.min(5, Number(sel?.value) || 1));
+              state.storyPageCount = pages;
+              state.storyCurrentPage = 1;
+              if (!state.openStoryId && STORIES.length > 0) {
+                state.openStoryId = STORIES[0].id;
+              }
+              saveState();
+              renderStories();
+              showToast(`${loc.toastPagesConfirmed}: ${pages} (${pages} A4)`);
+            } else if (action === "prev-story-page") {
+              state.storyCurrentPage = Math.max(1, (state.storyCurrentPage || 1) - 1);
+              renderStories();
+            } else if (action === "next-story-page") {
+              const maxP = Math.max(1, Math.min(5, Number(state.storyPageCount) || 1));
+              state.storyCurrentPage = Math.min(maxP, (state.storyCurrentPage || 1) + 1);
+              renderStories();
             } else if (action === "google-login") {
               if (!checkName(state.username)) state.username = makeFriendlyName();
               if (!state.email) state.email = "google.learner@gmail.com";
@@ -2255,11 +2393,15 @@
               state.activeLb = btn.getAttribute("data-lb") || "weekly";
               renderLeaderboard();
             } else if (action === "open-story") {
-              state.openStoryId = btn.getAttribute("data-id"); renderStories();
+              state.openStoryId = btn.getAttribute("data-id");
+              state.storyCurrentPage = 1;
+              renderStories();
             } else if (action === "close-story") {
               state.openStoryId = null; renderStories();
             } else if (action === "next-story") {
-              state.openStoryId = STORIES[Math.floor(Math.random() * STORIES.length)].id; renderStories();
+              state.openStoryId = STORIES[Math.floor(Math.random() * STORIES.length)].id;
+              state.storyCurrentPage = 1;
+              renderStories();
             } else if (action === "set-density") {
               state.density = btn.getAttribute("data-density") || "one"; renderStories();
             } else if (action === "toggle-fav") {
