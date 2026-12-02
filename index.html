@@ -776,7 +776,7 @@
           <button type="button" id="btnVerifyPayment" data-action="verify-paid-amount" class="btn btn-success btn-sm">✓ Kontrolli makset</button>
         </div>
       </div>
-      <div id="checkoutStatusBox" class="alert-box alert-warn">⏳ Ava esmalt PayPal, tasu näidatud summa ja kinnita tasutud summa.</div>
+      <div id="checkoutStatusBox" class="alert-box alert-warn">⏳ Ava esmalt PayPal, tasu näidatud summa ja sisesta tasutud summa kinnitamiseks.</div>
     </div>
   </div>
 
@@ -816,7 +816,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v21_state";
+          const STORE_KEY = "play2study_v22_state";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
           const memFallback = {};
@@ -999,7 +999,7 @@
               verifyPaymentBtn: "✓ Kontrolli makset",
               pricePresetLbl: "Tasutav summa:",
               priceFreeLbl: "Summa: vaba valik (toetus)",
-              paypalWaiting: "⏳ Ava PayPal, tasu näidatud summa ja sisesta tasutud summa kinnitamiseks.",
+              paypalWaiting: "⏳ Ava esmalt PayPal, tasu näidatud summa ja sisesta tasutud summa kinnitamiseks.",
               paypalNotOpened: "⚠️ Ava esmalt PayPal-i link ja soorita makse enne kinnitamist.",
               paypalWrongAmount: "⚠️ Tasutud summa on väiksem kui nõutud hind",
               paypalDone: "✓ Õige summa tasutud ja kinnitatud! +10 XP lisatud.",
@@ -1007,6 +1007,7 @@
               errBadName: "Nimi peab olema 3–20 märki ja sobilik.", errBadEmail: "Sisesta kehtiv e-posti aadress (nt nimi@näide.ee).",
               errShortPass: "Parool peab olema vähemalt 6 märki.",
               noEmailReset: "Sellel kontol pole e-posti aadressi – parooli taastamine pole võimalik.",
+              toastGoogleOk: "✓ Sisse logitud Google'i kontoga",
               toastLangSwitched: "🗣️ Õppekeel vahetatud", toastPagesConfirmed: "📄 Lehekülgede arv kinnitatud",
               toastSaved: "✓ Seaded kinnitatud", toastLangSaved: "✓ Keele valik kinnitatud",
               toastAvatarLocked: "🔒 Ava see loomaavatari pakk esmalt poest", toastSent: "✉️ Teade saadetud (fielaurakeel@gmail.com)",
@@ -1104,6 +1105,7 @@
               errBadName: "Name must be 3–20 characters and friendly.", errBadEmail: "Enter a valid email address (e.g. name@example.com).",
               errShortPass: "Password must be at least 6 characters.",
               noEmailReset: "No email was saved on this account – password recovery is unavailable.",
+              toastGoogleOk: "✓ Signed in with Google",
               toastLangSwitched: "🗣️ Study language updated", toastPagesConfirmed: "📄 Page count confirmed",
               toastSaved: "✓ Settings confirmed", toastLangSaved: "✓ Language confirmed",
               toastAvatarLocked: "🔒 Unlock this animal pack in the store first", toastSent: "✉️ Message sent (fielaurakeel@gmail.com)",
@@ -1274,7 +1276,6 @@
             return (DICT[key] && (DICT[key][lang] || DICT[key].en)) || key;
           }
 
-          // Natural, engaging stories without repeated page numbers, with >= 1 foreign word in every sentence
           function buildNaturalProseForLang(code) {
             const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
 
@@ -1930,7 +1931,7 @@
                   <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;">
                     <div class="row-between" style="margin-bottom:4px;">
                       <span style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</span>
-                      <span style="font-size:11px;font-weight:800;color:#475569;">${escapeHtml(loc.pageIndicator)} ${curPage} / ${totalPages}</span>
+                      ${totalPages > 1 ? `<span style="font-size:11px;font-weight:800;color:#475569;">${escapeHtml(loc.pageIndicator)} ${curPage} / ${totalPages}</span>` : ""}
                     </div>
                     <h3 style="margin:0 0 12px;font-size:17px;">${escapeHtml(storyTitle(st, idx))}</h3>
                     <div>${parasHtml}</div>
@@ -1950,7 +1951,7 @@
               const done = state.readStories.includes(st.id);
               return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn">
                 <div>
-                  <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])} (${state.storyPageCount} lk)</div>
+                  <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</div>
                   <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(storyTitle(st, idx))}</div>
                 </div>
                 <span style="font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;background:${done ? "#d1fae5" : "#e0f2fe"};color:${done ? "#065f46" : "#0369a1"};">${done ? "✓" : "→"}</span>
@@ -2322,7 +2323,19 @@
             }
           }
 
-          // Verify paid amount before unlocking paid items
+          function signInWithGoogleAccount() {
+            const loc = getLocale(state.studyLang);
+            if (!checkName(state.username)) state.username = makeFriendlyName();
+            if (!state.email) state.email = "google.learner@gmail.com";
+            state.rememberMe = true;
+            state.loggedIn = true;
+            setAuthMessage("", "err");
+            saveState();
+            syncScreenVisibility();
+            updateAllTranslations();
+            showToast(`${loc.toastGoogleOk} (${state.username})`);
+          }
+
           function verifyAndCompletePaidCheckout() {
             const loc = getLocale(state.studyLang);
             const pack = state.pendingCheckout;
@@ -2382,6 +2395,14 @@
             renderProfileModal();
             renderTargetLangModal();
             setTimeout(() => closeModal("checkoutModal"), 900);
+          }
+
+          const googleBtnEl = document.getElementById("btnGoogleLogin");
+          if (googleBtnEl) {
+            googleBtnEl.addEventListener("click", (e) => {
+              e.preventDefault();
+              signInWithGoogleAccount();
+            });
           }
 
           const tigerEl = document.getElementById("tigerLogo");
@@ -2485,14 +2506,7 @@
               state.storyCurrentPage = Math.min(maxP, (state.storyCurrentPage || 1) + 1);
               renderStories();
             } else if (action === "google-login") {
-              if (!checkName(state.username)) state.username = makeFriendlyName();
-              if (!state.email) state.email = "google.learner@gmail.com";
-              state.rememberMe = true;
-              state.loggedIn = true;
-              saveState();
-              syncScreenVisibility();
-              updateAllTranslations();
-              showToast(`✓ Google: ${state.username}`);
+              signInWithGoogleAccount();
             } else if (action === "show-auth-tab") {
               showAuthTab(btn.getAttribute("data-tab"));
             } else if (action === "gen-name") {
