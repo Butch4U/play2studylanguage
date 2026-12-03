@@ -101,6 +101,14 @@
       0%, 100% { transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)) translateY(0px); }
       50% { transform: translate(-50%, -50%) rotate(calc(var(--tilt, 0deg) + 4deg)) translateY(-3px); }
     }
+    @keyframes avatarFlipSpin {
+      0% { transform: perspective(500px) rotateY(0deg) scale(1); }
+      50% { transform: perspective(500px) rotateY(180deg) scale(1.08); }
+      100% { transform: perspective(500px) rotateY(360deg) scale(1); }
+    }
+    .avatar-flipping {
+      animation: avatarFlipSpin 0.65s ease;
+    }
     .arch-flag {
       position: absolute;
       width: 28px;
@@ -412,7 +420,7 @@
         <span class="arch-flag" style="left:31%;top:84%;--tilt:-45deg;--delay:2.1s" title="Greece">🇬🇷</span>
         <span class="arch-flag" style="left:69%;top:84%;--tilt:45deg;--delay:2.2s" title="Arabia">🇸🇦</span>
 
-        <div class="tiger-badge" id="tigerLogo" title="Topeltpuudutus näitab kirjeldust">
+        <div class="tiger-badge" id="tigerLogo" title="Topeltklõps pöörab pildi ümber ja näitab vähetuntud fakti">
           <svg viewBox="0 0 64 64" width="70" height="70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Tiger Mascot">
             <circle cx="16" cy="18" r="8" fill="#F97316"/><circle cx="16" cy="18" r="4" fill="#FED7AA"/>
             <circle cx="48" cy="18" r="8" fill="#F97316"/><circle cx="48" cy="18" r="4" fill="#FED7AA"/>
@@ -527,8 +535,8 @@
 
   <div id="gameScreen" class="container hidden">
     <header class="card row-between" style="padding:12px 14px;">
-      <button type="button" id="btnHdrAvatar" data-action="open-modal" data-modal="profileModal" class="btn btn-soft" style="padding:6px 12px;" title="Topeltpuudutus näitab looma kirjeldust ja fakti">
-        <span id="hdrAvatarEmoji" style="font-size:20px;">🐯</span>
+      <button type="button" id="btnHdrAvatar" data-action="open-modal" data-modal="profileModal" class="btn btn-soft" style="padding:6px 12px;" title="Topeltklõps pöörab avatari ümber ja näitab vähetuntud fakti">
+        <span id="hdrAvatarEmoji" style="font-size:20px;display:inline-block;">🐯</span>
         <span id="hdrUsername" style="font-size:14px;font-weight:900;">Nutikas Tiiger10</span>
       </button>
       <div class="row-center">
@@ -635,7 +643,7 @@
         <div class="row-between">
           <div>
             <h2 id="lblMemoryHeading" style="margin:0;font-size:17px;">🧠 Mälumäng</h2>
-            <p id="txtMemorySub" style="margin:2px 0 0;font-size:12px;color:#475569;">Ühenda 4 võõrsõna tõlkega! 3 võõrsõna jäävad üle (+15 XP)</p>
+            <p id="txtMemorySub" style="margin:2px 0 0;font-size:12px;color:#475569;">Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP)</p>
           </div>
           <button type="button" id="btnNewMemory" data-action="new-memory" class="btn btn-primary btn-sm">🔄 Uus mäng</button>
         </div>
@@ -724,10 +732,10 @@
   <div id="googleAuthModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="row-between">
-        <h3 id="googleModalTitle" style="margin:0;font-size:16px;">G Google'i konto</h3>
+        <h3 id="googleModalTitle" style="margin:0;font-size:16px;">G Google'i konto andmed</h3>
         <button type="button" data-action="close-modal" data-modal="googleAuthModal" class="btn btn-soft btn-sm">✕</button>
       </div>
-      <p id="googleModalDesc" style="margin:0;font-size:12.5px;color:#475569;">Sisesta oma Google'i konto andmed, et sisse logida ja edenemine salvestada.</p>
+      <p id="googleModalDesc" style="margin:0;font-size:12.5px;color:#475569;">Sisesta oma Google'i konto e-post ja nimi, et sisse logida.</p>
       <div id="googleModalErr" class="alert-box alert-err hidden"></div>
       <div class="field">
         <label for="googleEmailInput" id="lblGoogleEmail">Google'i e-post</label>
@@ -744,7 +752,7 @@
   <div id="animalInfoModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="row-between">
-        <h3 id="animalInfoTitle" style="margin:0;font-size:16px;">🐾 Looma kirjeldus ja fakt</h3>
+        <h3 id="animalInfoTitle" style="margin:0;font-size:16px;">🐾 Looma vähetuntud fakt</h3>
         <button type="button" data-action="close-modal" data-modal="animalInfoModal" class="btn btn-soft btn-sm">✕</button>
       </div>
       <div id="animalInfoBody" style="display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.55;"></div>
@@ -806,7 +814,7 @@
         <h3 id="modalSupportHead" style="margin:0;font-size:16px;">📩 Teata probleemist / jaga soovitusi</h3>
         <button type="button" data-action="close-modal" data-modal="supportModal" class="btn btn-soft btn-sm">✕</button>
       </div>
-      <p id="txtSupportInfo" style="margin:0;font-size:12px;color:#475569;">Kirjuta meile (Play2Study Team: fielaurakeel@gmail.com).</p>
+      <p id="txtSupportInfo" style="margin:0;font-size:12px;color:#475569;">Kirjuta meile (Play2Study Team: laux89@gmail.com).</p>
       <textarea id="supportText" class="textarea" rows="4" placeholder="Kirjuta oma küsimus või ettepanek..."></textarea>
       <button type="button" id="btnSendSupport" data-action="send-support" class="btn btn-primary btn-full">✉️ Saada teade</button>
     </div>
@@ -815,7 +823,7 @@
   <div id="legalModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="row-between">
-        <h3 id="legalHead" style="margin:0;font-size:16px;">🔒 Privaatsuspoliitika</h3>
+        <h3 id="legalHead" style="margin:0;font-size:16px;">🔒 Privaatsus- ja maksupoliitika</h3>
         <button type="button" data-action="close-modal" data-modal="legalModal" class="btn btn-soft btn-sm">✕</button>
       </div>
       <div id="legalBody" style="font-size:12.5px;line-height:1.55;color:#334155;"></div>
@@ -836,10 +844,10 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v23_state";
+          const STORE_KEY = "play2study_v24_state";
           const GOOGLE_CLIENT_ID = "";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
-          const SUPPORT_EMAIL = "fielaurakeel@gmail.com";
+          const SUPPORT_EMAIL = "laux89@gmail.com";
           const memFallback = {};
 
           function readStore() {
@@ -934,24 +942,24 @@
 
           const ANIMAL_LORE = {
             "🐯": {
-              et: "Triibuline kaslane, kes liigub vaikselt ja tugevalt. Vähe tuntud fakt: tiigri triibud on unikaalsed nagu sõrmejäljed ja asuvad isegi tema nahal.",
-              en: "A striped big cat that moves quietly and powerfully. Lesser-known fact: a tiger's stripes are unique like fingerprints and even appear on its skin."
+              et: "Vähe tuntud fakt: tiigri triibud on unikaalsed nagu sõrmejäljed ja asuvad isegi tema nahal.",
+              en: "Lesser-known fact: a tiger's stripes are unique like fingerprints and even appear on its skin."
             },
             "🦊": {
-              et: "Nutikas ja paindlik loom, kes kohaneb hästi. Vähe tuntud fakt: rebased kasutavad Maa magnetvälja saagi tabamiseks hüppe ajal.",
-              en: "A clever and adaptable animal. Lesser-known fact: foxes can sense Earth's magnetic field to help time their pounce on prey."
+              et: "Vähe tuntud fakt: rebased kasutavad Maa magnetvälja saagi tabamiseks hüppe ajal.",
+              en: "Lesser-known fact: foxes can sense Earth's magnetic field to help time their pounce on prey."
             },
             "🦉": {
-              et: "Öise eluviisiga lind, kellel on terav kuulmine. Vähe tuntud fakt: öökulli silmad on torukujulised, mistõttu ta pöörab silmade asemel kogu pead.",
-              en: "A nocturnal bird with sharp hearing. Lesser-known fact: owl eyes are tube-shaped, so they turn their whole head instead of moving their eyes."
+              et: "Vähe tuntud fakt: öökulli silmad on torukujulised, mistõttu ta pöörab silmade asemel kogu pead.",
+              en: "Lesser-known fact: owl eyes are tube-shaped, so they turn their whole head instead of moving their eyes."
             },
             "🐻": {
-              et: "Tugev ja rahulik loom, kes varub energiat. Vähe tuntud fakt: karu südamelöögid võivad talveunes langeda mitme minuti pikkuseks pausiks.",
-              en: "A strong, calm animal that conserves energy. Lesser-known fact: a bear's heart rate can slow down with long pauses during winter rest."
+              et: "Vähe tuntud fakt: karu südamelöögid võivad talveunes langeda mitme minuti pikkuseks pausiks.",
+              en: "Lesser-known fact: a bear's heart rate can slow down with long pauses during winter rest."
             },
             "🦔": {
-              et: "Okaskattega väike loom, kes kaitseb end kerra tõmbudes. Vähe tuntud fakt: siilil on umbes 5000–7000 okast, mis uuenevad järk-järgult.",
-              en: "A small spiny animal that curls up for defense. Lesser-known fact: a hedgehog has around 5,000–7,000 spines that are replaced gradually."
+              et: "Vähe tuntud fakt: siilil on umbes 5000–7000 okast, mis uuenevad järk-järgult.",
+              en: "Lesser-known fact: a hedgehog has around 5,000–7,000 spines that are replaced gradually."
             }
           };
 
@@ -960,9 +968,9 @@
             if (entry && entry[langCode]) return entry[langCode];
             if (entry && entry.en) return entry.en;
             if (langCode === "et") {
-              return `${emoji} Põnev loomariigi esindaja, kes aitab sul keeli õppida. Vähe tuntud fakt: iga loomaliik on arenenud kindlas elukeskkonnas ellujäämiseks.`;
+              return `${emoji} Vähe tuntud fakt: iga loomaliik on arenenud kindlas elukeskkonnas ellujäämiseks ja oskab kohaneda uute oludega.`;
             }
-            return `${emoji} An intriguing member of the animal kingdom. Lesser-known fact: every species evolved specialized traits for its habitat.`;
+            return `${emoji} Lesser-known fact: every species evolved specialized traits to adapt to its environment.`;
           }
 
           const HOBBY_SUPPORT_NOTE_ET = "Üritan luua õpetava rakenduse hobist, kuna ei leidnud head äppi millega ise õppida ja vahest keegi veel mõtleb sama. Igasugune toetus on teretulnud.";
@@ -1003,14 +1011,14 @@
               favHead: "⭐ Sinu lemmiklood", favInfo: "Märgi lemmikuks lood, mida soovid igal ajal uuesti lugeda.",
               hangHead: "🪢 Poomismäng", hangSub: "Arva tähthaaval võõrkeelne sõna (+10 XP)", newWord: "🔄 Uus sõna",
               hangClue: "💡 Vihje", hangErr: "Vigu", hangWin: "🎉 Õige! +10 XP", hangLose: "Sõna oli:", listen: "🔊 Kuula",
-              memHead: "🧠 Mälumäng", memSub: "Ühenda 4 võõrsõna tõlkega! 3 võõrsõna jäävad üle (+15 XP)", newGame: "🔄 Uus mäng",
-              memPairs: "Leitud paarid", memExtra: "⚠️ 7 võõrsõnast 3 jäävad üle", memWin: "🎉 Kõik 4 paari leitud! +15 XP!",
-              memCol1: "Võõrsõnad (7 valikut)", memCol2: "Tõlked (4 tähendust)",
+              memHead: "🧠 Mälumäng", memSub: "Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP)", newGame: "🔄 Uus mäng",
+              memPairs: "Leitud paarid", memExtra: "⚠️ Kõrvuti võõr- ja õppekeel", memWin: "🎉 Kõik 4 paari leitud! +15 XP!",
+              memCol1: "Võõr- ja õppekeel läbi segi", memCol2: "Võõr- ja õppekeel läbi segi",
               vocabHead: "📒 Sõnavara vihik", vocabSub: "Kõik lugudes puudutatud ja mängudes õpitud sõnad",
               dialHead: "💬 Päriselu vestlused", nextDial: "🔄 Järgmine vestlus",
               supportProj: "❤️ Toeta Play2Study projekti", reportBtn: "📩 Teata probleemist / jaga soovitusi",
               paypalFooterBtn: "💳 PayPal (vaba summa • +10 XP)",
-              privacyBtn: "🔒 Privaatsuspoliitika", termsBtn: "📜 Kasutus- ja ostutingimused",
+              privacyBtn: "🔒 Privaatsus- ja maksupoliitika", termsBtn: "📜 Kasutus- ja ostutingimused",
               profHead: "🐾 Profiil ja seaded", lockOk: "🔒 Seaded kinnitatud", lockEdit: "🔓 Muuda seadeid",
               saveSet: "✓ Kinnita seaded", logout: "🚪 Logi välja",
               pack60Head: "✨ Loomaavatari pakid (6 pakki, ühe kaupa)",
@@ -1018,7 +1026,7 @@
               targetHead: "🌍 Vali õpitav võõrkeel (23 keelt)",
               targetHint: "Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (2000+ XP) või täispaketiga.",
               lockTarget: "✓ Kinnita keele valik", buyLangs: "🌐 Ava kõik 23 keelt (5,00 € • PayPal +10 XP)",
-              supportInfo: "Kirjuta meile (Play2Study Team: fielaurakeel@gmail.com).", supportPh: "Kirjuta oma küsimus või ettepanek...", sendBtn: "✉️ Saada teade",
+              supportInfo: "Kirjuta meile (Play2Study Team: laux89@gmail.com).", supportPh: "Kirjuta oma küsimus või ettepanek...", sendBtn: "✉️ Saada teade",
               openPaypalBtn: "💳 Ava PayPal ja tasu summa",
               paidAmountLbl: "Sisesta PayPal-is tasutud summa (€):",
               verifyPaymentBtn: "✓ Kontrolli makset",
@@ -1035,7 +1043,7 @@
               toastGoogleOk: "✓ Sisse logitud Google'i kontoga",
               toastLangSwitched: "🗣️ Õppekeel vahetatud", toastPagesConfirmed: "📄 Lehekülgede arv kinnitatud",
               toastSaved: "✓ Seaded kinnitatud", toastLangSaved: "✓ Keele valik kinnitatud",
-              toastAvatarLocked: "🔒 Ava see loomaavatari pakk esmalt poest", toastSent: "✉️ Teade saadetud (fielaurakeel@gmail.com)",
+              toastAvatarLocked: "🔒 Ava see loomaavatari pakk esmalt poest", toastSent: "✉️ Teade saadetud (laux89@gmail.com)",
               toastNeedMsg: "Kirjuta esmalt teade.", toastPlus5: "✅ Lugu lõpetatud! +5 XP", toastPlus10: "💳 Tasumine kinnitatud! +10 XP",
               toastPackUnlocked: "✨ Uus avatari pakk avatud! +10 XP", toastLangsUnlocked: "🌍 Kõik 23 keelt avatud! +10 XP",
               toastTop3Bonus: "🏅 Best of the Month Top 3 boonus: +50 XP!",
@@ -1046,21 +1054,21 @@
               checkoutSupportTitle: "💳 PayPal — Toeta Play2Study projekti",
               checkoutSupportDesc: "Toetuse summa on täiesti vaba. Iga toetus annab +10 XP.",
               hobbySupportNote: HOBBY_SUPPORT_NOTE_ET,
-              animalModalHead: "🐾 Looma kirjeldus ja fakt",
+              animalModalHead: "🐾 Looma vähetuntud fakt",
               studyLabelShort: "Õppekeel", targetLabelShort: "Võõrkeel",
-              privacyText: "Sinu õppimise edenemine, sõnavara ja eelistused salvestatakse seadme lokaalsesse mällu (localStorage). E-post aitab kontot taastada. Kontakt: fielaurakeel@gmail.com.",
-              termsText: "Play2Study Language on keeleõppe veebirakendus. Tasemed: Avastaja 500 XP, Seikleja 1000 XP, Meister 1500 XP, Legend 2000+ XP. Loo lõpetamine annab +5 XP ja tasumine +10 XP. Kontakt: fielaurakeel@gmail.com.",
+              privacyText: "Privaatsus- ja maksupoliitika: Sinu õppimise edenemine ja seaded salvestatakse seadme lokaalsesse mällu. Maksed toimuvad PayPal-i kaudu (2,00 € avatari pakk, 5,00 € kõik 23 keelt, vaba summa toetus). Kontakt ja maksed: laux89@gmail.com.",
+              termsText: "Kasutus- ja ostutingimused: Play2Study Language on keeleõppe veebirakendus. Tasemed: Avastaja 500 XP, Seikleja 1000 XP, Meister 1500 XP, Legend 2000+ XP. Loo lõpetamine annab +5 XP ja tasumine +10 XP. Kontakt: laux89@gmail.com.",
               animals: ["Tiiger", "Rebane", "Öökull", "Karupoeg", "Siil"],
               cats: ["🌲 Metsloomad", "🏡 Koduloomad", "🦅 Linnud", "🌴 Eksootilised", "🐾 Väiksed loomad", "🦁 Kiskjad"],
               topics: ["⚽ Sport ja liikumine", "🚗 Autod, tehnika ja liiklus", "🌲 Loodus, mets ja loomad", "🏛️ Meresõit, maadeavastajad ja ajalugu", "🚀 Kosmos, teadus ja avastused", "🌱 Õpetlikud jutud lastele"],
               storyPrefix: "Lugu",
               pBuilder: [
-                (w, f) => `Varahommikul algas põnev rännak, kus esimeseks suunanäitajaks osutus ${f[0]}. Teekonnal märgati peagi, kuidas ${f[1]} aitab mõista ümbritsevaid sündmusi selgemini. Iga uus avastus tekitas soovi edasi uurida ja tähelepanelikult kuulata.`,
-                (w, f) => `Kui rada viis üle künka, tekkis ootamatu olukord, kus oluliseks muutus ${f[1]} ja kiire otsustusvõime. Kaaslased arutasid rahulikult läbi järgmised sammud, nii et appi tuli ${f[2]} täpne tähendus. Ühine arutelu muutis keerulise hetke põnevaks õppetunniks.`,
-                (w, f) => `Keskpäeval peatuti varjulises paigas, et arutada, kuidas ${f[2]} hoiab kogu päeva rütmi tasakaalus. Vestluse käigus sai selgeks, miks ${f[3]} annab tegevusele uue hoo ja selguse. Rahulik tempo aitas märgata pisiasju, mis muidu oleksid jäänud varju.`,
-                (w, f) => `Pärastlõunal tõi teekond kaasa värske väljakutse, kus ${f[3]} pani proovile tähelepanu ja kannatlikkuse. Osalejad katsetasid erinevaid võtteid ning kogesid, kuidas ${f[4]} viib kindla ja rõõmustava tulemuseni. Mida teadlikumalt uusi sõnu kuulata, seda loomulikumalt need meelde jäävad.`,
-                (w, f) => `Enne õhtuhämarust meenutati peamisi tähelepanekuid, mida ${f[0]} ja ${f[2]} olid sellel rännakul esile toonud. Samuti märgati, kuidas ${f[4]} aitab siduda uued mõtted varasemate teadmistega. Lühike kordamine kinnistas sõnavara ilma liigse pingutuseta.`,
-                (w, f) => `Päeva lõpus tõdeti ühiselt, et ${f[1]} ja kõik teised kohatud mõisted lõid tugeva aluse järgmiseks seikluseks. Kõige väärtuslikum oli teadmine, et ${f[4]} jääb püsivalt kasulikuks osaks igapäevases suhtluses. Nii kasvas iga loetud lõik kaasahaaravaks teekonnaks uue keele maailma.`
+                (w, f) => `Varahommikul algas põnev rännak, kus ${f[0]} ja ${f[1]} juhatasid sisse päeva avastused. Teekonnal märgati peagi, kuidas ${f[1]} aitab mõista ümbritsevaid sündmusi, samas kui ${f[0]} hoiab pilgu teravana. Iga uus avastus tekitas soovi edasi uurida, sest ${f[2]} avas uue vaatenurga.`,
+                (w, f) => `Kui rada viis üle künka, tekkis ootamatu olukord, kus oluliseks muutus ${f[1]} ja kiire otsustusvõime. Kaaslased arutasid rahulikult läbi järgmised sammud, nii et appi tuli ${f[2]} täpne tähendus koos sõnaga ${f[3]}. Ühine arutelu muutis keerulise hetke põnevaks õppetunniks, kus ${f[1]} ja ${f[2]} said uue tähenduse.`,
+                (w, f) => `Keskpäeval peatuti varjulises paigas, et arutada, kuidas ${f[2]} ja ${f[3]} hoiavad kogu päeva rütmi tasakaalus. Vestluse käigus sai selgeks, miks ${f[3]} annab tegevusele uue hoo ja selguse, kui ${f[4]} on samuti fookuses. Rahulik tempo aitas märgata pisiasju, mida ${f[2]} ja ${f[3]} aitasid esile tõsta.`,
+                (w, f) => `Pärastlõunal tõi teekond kaasa värske väljakutse, kus ${f[3]} ja ${f[4]} panid proovile tähelepanu ja kannatlikkuse. Osalejad katsetasid erinevaid võtteid ning kogesid, kuidas ${f[4]} viib kindla tulemuseni, toetudes mõistele ${f[0]}. Mida teadlikumalt uusi sõnu kuulata, seda loomulikumalt ${f[3]} ja ${f[4]} meelde jäävad.`,
+                (w, f) => `Enne õhtuhämarust meenutati peamisi tähelepanekuid, mida ${f[0]} ja ${f[2]} olid sellel rännakul esile toonud. Samuti märgati, kuidas ${f[4]} aitab siduda uued mõtted varasemate teadmistega, samal ajal kui ${f[1]} kinnistas sõnavara. Lühike kordamine hoidis ${f[0]}, ${f[2]} ja ${f[4]} selgelt meeles.`,
+                (w, f) => `Päeva lõpus tõdeti ühiselt, et ${f[1]} ja ${f[4]} lõid tugeva aluse järgmiseks seikluseks. Kõige väärtuslikum oli teadmine, et ${f[4]} ja ${f[2]} jäävad püsivalt kasulikuks osaks igapäevases suhtluses. Nii kasvas iga loetud lõik, kus ${f[0]} ja ${f[1]} kohtusid, kaasahaaravaks teekonnaks uue keele maailma.`
               ],
               dialLines: [
                 (w, f) => `Tere! Kas saaksin ${f.vesi} ja vaadata ${f.raamat}?`,
@@ -1105,14 +1113,14 @@
               favHead: "⭐ Your favorite stories", favInfo: "Bookmark stories you want to re-read anytime.",
               hangHead: "🪢 Hangman", hangSub: "Guess the foreign word letter by letter (+10 XP)", newWord: "🔄 New word",
               hangClue: "💡 Clue", hangErr: "Mistakes", hangWin: "🎉 Correct! +10 XP", hangLose: "The word was:", listen: "🔊 Listen",
-              memHead: "🧠 Memory Match", memSub: "Match 4 foreign words with meanings! 3 foreign words remain extra (+15 XP)", newGame: "🔄 New game",
-              memPairs: "Matched pairs", memExtra: "⚠️ 3 of 7 foreign words remain extra", memWin: "🎉 All 4 pairs matched! +15 XP!",
-              memCol1: "Foreign words (7 choices)", memCol2: "Translations (4 meanings)",
+              memHead: "🧠 Memory Match", memSub: "Match 4 pairs (foreign & study words mixed) (+15 XP)", newGame: "🔄 New game",
+              memPairs: "Matched pairs", memExtra: "⚠️ Foreign & study words mixed", memWin: "🎉 All 4 pairs matched! +15 XP!",
+              memCol1: "Foreign & study words mixed", memCol2: "Foreign & study words mixed",
               vocabHead: "📒 Vocabulary notebook", vocabSub: "All words tapped in stories and learned in games",
               dialHead: "💬 Real-life conversations", nextDial: "🔄 Next dialogue",
               supportProj: "❤️ Support Play2Study project", reportBtn: "📩 Report a problem / share suggestions",
               paypalFooterBtn: "💳 PayPal (any amount • +10 XP)",
-              privacyBtn: "🔒 Privacy Policy", termsBtn: "📜 Terms & Purchase Conditions",
+              privacyBtn: "🔒 Privacy & Payment Policy", termsBtn: "📜 Terms & Purchase Conditions",
               profHead: "🐾 Profile & Settings", lockOk: "🔒 Settings confirmed", lockEdit: "🔓 Edit settings",
               saveSet: "✓ Confirm settings", logout: "🚪 Log out",
               pack60Head: "✨ Animal avatar packs (6 packs, one at a time)",
@@ -1120,7 +1128,7 @@
               targetHead: "🌍 Choose foreign language (23 languages)",
               targetHint: "Pick 1 free language and confirm. Others unlock at Legend level (2000+ XP) or with the full pack.",
               lockTarget: "✓ Confirm language", buyLangs: "🌐 Unlock all 23 languages (€5.00 • PayPal +10 XP)",
-              supportInfo: "Write to us (Play2Study Team: fielaurakeel@gmail.com).", supportPh: "Write your message or suggestion...", sendBtn: "✉️ Send message",
+              supportInfo: "Write to us (Play2Study Team: laux89@gmail.com).", supportPh: "Write your message or suggestion...", sendBtn: "✉️ Send message",
               openPaypalBtn: "💳 Open PayPal and pay amount",
               paidAmountLbl: "Enter the amount paid in PayPal (€):",
               verifyPaymentBtn: "✓ Verify payment",
@@ -1137,7 +1145,7 @@
               toastGoogleOk: "✓ Signed in with Google",
               toastLangSwitched: "🗣️ Study language updated", toastPagesConfirmed: "📄 Page count confirmed",
               toastSaved: "✓ Settings confirmed", toastLangSaved: "✓ Language confirmed",
-              toastAvatarLocked: "🔒 Unlock this animal pack in the store first", toastSent: "✉️ Message sent (fielaurakeel@gmail.com)",
+              toastAvatarLocked: "🔒 Unlock this animal pack in the store first", toastSent: "✉️ Message sent (laux89@gmail.com)",
               toastNeedMsg: "Write a message first.", toastPlus5: "✅ Story completed! +5 XP", toastPlus10: "💳 Payment confirmed! +10 XP",
               toastPackUnlocked: "✨ New avatar pack unlocked! +10 XP", toastLangsUnlocked: "🌍 All 23 languages unlocked! +10 XP",
               toastTop3Bonus: "🏅 Best of the Month Top 3 bonus: +50 XP!",
@@ -1148,21 +1156,21 @@
               checkoutSupportTitle: "💳 PayPal — Support Play2Study",
               checkoutSupportDesc: "Choose any donation amount you like. Every contribution adds +10 XP.",
               hobbySupportNote: HOBBY_SUPPORT_NOTE_EN,
-              animalModalHead: "🐾 Animal Description & Fact",
+              animalModalHead: "🐾 Lesser-Known Animal Fact",
               studyLabelShort: "Study language", targetLabelShort: "Target language",
-              privacyText: "Your progress, vocabulary, and preferences are stored locally in your browser (localStorage). Email helps recover your account. Contact: fielaurakeel@gmail.com.",
-              termsText: "Play2Study Language is a language learning web app. Levels: Explorer 500 XP, Adventurer 1000 XP, Master 1500 XP, Legend 2000+ XP. Completing a story gives +5 XP and paying gives +10 XP. Contact: fielaurakeel@gmail.com.",
+              privacyText: "Privacy & Payment Policy: Your progress and settings are stored locally in your browser. Payments run through PayPal (€2.00 avatar pack, €5.00 all 23 languages, any donation amount). Contact & payments: laux89@gmail.com.",
+              termsText: "Terms & Purchase Conditions: Play2Study Language is a language learning web app. Levels: Explorer 500 XP, Adventurer 1000 XP, Master 1500 XP, Legend 2000+ XP. Completing a story gives +5 XP and paying gives +10 XP. Contact: laux89@gmail.com.",
               animals: ["Tiger", "Fox", "Owl", "Bear", "Hedgehog"],
               cats: ["🌲 Forest", "🏡 Domestic", "🦅 Birds", "🌴 Exotic", "🐾 Small", "🦁 Predators"],
               topics: ["⚽ Sports & Movement", "🚗 Cars & Traffic", "🌲 Nature & Animals", "🏛️ Seafaring & History", "🚀 Space & Science", "🌱 Educational Stories for Children"],
               storyPrefix: "Story",
               pBuilder: [
-                (w, f) => `Early in the morning an exciting journey began where ${f[0]} served as the very first guidepost. Along the trail everyone soon noticed how ${f[1]} helps explain surrounding events more clearly. Each discovery sparked curiosity to keep exploring and listening closely.`,
-                (w, f) => `As the path climbed over a ridge, an unexpected turn highlighted ${f[1]} and quick thinking. Companions calmly talked through the next steps so ${f[2]} came into clear focus. Sharing ideas turned a tricky moment into an engaging lesson.`,
-                (w, f) => `At midday they paused in a shaded clearing to discuss how ${f[2]} keeps the rhythm of the whole day balanced. During the conversation it became clear why ${f[3]} brings fresh momentum and clarity. A steady pace helped spot small details that might otherwise be missed.`,
-                (w, f) => `In the afternoon the route brought a fresh challenge where ${f[3]} tested focus and patience. Everyone tried practical approaches and saw how ${f[4]} leads to a rewarding outcome. The more attentively you listen to new words, the more naturally they stick.`,
-                (w, f) => `Before dusk they reviewed the main observations that ${f[0]} and ${f[2]} had highlighted along the way. They also saw how ${f[4]} connects new thoughts with earlier knowledge. A brief recap locked the vocabulary in without pressure.`,
-                (w, f) => `At the close of the day they agreed that ${f[1]} and every concept encountered built a strong foundation for the next adventure. Best of all, ${f[4]} remains a genuinely useful part of everyday conversation. Every paragraph read became a lively journey into a new language.`
+                (w, f) => `Early in the morning an exciting journey began where ${f[0]} and ${f[1]} opened the day's discoveries. Along the trail everyone soon noticed how ${f[1]} helps explain surrounding events while ${f[0]} keeps attention sharp. Each discovery sparked curiosity because ${f[2]} added a fresh perspective.`,
+                (w, f) => `As the path climbed over a ridge, an unexpected turn highlighted ${f[1]} and quick thinking. Companions calmly talked through the next steps so ${f[2]} came into clear focus alongside ${f[3]}. Sharing ideas turned a tricky moment into an engaging lesson where ${f[1]} and ${f[2]} stood out.`,
+                (w, f) => `At midday they paused in a shaded clearing to discuss how ${f[2]} and ${f[3]} keep the rhythm of the day balanced. During the conversation it became clear why ${f[3]} brings momentum and clarity while ${f[4]} stays in view. A steady pace helped spot details that ${f[2]} and ${f[3]} highlighted.`,
+                (w, f) => `In the afternoon the route brought a fresh challenge where ${f[3]} and ${f[4]} tested focus and patience. Everyone tried practical approaches and saw how ${f[4]} leads to a solid result supported by ${f[0]}. The more attentively you listen, the more naturally ${f[3]} and ${f[4]} stay memorable.`,
+                (w, f) => `Before dusk they reviewed the main observations that ${f[0]} and ${f[2]} had highlighted along the way. They also saw how ${f[4]} connects new thoughts with earlier knowledge while ${f[1]} reinforced vocabulary. A brief recap kept ${f[0]}, ${f[2]}, and ${f[4]} clear.`,
+                (w, f) => `At the close of the day they agreed that ${f[1]} and ${f[4]} built a strong foundation for the next adventure. Best of all, ${f[4]} and ${f[2]} remain genuinely useful in everyday conversation. Every paragraph read where ${f[0]} and ${f[1]} met became a lively step into a new language.`
               ],
               dialLines: [
                 (w, f) => `Hello! Could I get ${f.vesi} and see ${f.raamat}?`,
@@ -1305,50 +1313,67 @@
             return (DICT[key] && (DICT[key][lang] || DICT[key].en)) || key;
           }
 
+          function buildForeignSentenceForLang(code, fwList) {
+            const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
+            const w0 = fwList[0] || "word";
+            const w1 = fwList[1] || "idea";
+            const w2 = fwList[2] || "path";
+            if (code === "et") {
+              return `Täna õpime ja kasutame sõnu ${w0}, ${w1} ning ${w2} uutes lausetes.`;
+            }
+            if (code === "en") {
+              return `Today we practice ${w0}, ${w1}, and ${w2} in clear sentences.`;
+            }
+            if (code === "de") {
+              return `Heute üben wir ${w0}, ${w1} und ${w2} in klaren Sätzen.`;
+            }
+            return `${langObj.flag} ${w0} • ${w1} • ${w2}.`;
+          }
+
           function buildNaturalProseForLang(code) {
             const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
 
             if (code === "et") {
               return [
-                (w, f) => `Varahommikul algas põnev rännak, kus esimeseks suunanäitajaks osutus ${f[0]}. Teekonnal märgati peagi, kuidas ${f[1]} aitab mõista ümbritsevaid sündmusi selgemini. Iga uus avastus tekitas soovi edasi uurida ja tähelepanelikult kuulata.`,
-                (w, f) => `Kui rada viis üle künka, tekkis ootamatu olukord, kus oluliseks muutus ${f[1]} ja kiire otsustusvõime. Kaaslased arutasid rahulikult läbi järgmised sammud, nii et appi tuli ${f[2]} täpne tähendus. Ühine arutelu muutis keerulise hetke põnevaks õppetunniks.`,
-                (w, f) => `Keskpäeval peatuti varjulises paigas, et arutada, kuidas ${f[2]} hoiab kogu päeva rütmi tasakaalus. Vestluse käigus sai selgeks, miks ${f[3]} annab tegevusele uue hoo ja selguse. Rahulik tempo aitas märgata pisiasju, mis muidu oleksid jäänud varju.`,
-                (w, f) => `Pärastlõunal tõi teekond kaasa värske väljakutse, kus ${f[3]} pani proovile tähelepanu ja kannatlikkuse. Osalejad katsetasid erinevaid võtteid ning kogesid, kuidas ${f[4]} viib kindla ja rõõmustava tulemuseni. Mida teadlikumalt uusi sõnu kuulata, seda loomulikumalt need meelde jäävad.`,
-                (w, f) => `Enne õhtuhämarust meenutati peamisi tähelepanekuid, mida ${f[0]} ja ${f[2]} olid sellel rännakul esile toonud. Samuti märgati, kuidas ${f[4]} aitab siduda uued mõtted varasemate teadmistega. Lühike kordamine kinnistas sõnavara ilma liigse pingutuseta.`,
-                (w, f) => `Päeva lõpus tõdeti ühiselt, et ${f[1]} ja kõik teised kohatud mõisted lõid tugeva aluse järgmiseks seikluseks. Kõige väärtuslikum oli teadmine, et ${f[4]} jääb püsivalt kasulikuks osaks igapäevases suhtluses. Nii kasvas iga loetud lõik kaasahaaravaks teekonnaks uue keele maailma.`
+                (w, f) => `Varahommikul algas põnev rännak, kus ${f[0]} ja ${f[1]} juhatasid sisse päeva avastused. Teekonnal märgati peagi, kuidas ${f[1]} aitab mõista ümbritsevaid sündmusi, samas kui ${f[0]} hoiab pilgu teravana. Iga uus avastus tekitas soovi edasi uurida, sest ${f[2]} avas uue vaatenurga.`,
+                (w, f) => `Kui rada viis üle künka, tekkis ootamatu olukord, kus oluliseks muutus ${f[1]} ja kiire otsustusvõime. Kaaslased arutasid rahulikult läbi järgmised sammud, nii et appi tuli ${f[2]} täpne tähendus koos sõnaga ${f[3]}. Ühine arutelu muutis keerulise hetke põnevaks õppetunniks, kus ${f[1]} ja ${f[2]} said uue tähenduse.`,
+                (w, f) => `Keskpäeval peatuti varjulises paigas, et arutada, kuidas ${f[2]} ja ${f[3]} hoiavad kogu päeva rütmi tasakaalus. Vestluse käigus sai selgeks, miks ${f[3]} annab tegevusele uue hoo ja selguse, kui ${f[4]} on samuti fookuses. Rahulik tempo aitas märgata pisiasju, mida ${f[2]} ja ${f[3]} aitasid esile tõsta.`,
+                (w, f) => `Pärastlõunal tõi teekond kaasa värske väljakutse, kus ${f[3]} ja ${f[4]} panid proovile tähelepanu ja kannatlikkuse. Osalejad katsetasid erinevaid võtteid ning kogesid, kuidas ${f[4]} viib kindla tulemuseni, toetudes mõistele ${f[0]}. Mida teadlikumalt uusi sõnu kuulata, seda loomulikumalt ${f[3]} ja ${f[4]} meelde jäävad.`,
+                (w, f) => `Enne õhtuhämarust meenutati peamisi tähelepanekuid, mida ${f[0]} ja ${f[2]} olid sellel rännakul esile toonud. Samuti märgati, kuidas ${f[4]} aitab siduda uued mõtted varasemate teadmistega, samal ajal kui ${f[1]} kinnistas sõnavara. Lühike kordamine hoidis ${f[0]}, ${f[2]} ja ${f[4]} selgelt meeles.`,
+                (w, f) => `Päeva lõpus tõdeti ühiselt, et ${f[1]} ja ${f[4]} lõid tugeva aluse järgmiseks seikluseks. Kõige väärtuslikum oli teadmine, et ${f[4]} ja ${f[2]} jäävad püsivalt kasulikuks osaks igapäevases suhtluses. Nii kasvas iga loetud lõik, kus ${f[0]} ja ${f[1]} kohtusid, kaasahaaravaks teekonnaks uue keele maailma.`
               ];
             }
 
             if (code === "en") {
               return [
-                (w, f) => `Early in the morning an exciting journey began where ${f[0]} served as the very first guidepost. Along the trail everyone soon noticed how ${f[1]} helps explain surrounding events more clearly. Each discovery sparked curiosity to keep exploring and listening closely.`,
-                (w, f) => `As the path climbed over a ridge, an unexpected turn highlighted ${f[1]} and quick thinking. Companions calmly talked through the next steps so ${f[2]} came into clear focus. Sharing ideas turned a tricky moment into an engaging lesson.`,
-                (w, f) => `At midday they paused in a shaded clearing to discuss how ${f[2]} keeps the rhythm of the whole day balanced. During the conversation it became clear why ${f[3]} brings fresh momentum and clarity. A steady pace helped spot small details that might otherwise be missed.`,
-                (w, f) => `In the afternoon the route brought a fresh challenge where ${f[3]} tested focus and patience. Everyone tried practical approaches and saw how ${f[4]} leads to a rewarding outcome. The more attentively you listen to new words, the more naturally they stick.`,
-                (w, f) => `Before dusk they reviewed the main observations that ${f[0]} and ${f[2]} had highlighted along the way. They also saw how ${f[4]} connects new thoughts with earlier knowledge. A brief recap locked the vocabulary in without pressure.`,
-                (w, f) => `At the close of the day they agreed that ${f[1]} and every concept encountered built a strong foundation for the next adventure. Best of all, ${f[4]} remains a genuinely useful part of everyday conversation. Every paragraph read became a lively journey into a new language.`
+                (w, f) => `Early in the morning an exciting journey began where ${f[0]} and ${f[1]} opened the day's discoveries. Along the trail everyone soon noticed how ${f[1]} helps explain surrounding events while ${f[0]} keeps attention sharp. Each discovery sparked curiosity because ${f[2]} added a fresh perspective.`,
+                (w, f) => `As the path climbed over a ridge, an unexpected turn highlighted ${f[1]} and quick thinking. Companions calmly talked through the next steps so ${f[2]} came into clear focus alongside ${f[3]}. Sharing ideas turned a tricky moment into an engaging lesson where ${f[1]} and ${f[2]} stood out.`,
+                (w, f) => `At midday they paused in a shaded clearing to discuss how ${f[2]} and ${f[3]} keep the rhythm of the day balanced. During the conversation it became clear why ${f[3]} brings momentum and clarity while ${f[4]} stays in view. A steady pace helped spot details that ${f[2]} and ${f[3]} highlighted.`,
+                (w, f) => `In the afternoon the route brought a fresh challenge where ${f[3]} and ${f[4]} tested focus and patience. Everyone tried practical approaches and saw how ${f[4]} leads to a solid result supported by ${f[0]}. The more attentively you listen, the more naturally ${f[3]} and ${f[4]} stay memorable.`,
+                (w, f) => `Before dusk they reviewed the main observations that ${f[0]} and ${f[2]} had highlighted along the way. They also saw how ${f[4]} connects new thoughts with earlier knowledge while ${f[1]} reinforced vocabulary. A brief recap kept ${f[0]}, ${f[2]}, and ${f[4]} clear.`,
+                (w, f) => `At the close of the day they agreed that ${f[1]} and ${f[4]} built a strong foundation for the next adventure. Best of all, ${f[4]} and ${f[2]} remain genuinely useful in everyday conversation. Every paragraph read where ${f[0]} and ${f[1]} met became a lively step into a new language.`
               ];
             }
 
             if (code === "de") {
               return [
-                (w, f) => `Am frühen Morgen begann eine spannende Reise, bei der ${f[0]} als erster Wegweiser diente. Unterwegs merkten alle bald, wie ${f[1]} dabei hilft, die Ereignisse rundherum klarer zu verstehen. Jede Entdeckung weckte die Neugier, weiter aufmerksam zuzuhören.`,
-                (w, f) => `Als der Pfad über einen Hügel führte, entstand eine unerwartete Lage, in der ${f[1]} und schnelles Denken gefragt waren. Die Gefährten besprachen in Ruhe die nächsten Schritte, sodass auch ${f[2]} eine wichtige Rolle spielte. Gemeinsames Überlegen machte den Moment lehrreich.`,
-                (w, f) => `Zur Mittagszeit hielten sie an einem schattigen Platz inne und sprachen darüber, wie ${f[2]} den Ablauf des Tages im Gleichgewicht hält. Im Gespräch wurde deutlich, warum ${f[3]} neuen Schwung und Klarheit bringt. Ein ruhiges Tempo half, feine Einzelheiten zu erkennen.`,
-                (w, f) => `Am Nachmittag brachte der Weg eine neue Aufgabe, bei der ${f[3]} Aufmerksamkeit und Geduld prüfte. Alle probierten verschiedene Ideen aus und erlebten, wie ${f[4]} zu einem guten Ergebnis führt. Je bewusster man neue Wörter hört, desto leichter bleiben sie im Gedächtnis.`,
-                (w, f) => `Vor der Abenddämmerung erinnerten sie sich an die wichtigsten Eindrücke, die ${f[0]} und ${f[2]} gezeigt hatten. Dabei fiel auch auf, wie ${f[4]} neue Gedanken mit bekanntem Wissen verbindet. Kurzes Wiederholen festigte den Wortschatz ganz entspannt.`,
-                (w, f) => `Am Ende des Tages waren sich alle einig, dass ${f[1]} und die geübten Begriffe eine starke Basis für das nächste Abenteuer bilden. Besonders wertvoll blieb ${f[4]} als lebendiger Teil für zukünftige Gespräche. So wurde jeder Abschnitt zu einer fesselnden Reise in eine neue Sprache.`
+                (w, f) => `Am frühen Morgen begann eine spannende Reise, bei der ${f[0]} und ${f[1]} die Entdeckungen des Tages eröffneten. Unterwegs merkten alle bald, wie ${f[1]} beim Verstehen hilft, während ${f[0]} die Aufmerksamkeit wach hält. Jede Entdeckung weckte Neugier, weil ${f[2]} eine neue Sichtweise zeigte.`,
+                (w, f) => `Als der Pfad über einen Hügel führte, entstand eine unerwartete Lage, in der ${f[1]} und schnelles Denken wichtig waren. Die Gefährten besprachen in Ruhe die nächsten Schritte, sodass ${f[2]} neben ${f[3]} klar in den Blick rückte. Gemeinsames Überlegen machte den Moment lehrreich, wobei ${f[1]} und ${f[2]} besonders auffielen.`,
+                (w, f) => `Zur Mittagszeit hielten sie an einem schattigen Platz inne und sprachen darüber, wie ${f[2]} und ${f[3]} den Rhythmus des Tages im Gleichgewicht halten. Im Gespräch wurde deutlich, warum ${f[3]} Schwung und Klarheit bringt, während ${f[4]} im Blick bleibt. Ein ruhiges Tempo half, Details zu sehen, die ${f[2]} und ${f[3]} hervorhoben.`,
+                (w, f) => `Am Nachmittag brachte der Weg eine neue Aufgabe, bei der ${f[3]} und ${f[4]} Aufmerksamkeit und Geduld prüften. Alle probierten Ideen aus und erlebten, wie ${f[4]} gestützt durch ${f[0]} zu einem guten Ergebnis führt. Je aufmerksamer man zuhört, desto natürlicher bleiben ${f[3]} und ${f[4]} im Gedächtnis.`,
+                (w, f) => `Vor der Abenddämmerung erinnerten sie sich an die wichtigsten Eindrücke, die ${f[0]} und ${f[2]} gezeigt hatten. Dabei fiel auch auf, wie ${f[4]} neue Gedanken mit bekanntem Wissen verbindet, während ${f[1]} den Wortschatz festigte. Kurzes Wiederholen hielt ${f[0]}, ${f[2]} und ${f[4]} klar im Gedächtnis.`,
+                (w, f) => `Am Ende des Tages waren sich alle einig, dass ${f[1]} und ${f[4]} eine starke Basis für das nächste Abenteuer bilden. Besonders wertvoll bleibt, dass ${f[4]} und ${f[2]} in Gesprächen hilfreich sind. Jeder Abschnitt, in dem ${f[0]} und ${f[1]} begegneten, wurde zu einem lebendigen Schritt in eine neue Sprache.`
               ];
             }
 
             const n = langObj.name;
             return [
-              (w, f) => `${n}: ${w[0]} → ${f[0]}. ${w[1]} → ${f[1]}. ${w[2]} → ${f[2]}.`,
-              (w, f) => `${n}: ${w[1]} → ${f[1]}. ${w[2]} → ${f[2]}. ${w[3]} → ${f[3]}.`,
-              (w, f) => `${n}: ${w[2]} → ${f[2]}. ${w[3]} → ${f[3]}. ${w[4]} → ${f[4]}.`,
-              (w, f) => `${n}: ${w[3]} → ${f[3]}. ${w[4]} → ${f[4]}. ${w[0]} → ${f[0]}.`,
-              (w, f) => `${n}: ${w[0]} → ${f[0]}. ${w[2]} → ${f[2]}. ${w[4]} → ${f[4]}.`,
-              (w, f) => `${n}: ${w[1]} → ${f[1]}. ${w[3]} → ${f[3]}. ${w[4]} → ${f[4]}.`
+              (w, f) => `${n}: ${w[0]} → ${f[0]} ja ${f[1]}. ${w[1]} → ${f[1]} ja ${f[2]}.`,
+              (w, f) => `${n}: ${w[1]} → ${f[1]} ja ${f[2]}. ${w[2]} → ${f[2]} ja ${f[3]}.`,
+              (w, f) => `${n}: ${w[2]} → ${f[2]} ja ${f[3]}. ${w[3]} → ${f[3]} ja ${f[4]}.`,
+              (w, f) => `${n}: ${w[3]} → ${f[3]} ja ${f[4]}. ${w[4]} → ${f[4]} ja ${f[0]}.`,
+              (w, f) => `${n}: ${w[0]} → ${f[0]} ja ${f[2]}. ${w[2]} → ${f[2]} ja ${f[4]}.`,
+              (w, f) => `${n}: ${w[1]} → ${f[1]} ja ${f[3]}. ${w[3]} → ${f[3]} ja ${f[4]}.`
             ];
           }
 
@@ -1541,8 +1566,8 @@
             hangmanWrong: 0,
             hangmanRewarded: false,
             memoryIdx: 0,
-            memoryPickTarget: null,
-            memoryPickStudy: null,
+            memoryPickKey: null,
+            memoryPickLangType: null,
             memoryMatched: [],
             memoryRewarded: false,
             dialogueIdx: 0,
@@ -1700,12 +1725,25 @@
             return `${adj[Math.floor(Math.random() * adj.length)]} ${noun[Math.floor(Math.random() * noun.length)]}${Math.floor(10 + Math.random() * 89)}`;
           }
 
-          function setStudyLanguage(newLang, showConfirmToast) {
-            const validLang = LANGUAGES.some((l) => l.code === newLang) ? newLang : "et";
-            state.studyLang = validLang;
-            if (state.targetLang === state.studyLang) {
-              state.targetLang = state.studyLang === "en" ? "et" : "en";
+          // Smooth swap between studyLang and targetLang
+          function applyLanguageSelection(newStudy, newTarget, showConfirmToast) {
+            let sLang = LANGUAGES.some((l) => l.code === newStudy) ? newStudy : state.studyLang;
+            let tLang = LANGUAGES.some((l) => l.code === newTarget) ? newTarget : state.targetLang;
+
+            if (newStudy && !newTarget && newStudy === state.targetLang) {
+              tLang = state.studyLang;
             }
+            if (newTarget && !newStudy && newTarget === state.studyLang) {
+              sLang = state.targetLang;
+            }
+            if (sLang === tLang) {
+              tLang = sLang === "en" ? "et" : "en";
+            }
+
+            state.studyLang = sLang;
+            state.targetLang = tLang;
+            state.memoryPickKey = null;
+            state.memoryPickLangType = null;
             setAuthMessage("", "err");
             saveState();
             updateAllTranslations();
@@ -1932,7 +1970,7 @@
 
                 const parasHtml = builders.map((fn, pIdx) => {
                   const studyWords = rotatedWords.map((k) => wordIn(k, state.studyLang));
-                  const limit = state.density === "full" ? 5 : (state.density === "more" ? 3 : 2);
+                  const limit = state.density === "full" ? 5 : (state.density === "more" ? 4 : 3);
                   let used = 0;
 
                   const foreignTokens = rotatedWords.map((k, kIdx) => {
@@ -1948,8 +1986,9 @@
 
                   const baseSentence = fn(studyWords, foreignTokens);
                   if (state.density === "full") {
-                    const foreignPhrase = rotatedWords.slice(0, 3).map((k) => wordIn(k, state.targetLang)).join(" • ");
-                    return `<p class="story-para">${baseSentence}</p><div data-action="speak-word" data-key="${escapeHtml(rotatedWords[0])}" data-word="${escapeHtml(foreignPhrase)}" class="sentence-chip">${tLangObj.flag} <strong>${escapeHtml(foreignPhrase)}</strong> 🔊</div>`;
+                    const foreignWords3 = rotatedWords.slice(0, 3).map((k) => wordIn(k, state.targetLang));
+                    const foreignSent = buildForeignSentenceForLang(state.targetLang, foreignWords3);
+                    return `<p class="story-para">${baseSentence}</p><div data-action="speak-word" data-key="${escapeHtml(rotatedWords[0])}" data-word="${escapeHtml(foreignSent)}" class="sentence-chip">${tLangObj.flag} <strong>${escapeHtml(foreignSent)}</strong> 🔊</div>`;
                   }
                   return `<p class="story-para">${baseSentence}</p>`;
                 }).join("");
@@ -2090,21 +2129,36 @@
             `;
           }
 
+          // Side-by-side mixed foreign & study language cards
           function getMemoryRound() {
             const keys = Object.keys(DICT);
-            const start = (state.memoryIdx * 3) % keys.length;
-            const picked = [];
-            for (let i = 0; i < 7; i++) picked.push(keys[(start + i) % keys.length]);
-            const targetKeys = picked.slice(0, 4);
-            const foreignList = picked.map((k, idx) => ({
-              key: k, order: (idx * 3 + state.memoryIdx) % 7, label: wordIn(k, state.targetLang)
-            })).sort((a, b) => a.order - b.order);
+            const start = (state.memoryIdx * 4) % keys.length;
+            const pairKeys = [];
+            for (let i = 0; i < 4; i++) pairKeys.push(keys[(start + i) % keys.length]);
 
-            const studyList = targetKeys.map((k, idx) => ({
-              key: k, order: (idx * 2 + state.memoryIdx) % 4, label: wordIn(k, state.studyLang)
-            })).sort((a, b) => a.order - b.order);
+            const tiles = [];
+            pairKeys.forEach((k, i) => {
+              tiles.push({
+                id: `${k}_target`,
+                key: k,
+                langType: "target",
+                order: ((i * 2 + 1 + state.memoryIdx) % 8),
+                label: wordIn(k, state.targetLang)
+              });
+              tiles.push({
+                id: `${k}_study`,
+                key: k,
+                langType: "study",
+                order: ((i * 2 + 3 + state.memoryIdx) % 8),
+                label: wordIn(k, state.studyLang)
+              });
+            });
 
-            return { foreignList, studyList };
+            tiles.sort((a, b) => a.order - b.order);
+            return {
+              leftTiles: tiles.slice(0, 4),
+              rightTiles: tiles.slice(4, 8)
+            };
           }
 
           function renderMemory() {
@@ -2119,17 +2173,12 @@
               addXP(15);
             }
 
-            const col1Html = round.foreignList.map((item) => {
+            const makeTileHtml = (item) => {
               const matched = state.memoryMatched.includes(item.key);
-              const sel = state.memoryPickTarget === item.key;
-              return `<button type="button" data-action="mem-target" data-key="${escapeHtml(item.key)}" class="mem-card ${matched ? "matched" : (sel ? "selected" : "")}" ${matched ? "disabled" : ""}>${matched ? "✓ " : "🔊 "}${escapeHtml(item.label)}</button>`;
-            }).join("");
-
-            const col2Html = round.studyList.map((item) => {
-              const matched = state.memoryMatched.includes(item.key);
-              const sel = state.memoryPickStudy === item.key;
-              return `<button type="button" data-action="mem-study" data-key="${escapeHtml(item.key)}" class="mem-card ${matched ? "matched" : (sel ? "selected" : "")}" ${matched ? "disabled" : ""}>${matched ? "✓ " : ""}${escapeHtml(item.label)}</button>`;
-            }).join("");
+              const sel = state.memoryPickKey === item.key && state.memoryPickLangType === item.langType;
+              const prefix = item.langType === "target" ? "🔊 " : "";
+              return `<button type="button" data-action="mem-mixed" data-key="${escapeHtml(item.key)}" data-langtype="${item.langType}" class="mem-card ${matched ? "matched" : (sel ? "selected" : "")}" ${matched ? "disabled" : ""}>${matched ? "✓ " : prefix}${escapeHtml(item.label)}</button>`;
+            };
 
             box.innerHTML = `
               <div class="row-between" style="font-size:12px;font-weight:800;">
@@ -2140,11 +2189,11 @@
               <div class="memory-cols">
                 <div style="display:flex;flex-direction:column;gap:6px;">
                   <div style="font-size:11px;font-weight:800;color:#0369a1;">${loc.memCol1}</div>
-                  ${col1Html}
+                  ${round.leftTiles.map(makeTileHtml).join("")}
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;">
                   <div style="font-size:11px;font-weight:800;color:#0f172a;">${loc.memCol2}</div>
-                  ${col2Html}
+                  ${round.rightTiles.map(makeTileHtml).join("")}
                 </div>
               </div>
             `;
@@ -2215,14 +2264,11 @@
           function renderTargetLangModal() {
             const grid = document.getElementById("targetLangGrid");
             if (!grid) return;
-            const canPickAny = state.allLangsUnlocked || state.xp >= 2000 || !state.targetLocked;
-            grid.innerHTML = LANGUAGES.filter((l) => l.code !== state.studyLang).map((l) => {
+            grid.innerHTML = LANGUAGES.map((l) => {
               const isSelected = state.targetLang === l.code;
-              const allowed = canPickAny || isSelected;
-              return `<button type="button" data-action="pick-target-lang" data-code="${l.code}" class="btn ${isSelected ? "btn-primary" : "btn-soft"}" style="justify-content:flex-start;padding:8px 10px;" ${allowed ? "" : "disabled"}>
+              return `<button type="button" data-action="pick-target-lang" data-code="${l.code}" class="btn ${isSelected ? "btn-primary" : "btn-soft"}" style="justify-content:flex-start;padding:8px 10px;">
                 <span>${l.flag}</span>
                 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(l.name)}</span>
-                ${!allowed ? "<span>🔒</span>" : ""}
               </button>`;
             }).join("");
           }
@@ -2302,22 +2348,21 @@
             }).join("");
           }
 
-          function openAnimalInfoModal(emoji) {
+          function triggerAvatarFlipAndFact(emoji, flipTargetEl) {
+            if (flipTargetEl) {
+              flipTargetEl.classList.remove("avatar-flipping");
+              void flipTargetEl.offsetWidth;
+              flipTargetEl.classList.add("avatar-flipping");
+            }
             const loc = getLocale(state.studyLang);
-            const targetName = (LANGUAGES.find((l) => l.code === state.targetLang) || LANGUAGES[1]).name;
             const studyName = (LANGUAGES.find((l) => l.code === state.studyLang) || LANGUAGES[0]).name;
-            const targetDesc = getAnimalInfo(emoji, state.targetLang);
-            const studyDesc = getAnimalInfo(emoji, state.studyLang);
+            const factText = getAnimalInfo(emoji, state.studyLang);
 
             document.getElementById("animalInfoTitle").textContent = `${emoji} ${loc.animalModalHead}`;
             document.getElementById("animalInfoBody").innerHTML = `
-              <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px;">
-                <div style="font-size:11px;font-weight:900;color:#0369a1;margin-bottom:4px;">${escapeHtml(loc.targetLabelShort)} (${escapeHtml(targetName)})</div>
-                <div>${escapeHtml(targetDesc)}</div>
-              </div>
-              <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;">
-                <div style="font-size:11px;font-weight:900;color:#92400e;margin-bottom:4px;">${escapeHtml(loc.studyLabelShort)} (${escapeHtml(studyName)})</div>
-                <div>${escapeHtml(studyDesc)}</div>
+              <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px;">
+                <div style="font-size:11px;font-weight:900;color:#92400e;margin-bottom:4px;">${escapeHtml(studyName)}</div>
+                <div style="font-weight:700;">${escapeHtml(factText)}</div>
               </div>
             `;
             openModal("animalInfoModal");
@@ -2382,7 +2427,7 @@
             if (GOOGLE_CLIENT_ID && window.google && window.google.accounts && window.google.accounts.oauth2) {
               try {
                 const tokenClient = window.google.accounts.oauth2.initTokenClient({
-                  client_id:280565701205-kp6ds2vcgauvt54v5c0i8m8rouab5tme.apps.googleusercontent.com,
+                  client_id: GOOGLE_CLIENT_ID,
                   scope: "email profile openid",
                   callback: (resp) => {
                     if (resp && resp.access_token) {
@@ -2506,7 +2551,7 @@
 
           const tigerEl = document.getElementById("tigerLogo");
           if (tigerEl) {
-            tigerEl.addEventListener("dblclick", () => openAnimalInfoModal("🐯"));
+            tigerEl.addEventListener("dblclick", () => triggerAvatarFlipAndFact("🐯", tigerEl));
           }
 
           let lastHdrTap = 0;
@@ -2514,17 +2559,17 @@
           if (hdrAvatarBtn) {
             hdrAvatarBtn.addEventListener("click", (e) => {
               const now = Date.now();
-              if (now - lastHdrTap < 340) {
+              if (now - lastHdrTap < 360) {
                 e.preventDefault();
                 e.stopPropagation();
-                openAnimalInfoModal(state.avatar);
+                triggerAvatarFlipAndFact(state.avatar, document.getElementById("hdrAvatarEmoji"));
               }
               lastHdrTap = now;
             }, true);
           }
 
           document.getElementById("authStudyLangSelect").addEventListener("change", (e) => {
-            setStudyLanguage(e.target.value, false);
+            applyLanguageSelection(e.target.value, null, false);
           });
 
           document.getElementById("regAge").addEventListener("input", (e) => {
@@ -2585,7 +2630,7 @@
 
             if (action === "confirm-auth-lang") {
               const sel = document.getElementById("authStudyLangSelect");
-              setStudyLanguage(sel ? sel.value : state.studyLang, true);
+              applyLanguageSelection(sel ? sel.value : state.studyLang, null, true);
             } else if (action === "confirm-story-pages") {
               const sel = document.getElementById("storyPageCountSelect");
               const pages = Math.max(1, Math.min(5, Number(sel?.value) || 1));
@@ -2672,22 +2717,25 @@
               if (!getHangmanItem().word.includes(letter)) state.hangmanWrong += 1;
               renderHangman();
             } else if (action === "new-memory") {
-              state.memoryIdx += 1; state.memoryPickTarget = null; state.memoryPickStudy = null; state.memoryMatched = []; state.memoryRewarded = false; renderMemory();
-            } else if (action === "mem-target") {
+              state.memoryIdx += 1; state.memoryPickKey = null; state.memoryPickLangType = null; state.memoryMatched = []; state.memoryRewarded = false; renderMemory();
+            } else if (action === "mem-mixed") {
               const k = btn.getAttribute("data-key");
-              state.memoryPickTarget = k;
-              pronounce(wordIn(k, state.targetLang), state.targetLang);
-              if (state.memoryPickStudy) {
-                if (state.memoryPickTarget === state.memoryPickStudy && !state.memoryMatched.includes(k)) { state.memoryMatched.push(k); addVocab(k); }
-                state.memoryPickTarget = null; state.memoryPickStudy = null;
+              const lType = btn.getAttribute("data-langtype");
+              if (!k || !lType || state.memoryMatched.includes(k)) return;
+              if (lType === "target") {
+                pronounce(wordIn(k, state.targetLang), state.targetLang);
               }
-              renderMemory();
-            } else if (action === "mem-study") {
-              const k = btn.getAttribute("data-key");
-              state.memoryPickStudy = k;
-              if (state.memoryPickTarget) {
-                if (state.memoryPickTarget === state.memoryPickStudy && !state.memoryMatched.includes(k)) { state.memoryMatched.push(k); addVocab(k); }
-                state.memoryPickTarget = null; state.memoryPickStudy = null;
+              if (!state.memoryPickKey) {
+                state.memoryPickKey = k;
+                state.memoryPickLangType = lType;
+              } else if (state.memoryPickKey === k && state.memoryPickLangType !== lType) {
+                state.memoryMatched.push(k);
+                addVocab(k);
+                state.memoryPickKey = null;
+                state.memoryPickLangType = null;
+              } else {
+                state.memoryPickKey = k;
+                state.memoryPickLangType = lType;
               }
               renderMemory();
             } else if (action === "clear-vocab") {
@@ -2705,17 +2753,14 @@
               const newLang = document.getElementById("editStudyLang").value;
               if (newName && checkName(newName)) state.username = newName;
               if (newLang) {
-                state.studyLang = newLang;
-                if (state.targetLang === state.studyLang) {
-                  state.targetLang = state.studyLang === "en" ? "et" : "en";
-                }
+                applyLanguageSelection(newLang, null, false);
               }
               state.settingsLocked = true; state.editMode = false;
               saveState(); updateAllTranslations(); closeModal("profileModal"); showToast(loc.toastSaved);
             } else if (action === "pick-target-lang") {
               const code = btn.getAttribute("data-code");
-              if (code && code !== state.studyLang) {
-                state.targetLang = code;
+              if (code) {
+                applyLanguageSelection(null, code, false);
                 renderTargetLangModal();
               }
             } else if (action === "lock-target-lang") {
