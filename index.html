@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow" />
+  <meta name="description" content="Play2Study Language — õpi keeli lugude, häälduse, poomismängu ja mälumängu kaudu." />
+  <meta property="og:title" content="Play2Study Language" />
+  <meta property="og:description" content="Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://butch4u.github.io/play2studylanguage/" />
   <title>Play2Study Language</title>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6347791058416680"
-     crossorigin="anonymous"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     :root {
@@ -347,6 +350,19 @@
     .mem-card.selected { background: #fde047; border-color: #eab308; }
     .mem-card.matched { background: #d1fae5; border-color: #10b981; color: #065f46; }
     .mem-card.hint-highlight { border-color: #0284c7; background: #e0f2fe; }
+
+    .bottom-ad-strip {
+      width: 100%;
+      margin-top: 2px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -690,6 +706,10 @@
       </div>
     </main>
 
+    <div id="bottomAdBanner" class="bottom-ad-strip" aria-label="Footer advertisement">
+      <div id="bottomAdLabel">AD • Play2Study Language</div>
+    </div>
+
     <footer class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
       <div class="row-between">
         <span id="txtSupportProj" style="font-size:13px;font-weight:800;">❤️ Toeta Play2Study projekti</span>
@@ -876,7 +896,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v26_state";
+          const STORE_KEY = "play2study_v27_state";
           const GOOGLE_CLIENT_ID = "";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "laux89@gmail.com";
@@ -1054,6 +1074,7 @@
               adMemoryTitle: "📺 Reklaam = mälumängu vihje",
               adMemoryBody: "Vaata reklaami, et saada vihje ühe paari kohta mälumängus.",
               adMemoryClaimBtn: "✓ Saa vihje (ava 1 paar)",
+              bottomAdLabel: "REKLAAM • Play2Study Language",
               memPairs: "Leitud paarid", memExtra: "⚠️ Kõrvuti võõr- ja õppekeel", memWin: "🎉 Kõik 4 paari leitud! +15 XP!",
               memCol1: "Võõr- ja õppekeel läbi segi", memCol2: "Võõr- ja õppekeel läbi segi",
               vocabHead: "📒 Sõnavara vihik", vocabSub: "Kõik lugudes puudutatud ja mängudes õpitud sõnad",
@@ -1166,6 +1187,7 @@
               adMemoryTitle: "📺 Ad = Memory Hint",
               adMemoryBody: "Watch the ad to highlight 1 matching pair in Memory.",
               adMemoryClaimBtn: "✓ Get hint (reveal 1 pair)",
+              bottomAdLabel: "AD • Play2Study Language",
               memPairs: "Matched pairs", memExtra: "⚠️ Foreign & study words mixed", memWin: "🎉 All 4 pairs matched! +15 XP!",
               memCol1: "Foreign & study words mixed", memCol2: "Foreign & study words mixed",
               vocabHead: "📒 Vocabulary notebook", vocabSub: "All words tapped in stories and learned in games",
@@ -1509,6 +1531,7 @@
               adMemoryTitle: `📺 ${tag} (💡)`,
               adMemoryBody: `${tag} • AD`,
               adMemoryClaimBtn: "✓ 💡",
+              bottomAdLabel: `AD • ${tag}`,
               vocabHead: `📒 ${tag}`,
               dialHead: `💬 ${tag}`,
               nextDial: "🔄",
@@ -1926,6 +1949,7 @@
               btnHangmanHintExclude: loc.hangExcludeBtn,
               lblMemoryHeading: loc.memHead, txtMemorySub: loc.memSub,
               btnNewMemory: loc.newGame, btnMemoryAdHint: loc.memAdHintBtn,
+              bottomAdLabel: loc.bottomAdLabel,
               lblVocabHeading: loc.vocabHead,
               txtVocabSub: loc.vocabSub, lblDialoguesHeading: loc.dialHead,
               btnNextDialogue: loc.nextDial, txtSupportProj: loc.supportProj,
