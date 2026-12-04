@@ -326,6 +326,7 @@
     }
     .kb-key.hit { background: #10b981; color: #ffffff; border-color: #059669; }
     .kb-key.miss { background: #e2e8f0; color: #94a3b8; border-color: #e2e8f0; }
+    .kb-key.excluded-hint { background: #fee2e2; color: #991b1b; border-color: #fca5a5; text-decoration: line-through; }
 
     .memory-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 520px) { .memory-cols { grid-template-columns: 1fr; } }
@@ -343,6 +344,7 @@
     }
     .mem-card.selected { background: #fde047; border-color: #eab308; }
     .mem-card.matched { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .mem-card.hint-highlight { border-color: #0284c7; background: #e0f2fe; }
 
     .modal-backdrop {
       position: fixed;
@@ -593,7 +595,7 @@
         </div>
 
         <div class="row-between" style="background:#f0f9ff;border:1px solid #bae6fd;padding:8px 12px;border-radius:14px;">
-          <label for="storyPageCountSelect" id="lblPageCount" style="font-size:12px;font-weight:800;color:#0c4a6e;">📄 Lehekülgi (A4):</label>
+          <label for="storyPageCountSelect" id="lblPageCount" style="font-size:12px;font-weight:800;color:#0c4a6e;">📄 Lehekülgi (kuni 10):</label>
           <div class="row-center" style="gap:6px;">
             <select id="storyPageCountSelect" class="select" style="width:auto;min-width:95px;padding:6px 10px;font-size:12px;">
               <option value="1">1 lk</option>
@@ -601,16 +603,23 @@
               <option value="3">3 lk</option>
               <option value="4">4 lk</option>
               <option value="5">5 lk</option>
+              <option value="6">6 lk</option>
+              <option value="7">7 lk</option>
+              <option value="8">8 lk</option>
+              <option value="9">9 lk</option>
+              <option value="10">10 lk</option>
             </select>
             <button type="button" id="btnConfirmStoryPages" data-action="confirm-story-pages" class="btn btn-primary btn-sm">✓ Kinnita</button>
           </div>
         </div>
 
         <div class="row-between" style="background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:14px;">
-          <span id="lblImmersion" style="font-size:12px;font-weight:800;color:#78350f;">📚 Võõrkeel jutus:</span>
+          <span id="lblImmersion" style="font-size:12px;font-weight:800;color:#78350f;">📚 Võõrsõnu lauses:</span>
           <div class="row-center">
-            <button type="button" id="btnDensityOne" data-action="set-density" data-density="one" class="btn btn-amber btn-sm">1 sõna lauses</button>
-            <button type="button" id="btnDensityMore" data-action="set-density" data-density="more" class="btn btn-soft btn-sm">Rohkem sõnu (2–4)</button>
+            <button type="button" id="btnDensity1" data-action="set-density" data-density="1" class="btn btn-amber btn-sm">1 sõna</button>
+            <button type="button" id="btnDensity2" data-action="set-density" data-density="2" class="btn btn-soft btn-sm">2 sõna</button>
+            <button type="button" id="btnDensity3" data-action="set-density" data-density="3" class="btn btn-soft btn-sm">3 sõna</button>
+            <button type="button" id="btnDensity4" data-action="set-density" data-density="4" class="btn btn-soft btn-sm">4 sõna</button>
             <button type="button" id="btnDensityFull" data-action="set-density" data-density="full" class="btn btn-soft btn-sm">Terved laused</button>
           </div>
         </div>
@@ -634,7 +643,10 @@
             <h2 id="lblHangmanHeading" style="margin:0;font-size:17px;">🪢 Poomismäng</h2>
             <p id="txtHangmanSub" style="margin:2px 0 0;font-size:12px;color:#475569;">Arva tähthaaval võõrkeelne sõna (+10 XP)</p>
           </div>
-          <button type="button" id="btnNewHangman" data-action="new-hangman" class="btn btn-primary btn-sm">🔄 Uus sõna</button>
+          <div class="row-center">
+            <button type="button" id="btnHangmanHintExclude" data-action="open-ad-hint" data-hint-mode="hangman" class="btn btn-amber btn-sm">📺 Reklaam = välista 1 täht</button>
+            <button type="button" id="btnNewHangman" data-action="new-hangman" class="btn btn-primary btn-sm">🔄 Uus sõna</button>
+          </div>
         </div>
         <div id="hangmanBox" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;"></div>
       </div>
@@ -645,7 +657,10 @@
             <h2 id="lblMemoryHeading" style="margin:0;font-size:17px;">🧠 Mälumäng</h2>
             <p id="txtMemorySub" style="margin:2px 0 0;font-size:12px;color:#475569;">Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP)</p>
           </div>
-          <button type="button" id="btnNewMemory" data-action="new-memory" class="btn btn-primary btn-sm">🔄 Uus mäng</button>
+          <div class="row-center">
+            <button type="button" id="btnMemoryAdHint" data-action="open-ad-hint" data-hint-mode="memory" class="btn btn-amber btn-sm">📺 Reklaam = vihje</button>
+            <button type="button" id="btnNewMemory" data-action="new-memory" class="btn btn-primary btn-sm">🔄 Uus mäng</button>
+          </div>
         </div>
         <div id="memoryBox" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
@@ -682,7 +697,7 @@
         <button type="button" id="btnSupportModal" data-action="open-modal" data-modal="supportModal" class="btn btn-soft btn-sm">📩 Teata probleemist / jaga soovitusi</button>
       </div>
       <div class="row-center" style="justify-content:center;font-size:11px;font-weight:700;color:#475569;">
-        <button type="button" id="btnPrivacyDoc" data-action="open-legal" data-doc="privacy" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-weight:700;">🔒 Privaatsuspoliitika</button>
+        <button type="button" id="btnPrivacyDoc" data-action="open-legal" data-doc="privacy" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-weight:700;">🔒 Privaatsus- ja maksupoliitika</button>
         <span>•</span>
         <button type="button" id="btnTermsDoc" data-action="open-legal" data-doc="terms" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-weight:700;">📜 Kasutus- ja ostutingimused</button>
       </div>
@@ -726,6 +741,21 @@
         <div id="animalCategoriesBox" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
       </div>
       <button type="button" id="btnLogout" data-action="logout" class="btn btn-danger btn-full">🚪 Logi välja</button>
+    </div>
+  </div>
+
+  <div id="adModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="adModalTitle" style="margin:0;font-size:16px;">📺 Reklaam = vihje</h3>
+        <button type="button" data-action="close-modal" data-modal="adModal" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <div id="adSlotContainer" style="background:#0f172a;color:#ffffff;border-radius:14px;padding:16px;text-align:center;">
+        <div id="adBannerLabel" style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:0.06em;">SPONSORED / REKLAAM</div>
+        <div id="adDemoText" style="font-size:14px;font-weight:800;margin:8px 0;">Play2Study Language — õpi uusi sõnu iga päev!</div>
+        <div id="adCountdownText" style="font-size:12px;color:#bae6fd;font-weight:700;">Reklaam valmis — vajuta allolevat nuppu vihje saamiseks.</div>
+      </div>
+      <button type="button" id="btnClaimAdHint" data-action="claim-ad-hint" class="btn btn-success btn-full">✓ Saa vihje</button>
     </div>
   </div>
 
@@ -844,7 +874,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v24_state";
+          const STORE_KEY = "play2study_v26_state";
           const GOOGLE_CLIENT_ID = "";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "laux89@gmail.com";
@@ -980,7 +1010,7 @@
             et: {
               subtitle: "Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude",
               studyLangLbl: "🗣️ Õppimiskeel:", confirmAuthLang: "✓ Kinnita",
-              pageCountLbl: "📄 Lehekülgi (A4):", confirmPagesBtn: "✓ Kinnita",
+              pageCountLbl: "📄 Lehekülgi (kuni 10):", confirmPagesBtn: "✓ Kinnita",
               prevPageBtn: "← Eelmine lk", nextPageBtn: "Järgmine lk →", pageIndicator: "Leht",
               loginTab: "Logi sisse", regTab: "Loo konto",
               userLbl: "Mängunimi või e-post", userPh: "Nutikas Tiiger10",
@@ -1005,13 +1035,23 @@
               lvl1: "🌱 Algaja", lvl2: "🧭 Avastaja", lvl3: "🗺️ Seikleja", lvl4: "⚔️ Meister", lvl5: "👑 Legend",
               nextLvl: "Avastaja 500 • Seikleja 1000 • Meister 1500", legendLvl: "Legend: 2000+ XP",
               navStories: "Jutud", navFav: "Lemmikud", navHang: "Poomine", navMem: "Mälumäng", navVocab: "Sõnavara", navDial: "Vestlused",
-              nextStory: "🎲 Järgmine lugu", immersionLbl: "📚 Võõrkeel jutus:",
-              dOne: "1 sõna lauses", dMore: "Rohkem sõnu (2–4)", dFull: "Terved laused",
+              nextStory: "🎲 Järgmine lugu", immersionLbl: "📚 Võõrsõnu lauses:",
+              d1: "1 sõna", d2: "2 sõna", d3: "3 sõna", d4: "4 sõna", dFull: "Terved laused",
               allStories: "← Kõik jutud", favAdd: "⭐ Lisa lemmikuks", favAdded: "⭐ Lemmik", doneStory: "✅ Lõpeta lugu (+5 XP)",
               favHead: "⭐ Sinu lemmiklood", favInfo: "Märgi lemmikuks lood, mida soovid igal ajal uuesti lugeda.",
               hangHead: "🪢 Poomismäng", hangSub: "Arva tähthaaval võõrkeelne sõna (+10 XP)", newWord: "🔄 Uus sõna",
+              hangExcludeBtn: "📺 Reklaam = välista 1 täht",
+              hangExcludedToast: "💡 Reklaam vaadatud – välistatud täht:", hangNoMoreExclude: "Kõik sobivad tähed on juba välistatud.",
               hangClue: "💡 Vihje", hangErr: "Vigu", hangWin: "🎉 Õige! +10 XP", hangLose: "Sõna oli:", listen: "🔊 Kuula",
               memHead: "🧠 Mälumäng", memSub: "Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP)", newGame: "🔄 Uus mäng",
+              memAdHintBtn: "📺 Reklaam = vihje",
+              memAdHintClaimed: "💡 Reklaam vaadatud – 1 paar avatud!",
+              adHangmanTitle: "📺 Reklaam = poomismängu vihje",
+              adHangmanBody: "Vaata reklaami, et välistada tähtede reast 1 täht, mida sõnas pole.",
+              adHangmanClaimBtn: "✓ Välista 1 täht",
+              adMemoryTitle: "📺 Reklaam = mälumängu vihje",
+              adMemoryBody: "Vaata reklaami, et saada vihje ühe paari kohta mälumängus.",
+              adMemoryClaimBtn: "✓ Saa vihje (ava 1 paar)",
               memPairs: "Leitud paarid", memExtra: "⚠️ Kõrvuti võõr- ja õppekeel", memWin: "🎉 Kõik 4 paari leitud! +15 XP!",
               memCol1: "Võõr- ja õppekeel läbi segi", memCol2: "Võõr- ja õppekeel läbi segi",
               vocabHead: "📒 Sõnavara vihik", vocabSub: "Kõik lugudes puudutatud ja mängudes õpitud sõnad",
@@ -1082,7 +1122,7 @@
             en: {
               subtitle: "Learn languages through exciting stories, pronunciation, and word games",
               studyLangLbl: "🗣️ Study language:", confirmAuthLang: "✓ Confirm",
-              pageCountLbl: "📄 Pages (A4):", confirmPagesBtn: "✓ Confirm",
+              pageCountLbl: "📄 Pages (up to 10):", confirmPagesBtn: "✓ Confirm",
               prevPageBtn: "← Prev page", nextPageBtn: "Next page →", pageIndicator: "Page",
               loginTab: "Log in", regTab: "Create account",
               userLbl: "Username or email", userPh: "Smart Tiger10",
@@ -1107,13 +1147,23 @@
               lvl1: "🌱 Beginner", lvl2: "🧭 Explorer", lvl3: "🗺️ Adventurer", lvl4: "⚔️ Master", lvl5: "👑 Legend",
               nextLvl: "Explorer 500 • Adventurer 1000 • Master 1500", legendLvl: "Legend: 2000+ XP",
               navStories: "Stories", navFav: "Favorites", navHang: "Hangman", navMem: "Memory", navVocab: "Vocab", navDial: "Dialogues",
-              nextStory: "🎲 Next story", immersionLbl: "📚 Foreign words:",
-              dOne: "1 word / sentence", dMore: "More words (2–4)", dFull: "Full sentences",
+              nextStory: "🎲 Next story", immersionLbl: "📚 Foreign words / sentence:",
+              d1: "1 word", d2: "2 words", d3: "3 words", d4: "4 words", dFull: "Full sentences",
               allStories: "← All stories", favAdd: "⭐ Favorite", favAdded: "⭐ Favorited", doneStory: "✅ Complete story (+5 XP)",
               favHead: "⭐ Your favorite stories", favInfo: "Bookmark stories you want to re-read anytime.",
               hangHead: "🪢 Hangman", hangSub: "Guess the foreign word letter by letter (+10 XP)", newWord: "🔄 New word",
+              hangExcludeBtn: "📺 Ad = exclude 1 letter",
+              hangExcludedToast: "💡 Ad watched – excluded letter:", hangNoMoreExclude: "No more non-word letters left to exclude.",
               hangClue: "💡 Clue", hangErr: "Mistakes", hangWin: "🎉 Correct! +10 XP", hangLose: "The word was:", listen: "🔊 Listen",
               memHead: "🧠 Memory Match", memSub: "Match 4 pairs (foreign & study words mixed) (+15 XP)", newGame: "🔄 New game",
+              memAdHintBtn: "📺 Ad = hint",
+              memAdHintClaimed: "💡 Ad watched – 1 pair revealed!",
+              adHangmanTitle: "📺 Ad = Hangman Hint",
+              adHangmanBody: "Watch the ad to exclude 1 letter not in the word.",
+              adHangmanClaimBtn: "✓ Exclude 1 letter",
+              adMemoryTitle: "📺 Ad = Memory Hint",
+              adMemoryBody: "Watch the ad to highlight 1 matching pair in Memory.",
+              adMemoryClaimBtn: "✓ Get hint (reveal 1 pair)",
               memPairs: "Matched pairs", memExtra: "⚠️ Foreign & study words mixed", memWin: "🎉 All 4 pairs matched! +15 XP!",
               memCol1: "Foreign & study words mixed", memCol2: "Foreign & study words mixed",
               vocabHead: "📒 Vocabulary notebook", vocabSub: "All words tapped in stories and learned in games",
@@ -1187,7 +1237,7 @@
             lv: {
               subtitle: "Mācies valodas ar aizraujošiem stāstiem, izrunu un vārdu spēlēm",
               studyLangLbl: "🗣️ Mācību valoda:", confirmAuthLang: "✓ Apstiprināt",
-              pageCountLbl: "📄 Lapas (A4):", confirmPagesBtn: "✓ Apstiprināt",
+              pageCountLbl: "📄 Lapas (līdz 10):", confirmPagesBtn: "✓ Apstiprināt",
               prevPageBtn: "← Iepriekšējā lapa", nextPageBtn: "Nākamā lapa →", pageIndicator: "Lapa",
               loginTab: "Pieslēgties", regTab: "Izveidot kontu",
               userLbl: "Lietotājvārds vai e-pasts", passLbl: "Parole", forgot: "Aizmirsi paroli?", remember: "Atcerēties mani",
@@ -1198,10 +1248,10 @@
               guestBtn: "🎮 Spēlēt kā viesim", leaderboard: "🏆 Līderu saraksts", barStudy: "Mācību valoda:", barTarget: "Svešvaloda:",
               chooseTarget: "Izvēlēties", navStories: "Stāsti", navFav: "Izlase", navHang: "Karātavas", navMem: "Atmiņa",
               navVocab: "Vārdnīca", navDial: "Dialogi", nextStory: "🎲 Nākamais stāsts", immersionLbl: "📚 Svešvārdi:",
-              dOne: "1 vārds teikumā", dMore: "Vairāk vārdu (2–4)", dFull: "Pilni teikumi", allStories: "← Visi stāsti",
-              favAdd: "⭐ Izlasei", favAdded: "⭐ Izlasē", doneStory: "✅ Pabeigt (+5 XP)", hangHead: "🪢 Karātavas",
-              newWord: "🔄 Jauns vārds", hangClue: "💡 Padoms", hangErr: "Kļūdas", listen: "🔊 Klausīties",
-              memHead: "🧠 Atmiņas spēle", newGame: "🔄 Jauna spēle", vocabHead: "📒 Vārdu burtnīca", dialHead: "💬 Dzīves dialogi",
+              allStories: "← Visi stāsti", favAdd: "⭐ Izlasei", favAdded: "⭐ Izlasē", doneStory: "✅ Pabeigt (+5 XP)",
+              favHead: "⭐ Sinu izlases stāsti", hangHead: "🪢 Karātavas", newWord: "🔄 Jauns vārds",
+              hangClue: "💡 Padoms", hangErr: "Kļūdas", listen: "🔊 Klausīties", memHead: "🧠 Atmiņas spēle",
+              newGame: "🔄 Jauna spēle", vocabHead: "📒 Vārdu burtnīca", dialHead: "💬 Dzīves dialogi",
               nextDial: "🔄 Nākamais dialogs", supportProj: "❤️ Atbalstīt Play2Study", reportBtn: "📩 Ziņot par problēmu",
               paypalFooterBtn: "💳 PayPal (brīva summa • +10 XP)", privacyBtn: "🔒 Privātums", termsBtn: "📜 Noteikumi",
               profHead: "🐾 Profils un iestatījumi", lockOk: "🔒 Apstiprināts", lockEdit: "🔓 Mainīt", saveSet: "✓ Apstiprināt", logout: "🚪 Iziet",
@@ -1212,7 +1262,7 @@
             lt: {
               subtitle: "Mokykitės kalbų per įdomias istorijas, tarimą ir žodžių žaidimus",
               studyLangLbl: "🗣️ Mokymosi kalba:", confirmAuthLang: "✓ Patvirtinti",
-              pageCountLbl: "📄 Puslapiai (A4):", confirmPagesBtn: "✓ Patvirtinti",
+              pageCountLbl: "📄 Puslapiai (iki 10):", confirmPagesBtn: "✓ Patvirtinti",
               prevPageBtn: "← Ankstesnis psl.", nextPageBtn: "Kitas psl. →", pageIndicator: "Puslapis",
               loginTab: "Prisijungti", regTab: "Sukurti paskyrą",
               userLbl: "Vardas arba el. paštas", passLbl: "Slaptažodis", forgot: "Pamiršote slaptažodį?", remember: "Prisiminti mane",
@@ -1223,10 +1273,10 @@
               guestBtn: "🎮 Žaisti kaip svečiui", leaderboard: "🏆 Lyderių lentelė", barStudy: "Mokymosi kalba:", barTarget: "Užsienio:",
               chooseTarget: "Pasirinkti", navStories: "Istorijos", navFav: "Mėgstami", navHang: "Kartuvės", navMem: "Atmintis",
               navVocab: "Žodynas", navDial: "Dialogai", nextStory: "🎲 Kita istorija", immersionLbl: "📚 Užsienio žodžiai:",
-              dOne: "1 žodis sakinyje", dMore: "Daugiau žodžių (2–4)", dFull: "Visi sakiniai", allStories: "← Visos istorijos",
-              favAdd: "⭐ Mėgstamas", favAdded: "⭐ Mėgstamuose", doneStory: "✅ Užbaigti (+5 XP)", hangHead: "🪢 Kartuvės",
-              newWord: "🔄 Naujas žodis", hangClue: "💡 Užuomina", hangErr: "Klaidos", listen: "🔊 Klausyti",
-              memHead: "🧠 Atminties žaidimas", newGame: "🔄 Naujas žaidimas", vocabHead: "📒 Žodyno sąsiuvinis", dialHead: "💬 Kasdieniai dialogai",
+              allStories: "← Visos istorijos", favAdd: "⭐ Mėgstamas", favAdded: "⭐ Mėgstamuose", doneStory: "✅ Užbaigti (+5 XP)",
+              favHead: "⭐ Jūsų mėgstamos istorijos", hangHead: "🪢 Kartuvės", newWord: "🔄 Naujas žodis",
+              hangClue: "💡 Užuomina", hangErr: "Klaidos", listen: "🔊 Klausyti", memHead: "🧠 Atminties žaidimas",
+              newGame: "🔄 Naujas žaidimas", vocabHead: "📒 Žodyno sąsiuvinis", dialHead: "💬 Kasdieniai dialogai",
               nextDial: "🔄 Kitas dialogas", supportProj: "❤️ Paremti Play2Study", reportBtn: "📩 Pranešti apie problemą",
               paypalFooterBtn: "💳 PayPal (laisva suma • +10 XP)", privacyBtn: "🔒 Privatumas", termsBtn: "📜 Sąlygos",
               profHead: "🐾 Profilis ir nustatymai", lockOk: "🔒 Patvirtinta", lockEdit: "🔓 Keisti", saveSet: "✓ Patvirtinti", logout: "🚪 Atsijungti",
@@ -1237,7 +1287,7 @@
             es: {
               subtitle: "Aprende idiomas con historias emocionantes, pronunciación y juegos",
               studyLangLbl: "🗣️ Idioma de estudio:", confirmAuthLang: "✓ Confirmar",
-              pageCountLbl: "📄 Páginas (A4):", confirmPagesBtn: "✓ Confirmar",
+              pageCountLbl: "📄 Páginas (hasta 10):", confirmPagesBtn: "✓ Confirmar",
               prevPageBtn: "← Pág. anterior", nextPageBtn: "Pág. siguiente →", pageIndicator: "Página",
               loginTab: "Iniciar sesión", regTab: "Crear cuenta",
               userLbl: "Usuario o correo", passLbl: "Contraseña", forgot: "¿Olvidaste tu contraseña?", remember: "Recordarme",
@@ -1248,10 +1298,10 @@
               guestBtn: "🎮 Jugar como invitado", leaderboard: "🏆 Clasificación", barStudy: "Estudiar en:", barTarget: "Idioma:",
               chooseTarget: "Elegir", navStories: "Historias", navFav: "Favoritos", navHang: "Ahorcado", navMem: "Memoria",
               navVocab: "Vocabulario", navDial: "Diálogos", nextStory: "🎲 Siguiente historia", immersionLbl: "📚 Palabras extranjeras:",
-              dOne: "1 palabra / frase", dMore: "Más palabras (2–4)", dFull: "Frases completas", allStories: "← Todas las historias",
-              favAdd: "⭐ Favorito", favAdded: "⭐ En favoritos", doneStory: "✅ Completar (+5 XP)", hangHead: "🪢 Ahorcado",
-              newWord: "🔄 Nueva palabra", hangClue: "💡 Pista", hangErr: "Errores", listen: "🔊 Escuchar",
-              memHead: "🧠 Juego de memoria", newGame: "🔄 Nuevo juego", vocabHead: "📒 Cuaderno de vocabulario", dialHead: "💬 Conversaciones reales",
+              allStories: "← Todas las historias", favAdd: "⭐ Favorito", favAdded: "⭐ En favoritos", doneStory: "✅ Completar (+5 XP)",
+              favHead: "⭐ Tus historias favoritas", hangHead: "🪢 Ahorcado", newWord: "🔄 Nueva palabra",
+              hangClue: "💡 Pista", hangErr: "Errores", listen: "🔊 Escuchar", memHead: "🧠 Juego de memoria",
+              newGame: "🔄 Nuevo juego", vocabHead: "📒 Cuaderno de vocabulario", dialHead: "💬 Conversaciones reales",
               nextDial: "🔄 Siguiente diálogo", supportProj: "❤️ Apoyar Play2Study", reportBtn: "📩 Reportar problema / sugerencias",
               paypalFooterBtn: "💳 PayPal (libre • +10 XP)", privacyBtn: "🔒 Privacidad", termsBtn: "📜 Términos",
               profHead: "🐾 Perfil y ajustes", lockOk: "🔒 Confirmado", lockEdit: "🔓 Editar", saveSet: "✓ Confirmar", logout: "🚪 Cerrar sesión",
@@ -1262,7 +1312,7 @@
             de: {
               subtitle: "Lerne Sprachen mit spannenden Geschichten, Aussprache und Wortspielen",
               studyLangLbl: "🗣️ Lernsprache:", confirmAuthLang: "✓ Bestätigen",
-              pageCountLbl: "📄 Seiten (A4):", confirmPagesBtn: "✓ Bestätigen",
+              pageCountLbl: "📄 Seiten (bis 10):", confirmPagesBtn: "✓ Bestätigen",
               prevPageBtn: "← Vorherige S.", nextPageBtn: "Nächste S. →", pageIndicator: "Seite",
               loginTab: "Anmelden", regTab: "Konto erstellen",
               userLbl: "Benutzername oder E-Mail", passLbl: "Passwort", forgot: "Passwort vergessen?", remember: "Angemeldet bleiben",
@@ -1273,10 +1323,10 @@
               guestBtn: "🎮 Als Gast spielen", leaderboard: "🏆 Bestenliste", barStudy: "Lernsprache:", barTarget: "Zielsprache:",
               chooseTarget: "Wählen", navStories: "Geschichten", navFav: "Favoriten", navHang: "Galgenmännchen", navMem: "Memory",
               navVocab: "Wortschatz", navDial: "Dialoge", nextStory: "🎲 Nächste Geschichte", immersionLbl: "📚 Fremdwörter:",
-              dOne: "1 Wort / Satz", dMore: "Mehr Wörter (2–4)", dFull: "Ganze Sätze", allStories: "← Alle Geschichten",
-              favAdd: "⭐ Favorit", favAdded: "⭐ Favorisiert", doneStory: "✅ Abschließen (+5 XP)", hangHead: "🪢 Galgenmännchen",
-              newWord: "🔄 Neues Wort", hangClue: "💡 Hinweis", hangErr: "Fehler", listen: "🔊 Anhören",
-              memHead: "🧠 Memory-Spiel", newGame: "🔄 Neues Spiel", vocabHead: "📒 Wortschatzheft", dialHead: "💬 Alltagsdialoge",
+              allStories: "← Alle Geschichten", favAdd: "⭐ Favorit", favAdded: "⭐ Favorisiert", doneStory: "✅ Abschließen (+5 XP)",
+              favHead: "⭐ Deine Lieblingsgeschichten", hangHead: "🪢 Galgenmännchen", newWord: "🔄 Neues Wort",
+              hangClue: "💡 Hinweis", hangErr: "Fehler", listen: "🔊 Anhören", memHead: "🧠 Memory-Spiel",
+              newGame: "🔄 Neues Spiel", vocabHead: "📒 Wortschatzheft", dialHead: "💬 Alltagsdialoge",
               nextDial: "🔄 Nächster Dialog", supportProj: "❤️ Play2Study unterstützen", reportBtn: "📩 Problem melden / Vorschläge",
               paypalFooterBtn: "💳 PayPal (frei • +10 XP)", privacyBtn: "🔒 Datenschutz", termsBtn: "📜 Nutzungsbedingungen",
               profHead: "🐾 Profil und Einstellungen", lockOk: "🔒 Bestätigt", lockEdit: "🔓 Bearbeiten", saveSet: "✓ Bestätigen", logout: "🚪 Abmelden",
@@ -1326,6 +1376,15 @@
             }
             if (code === "de") {
               return `Heute üben wir ${w0}, ${w1} und ${w2} in klaren Sätzen.`;
+            }
+            if (code === "es") {
+              return `Hoy practicamos ${w0}, ${w1} y ${w2} en frases claras.`;
+            }
+            if (code === "lv") {
+              return `Šodien mēs mācāmies ${w0}, ${w1} un ${w2} skaidros teikumos.`;
+            }
+            if (code === "lt") {
+              return `Šiandien mokomės ${w0}, ${w1} ir ${w2} aiškiuose sakiniuose.`;
             }
             return `${langObj.flag} ${w0} • ${w1} • ${w2}.`;
           }
@@ -1423,8 +1482,10 @@
               navDial: "💬",
               nextStory: "🎲 →",
               immersionLbl: `📚 ${tag}:`,
-              dOne: "1",
-              dMore: "2–4",
+              d1: "1",
+              d2: "2",
+              d3: "3",
+              d4: "4",
               dFull: "✓",
               allStories: "←",
               favAdd: "⭐ +",
@@ -1433,11 +1494,19 @@
               favHead: `⭐ ${tag}`,
               hangHead: `🪢 ${tag}`,
               newWord: "🔄",
+              hangExcludeBtn: "📺 -1",
               hangClue: "💡",
               hangErr: "✕",
               listen: "🔊",
               memHead: `🧠 ${tag}`,
               newGame: "🔄",
+              memAdHintBtn: "📺 💡",
+              adHangmanTitle: `📺 ${tag} (-1)`,
+              adHangmanBody: `${tag} • AD`,
+              adHangmanClaimBtn: "✓ -1",
+              adMemoryTitle: `📺 ${tag} (💡)`,
+              adMemoryBody: `${tag} • AD`,
+              adMemoryClaimBtn: "✓ 💡",
               vocabHead: `📒 ${tag}`,
               dialHead: `💬 ${tag}`,
               nextDial: "🔄",
@@ -1557,21 +1626,24 @@
             monthlyXp: saved.monthKey === curMonth ? (Number(saved.monthlyXp) || 0) : 0,
             activeView: "stories",
             activeLb: "weekly",
-            density: "one",
-            storyPageCount: Number(saved.storyPageCount) || 1,
+            density: saved.density || "1",
+            storyPageCount: Math.max(1, Math.min(10, Number(saved.storyPageCount) || 1)),
             storyCurrentPage: 1,
             openStoryId: null,
             hangmanIdx: 0,
             hangmanGuessed: [],
+            hangmanExcluded: [],
             hangmanWrong: 0,
             hangmanRewarded: false,
             memoryIdx: 0,
             memoryPickKey: null,
             memoryPickLangType: null,
             memoryMatched: [],
+            memoryHintKey: null,
             memoryRewarded: false,
             dialogueIdx: 0,
             pendingCheckout: null,
+            pendingAdMode: "memory",
             paypalOpened: false
           };
 
@@ -1617,7 +1689,8 @@
               monthKey: state.monthKey,
               weeklyXp: state.weeklyXp,
               monthlyXp: state.monthlyXp,
-              storyPageCount: state.storyPageCount
+              storyPageCount: state.storyPageCount,
+              density: state.density
             });
           }
 
@@ -1725,7 +1798,6 @@
             return `${adj[Math.floor(Math.random() * adj.length)]} ${noun[Math.floor(Math.random() * noun.length)]}${Math.floor(10 + Math.random() * 89)}`;
           }
 
-          // Smooth swap between studyLang and targetLang
           function applyLanguageSelection(newStudy, newTarget, showConfirmToast) {
             let sLang = LANGUAGES.some((l) => l.code === newStudy) ? newStudy : state.studyLang;
             let tLang = LANGUAGES.some((l) => l.code === newTarget) ? newTarget : state.targetLang;
@@ -1744,6 +1816,7 @@
             state.targetLang = tLang;
             state.memoryPickKey = null;
             state.memoryPickLangType = null;
+            state.memoryHintKey = null;
             setAuthMessage("", "err");
             saveState();
             updateAllTranslations();
@@ -1844,12 +1917,14 @@
               navTxtHangman: loc.navHang, navTxtMemory: loc.navMem,
               navTxtVocab: loc.navVocab, navTxtDialogues: loc.navDial,
               btnNextRandomStory: loc.nextStory, lblImmersion: loc.immersionLbl,
-              btnDensityOne: loc.dOne, btnDensityMore: loc.dMore,
+              btnDensity1: loc.d1, btnDensity2: loc.d2, btnDensity3: loc.d3, btnDensity4: loc.d4,
               btnDensityFull: loc.dFull, lblFavHeading: loc.favHead,
               txtFavInfo: loc.favInfo, lblHangmanHeading: loc.hangHead,
               txtHangmanSub: loc.hangSub, btnNewHangman: loc.newWord,
+              btnHangmanHintExclude: loc.hangExcludeBtn,
               lblMemoryHeading: loc.memHead, txtMemorySub: loc.memSub,
-              btnNewMemory: loc.newGame, lblVocabHeading: loc.vocabHead,
+              btnNewMemory: loc.newGame, btnMemoryAdHint: loc.memAdHintBtn,
+              lblVocabHeading: loc.vocabHead,
               txtVocabSub: loc.vocabSub, lblDialoguesHeading: loc.dialHead,
               btnNextDialogue: loc.nextDial, txtSupportProj: loc.supportProj,
               btnPaypalFooter: loc.paypalFooterBtn,
@@ -1949,9 +2024,10 @@
             if (!listBox || !readBox) return;
             const loc = getLocale(state.studyLang);
 
-            document.getElementById("btnDensityOne").className = `btn btn-sm ${state.density === "one" ? "btn-amber" : "btn-soft"}`;
-            document.getElementById("btnDensityMore").className = `btn btn-sm ${state.density === "more" ? "btn-amber" : "btn-soft"}`;
-            document.getElementById("btnDensityFull").className = `btn btn-sm ${state.density === "full" ? "btn-amber" : "btn-soft"}`;
+            ["1", "2", "3", "4", "full"].forEach((dVal) => {
+              const btn = document.getElementById(dVal === "full" ? "btnDensityFull" : `btnDensity${dVal}`);
+              if (btn) btn.className = `btn btn-sm ${state.density === dVal ? "btn-amber" : "btn-soft"}`;
+            });
 
             if (state.openStoryId) {
               const idx = STORIES.findIndex((s) => s.id === state.openStoryId);
@@ -1960,23 +2036,23 @@
                 listBox.classList.add("hidden");
                 readBox.classList.remove("hidden");
                 const isFav = state.favorites.includes(st.id);
-                const totalPages = Math.max(1, Math.min(5, Number(state.storyPageCount) || 1));
+                const totalPages = Math.max(1, Math.min(10, Number(state.storyPageCount) || 1));
                 const curPage = Math.max(1, Math.min(totalPages, Number(state.storyCurrentPage) || 1));
                 state.storyCurrentPage = curPage;
 
                 const builders = loc.pBuilder;
                 const tLangObj = LANGUAGES.find((l) => l.code === state.targetLang) || LANGUAGES[1];
                 const rotatedWords = st.words.map((_, i) => st.words[(i + (curPage - 1)) % st.words.length]);
+                const requestedWords = state.density === "full" ? 3 : Math.max(1, Math.min(4, Number(state.density) || 1));
 
                 const parasHtml = builders.map((fn, pIdx) => {
                   const studyWords = rotatedWords.map((k) => wordIn(k, state.studyLang));
-                  const limit = state.density === "full" ? 5 : (state.density === "more" ? 4 : 3);
                   let used = 0;
 
                   const foreignTokens = rotatedWords.map((k, kIdx) => {
                     const fw = wordIn(k, state.targetLang);
                     const sw = wordIn(k, state.studyLang);
-                    const pick = ((kIdx + pIdx + curPage) % rotatedWords.length < limit) || used < 2;
+                    const pick = used < requestedWords && (((kIdx + pIdx + curPage) % rotatedWords.length < requestedWords) || (rotatedWords.length - kIdx <= requestedWords - used));
                     if (pick) {
                       used += 1;
                       return `<button type="button" data-action="speak-word" data-key="${escapeHtml(k)}" data-word="${escapeHtml(fw)}" class="foreign-word">${escapeHtml(fw)} <small>(${escapeHtml(sw)})</small> 🔊</button>`;
@@ -2060,6 +2136,21 @@
             return { key, word: raw || "CAR", clue: wordIn(key, state.studyLang) };
           }
 
+          function excludeOneHangmanLetter() {
+            const loc = getLocale(state.studyLang);
+            const item = getHangmanItem();
+            const chars = item.word.split("");
+            const pool = "AEIOURSTLNMDKPGVBHFCJWYZ".split("");
+            const candidate = pool.find((ch) => !chars.includes(ch) && !state.hangmanExcluded.includes(ch) && !state.hangmanGuessed.includes(ch));
+            if (!candidate) {
+              showToast(loc.hangNoMoreExclude);
+              return;
+            }
+            state.hangmanExcluded.push(candidate);
+            renderHangman();
+            showToast(`${loc.hangExcludedToast} ${candidate}`);
+          }
+
           function renderHangman() {
             const box = document.getElementById("hangmanBox");
             if (!box) return;
@@ -2080,6 +2171,7 @@
             for (let i = 0; i < baseLetters.length && set.size < Math.max(12, chars.length + 6); i++) {
               set.add(baseLetters[i]);
             }
+            state.hangmanExcluded.forEach((ex) => set.add(ex));
             const kb = Array.from(set).sort();
 
             const bodyParts = [
@@ -2097,11 +2189,12 @@
             }).join("");
 
             const kbHtml = kb.map((letter) => {
+              const isExcluded = state.hangmanExcluded.includes(letter);
               const guessed = state.hangmanGuessed.includes(letter);
               const isHit = guessed && chars.includes(letter);
               const isMiss = guessed && !chars.includes(letter);
-              const cls = isHit ? "hit" : (isMiss ? "miss" : "");
-              return `<button type="button" data-action="guess-letter" data-letter="${escapeHtml(letter)}" class="kb-key ${cls}" ${(won || lost || guessed) ? "disabled" : ""}>${escapeHtml(letter)}</button>`;
+              const cls = isExcluded ? "excluded-hint" : (isHit ? "hit" : (isMiss ? "miss" : ""));
+              return `<button type="button" data-action="guess-letter" data-letter="${escapeHtml(letter)}" class="kb-key ${cls}" ${(won || lost || guessed || isExcluded) ? "disabled" : ""}>${escapeHtml(letter)}</button>`;
             }).join("");
 
             let statusHtml = "";
@@ -2129,7 +2222,6 @@
             `;
           }
 
-          // Side-by-side mixed foreign & study language cards
           function getMemoryRound() {
             const keys = Object.keys(DICT);
             const start = (state.memoryIdx * 4) % keys.length;
@@ -2156,9 +2248,48 @@
 
             tiles.sort((a, b) => a.order - b.order);
             return {
+              pairKeys,
               leftTiles: tiles.slice(0, 4),
               rightTiles: tiles.slice(4, 8)
             };
+          }
+
+          function openAdHintModal(mode) {
+            const loc = getLocale(state.studyLang);
+            state.pendingAdMode = mode === "hangman" ? "hangman" : "memory";
+            const titleEl = document.getElementById("adModalTitle");
+            const demoEl = document.getElementById("adDemoText");
+            const claimBtn = document.getElementById("btnClaimAdHint");
+            if (state.pendingAdMode === "hangman") {
+              if (titleEl) titleEl.textContent = loc.adHangmanTitle;
+              if (demoEl) demoEl.textContent = loc.adHangmanBody;
+              if (claimBtn) claimBtn.textContent = loc.adHangmanClaimBtn;
+            } else {
+              if (titleEl) titleEl.textContent = loc.adMemoryTitle;
+              if (demoEl) demoEl.textContent = loc.adMemoryBody;
+              if (claimBtn) claimBtn.textContent = loc.adMemoryClaimBtn;
+            }
+            openModal("adModal");
+          }
+
+          function claimAdHint() {
+            const loc = getLocale(state.studyLang);
+            closeModal("adModal");
+            if (state.pendingAdMode === "hangman") {
+              excludeOneHangmanLetter();
+              return;
+            }
+            const round = getMemoryRound();
+            const unMatched = round.pairKeys.find((k) => !state.memoryMatched.includes(k));
+            if (unMatched) {
+              state.memoryHintKey = unMatched;
+              if (!state.memoryPickKey) {
+                state.memoryPickKey = unMatched;
+                state.memoryPickLangType = "target";
+              }
+            }
+            renderMemory();
+            showToast(loc.memAdHintClaimed);
           }
 
           function renderMemory() {
@@ -2176,8 +2307,9 @@
             const makeTileHtml = (item) => {
               const matched = state.memoryMatched.includes(item.key);
               const sel = state.memoryPickKey === item.key && state.memoryPickLangType === item.langType;
+              const hinted = !matched && state.memoryHintKey === item.key;
               const prefix = item.langType === "target" ? "🔊 " : "";
-              return `<button type="button" data-action="mem-mixed" data-key="${escapeHtml(item.key)}" data-langtype="${item.langType}" class="mem-card ${matched ? "matched" : (sel ? "selected" : "")}" ${matched ? "disabled" : ""}>${matched ? "✓ " : prefix}${escapeHtml(item.label)}</button>`;
+              return `<button type="button" data-action="mem-mixed" data-key="${escapeHtml(item.key)}" data-langtype="${item.langType}" class="mem-card ${matched ? "matched" : (sel ? "selected" : (hinted ? "hint-highlight" : ""))}" ${matched ? "disabled" : ""}>${matched ? "✓ " : prefix}${escapeHtml(item.label)}</button>`;
             };
 
             box.innerHTML = `
@@ -2633,7 +2765,7 @@
               applyLanguageSelection(sel ? sel.value : state.studyLang, null, true);
             } else if (action === "confirm-story-pages") {
               const sel = document.getElementById("storyPageCountSelect");
-              const pages = Math.max(1, Math.min(5, Number(sel?.value) || 1));
+              const pages = Math.max(1, Math.min(10, Number(sel?.value) || 1));
               state.storyPageCount = pages;
               state.storyCurrentPage = 1;
               if (!state.openStoryId && STORIES.length > 0) {
@@ -2646,7 +2778,7 @@
               state.storyCurrentPage = Math.max(1, (state.storyCurrentPage || 1) - 1);
               renderStories();
             } else if (action === "next-story-page") {
-              const maxP = Math.max(1, Math.min(5, Number(state.storyPageCount) || 1));
+              const maxP = Math.max(1, Math.min(10, Number(state.storyPageCount) || 1));
               state.storyCurrentPage = Math.min(maxP, (state.storyCurrentPage || 1) + 1);
               renderStories();
             } else if (action === "google-login") {
@@ -2694,7 +2826,9 @@
               state.storyCurrentPage = 1;
               renderStories();
             } else if (action === "set-density") {
-              state.density = btn.getAttribute("data-density") || "one"; renderStories();
+              state.density = btn.getAttribute("data-density") || "1";
+              saveState();
+              renderStories();
             } else if (action === "toggle-fav") {
               const id = btn.getAttribute("data-id");
               state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : state.favorites.concat(id);
@@ -2709,15 +2843,19 @@
               if (key) addVocab(key, word);
               pronounce(word, state.targetLang);
             } else if (action === "new-hangman") {
-              state.hangmanIdx += 1; state.hangmanGuessed = []; state.hangmanWrong = 0; state.hangmanRewarded = false; renderHangman();
+              state.hangmanIdx += 1; state.hangmanGuessed = []; state.hangmanExcluded = []; state.hangmanWrong = 0; state.hangmanRewarded = false; renderHangman();
             } else if (action === "guess-letter") {
               const letter = btn.getAttribute("data-letter");
-              if (!letter || state.hangmanGuessed.includes(letter)) return;
+              if (!letter || state.hangmanGuessed.includes(letter) || state.hangmanExcluded.includes(letter)) return;
               state.hangmanGuessed.push(letter);
               if (!getHangmanItem().word.includes(letter)) state.hangmanWrong += 1;
               renderHangman();
+            } else if (action === "open-ad-hint") {
+              openAdHintModal(btn.getAttribute("data-hint-mode") || "memory");
+            } else if (action === "claim-ad-hint") {
+              claimAdHint();
             } else if (action === "new-memory") {
-              state.memoryIdx += 1; state.memoryPickKey = null; state.memoryPickLangType = null; state.memoryMatched = []; state.memoryRewarded = false; renderMemory();
+              state.memoryIdx += 1; state.memoryPickKey = null; state.memoryPickLangType = null; state.memoryMatched = []; state.memoryHintKey = null; state.memoryRewarded = false; renderMemory();
             } else if (action === "mem-mixed") {
               const k = btn.getAttribute("data-key");
               const lType = btn.getAttribute("data-langtype");
@@ -2730,6 +2868,7 @@
                 state.memoryPickLangType = lType;
               } else if (state.memoryPickKey === k && state.memoryPickLangType !== lType) {
                 state.memoryMatched.push(k);
+                if (state.memoryHintKey === k) state.memoryHintKey = null;
                 addVocab(k);
                 state.memoryPickKey = null;
                 state.memoryPickLangType = null;
