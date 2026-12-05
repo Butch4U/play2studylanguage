@@ -141,3 +141,22 @@ Sõnavara, lood ja loomakaardid ei ole seotud üksikute paaridega, vaid **keelek
     "fi": "omena"
   }
 }
+## Google AdSense koodi ja poliitika kontroll
+
+Kui palun sul kontrollida HTML-faile, `ads.txt` faili või AdSense'i valmisolekut, kontrolli alati järgmist:
+
+1. **Põhiskripti asukoht ja vorming:**
+   - `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6347791058416680" crossorigin="anonymous"></script>` peab asuma `<head>...</head>` sektsioonis.
+   - Kontrolli, et skriptis poleks kirjavigu, topeltlisamisi ega katki murtud atribuute.
+
+2. **ads.txt fail:**
+   - Projekti juurkaustas peab olema `ads.txt` fail täpse sisuga:
+     `google.com, pub-6347791058416680, DIRECT, f08c47fec0942fa0`
+
+3. **Poliitika "Screens without publisher content" ennetamine:**
+   - Reklaamiskript ega reklaamiplokid (`<ins class="adsbygoogle">`) ei tohi paikneda lehtedel, millel puudub sisuline tekst (nt tühi avaleht, ainult sisselogimise/laadimise kuva või "ehitamisel" leht).
+   - Kui leht loob sisu peamiselt JavaScriptiga ja staatilises HTML-is on teksti vähe või üldse mitte, hoiata mind, et Google'i roomaja võib seda pidada sisuta leheks.
+
+4. **Väljundi vorming:**
+   - Too esmalt välja leitud vead ja riskid, seejärel anna parandatud koodilõik.
+/initiate
