@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="index, follow" />
-  <meta name="description" content="Play2Study Language — õpi keeli lugude, häälduse, poomismängu ja mälumängu kaudu." />
+  <meta name="description" content="Play2Study Language — õpi keeli lugude, häälduse, poomismängu, mälumängu ja igapäevaste ülesannete kaudu." />
   <meta property="og:title" content="Play2Study Language" />
   <meta property="og:description" content="Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude." />
   <meta property="og:type" content="website" />
@@ -33,6 +33,8 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      min-width: 320px;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: var(--bg-gradient);
@@ -51,13 +53,16 @@
     .container {
       width: 100%;
       max-width: 720px;
+      min-width: 0;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .auth-container { max-width: 460px; }
+    .auth-container { max-width: 460px; width: 100%; }
     .card {
+      width: 100%;
+      min-width: 0;
       background: var(--card-bg);
       border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 22px;
@@ -70,6 +75,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      min-height: 36px;
       border: none;
       border-radius: 14px;
       padding: 10px 14px;
@@ -89,9 +95,10 @@
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .btn-google { background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08); }
     .btn-full { width: 100%; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-sm { min-height: 32px; padding: 6px 10px; font-size: 12px; border-radius: 10px; }
 
     .brand-header {
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -101,7 +108,9 @@
     .flag-arch-stage {
       position: relative;
       width: 344px;
+      max-width: 100%;
       height: 218px;
+      min-height: 218px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -142,6 +151,8 @@
       z-index: 5;
       width: 90px;
       height: 90px;
+      min-width: 90px;
+      min-height: 90px;
       border-radius: 26px;
       background: linear-gradient(135deg, #fffbeb, #e0f2fe);
       border: 3px solid #ffffff;
@@ -152,6 +163,8 @@
       cursor: pointer;
     }
     .brand-plate {
+      width: 100%;
+      min-height: 68px;
       background: #0f172a;
       color: #ffffff;
       border-radius: 18px;
@@ -164,10 +177,23 @@
     .brand-plate h1 span { color: #fcd34d; }
     .brand-plate p { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: #bae6fd; }
 
-    .field { display: flex; flex-direction: column; gap: 5px; }
+    .intro-guide-box {
+      width: 100%;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #0f172a;
+    }
+    .intro-guide-box strong { color: #0369a1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; width: 100%; }
     .field label { font-size: 12px; font-weight: 800; color: #334155; }
     .input, .select, .textarea {
       width: 100%;
+      min-height: 40px;
       padding: 10px 12px;
       border-radius: 12px;
       border: 1.5px solid #cbd5e1;
@@ -181,6 +207,7 @@
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .row-center { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .tab-switch {
+      width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
@@ -190,6 +217,7 @@
       border: 1px solid #e2e8f0;
     }
     .tab-switch button {
+      min-height: 38px;
       padding: 9px;
       border: none;
       border-radius: 10px;
@@ -200,8 +228,9 @@
     .tab-active { background: #ffffff; color: #0369a1; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
     .tab-inactive { background: transparent; color: #64748b; }
 
-    .avatar-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .avatar-grid-5 { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .avatar-pick {
+      min-height: 56px;
       border: 1.5px solid #cbd5e1;
       background: #ffffff;
       border-radius: 12px;
@@ -209,6 +238,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 3px;
       cursor: pointer;
       font-size: 10px;
@@ -218,20 +248,24 @@
     .avatar-pick.selected { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 2px #7dd3fc; }
     .swatch-row { display: flex; flex-wrap: wrap; gap: 7px; }
     .swatch-btn {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
       border-radius: 50%;
       border: 2px solid #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
       cursor: pointer;
     }
     .swatch-btn.selected { border-color: #0f172a; transform: scale(1.14); }
-    .alert-box { padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.4; }
+    .alert-box { width: 100%; padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.4; }
     .alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
     .alert-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
     .alert-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
 
     .game-nav {
+      width: 100%;
+      min-height: 58px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -242,7 +276,8 @@
     .game-nav::-webkit-scrollbar { display: none; }
     .nav-pill {
       flex: 0 0 auto;
-      min-width: 92px;
+      min-width: 96px;
+      min-height: 52px;
       padding: 9px 12px;
       border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.9);
@@ -251,6 +286,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 3px;
       font-size: 12px;
       font-weight: 800;
@@ -267,7 +303,7 @@
     }
     .nav-pill.active { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
 
-    .xp-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .xp-track { width: 100%; height: 10px; min-height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .xp-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ea580c); border-radius: 999px; transition: width 0.3s ease; }
 
     .foreign-word {
@@ -287,6 +323,7 @@
     .foreign-word:hover { background: #fde68a; }
     .sentence-chip {
       display: block;
+      width: 100%;
       background: #e0f2fe;
       color: #0c4a6e;
       border-left: 4px solid #0284c7;
@@ -300,6 +337,7 @@
     .story-para { margin: 0 0 12px; font-size: var(--story-font-size); line-height: 1.72; color: #1e293b; }
     .story-item-btn {
       width: 100%;
+      min-height: 64px;
       text-align: left;
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
@@ -315,10 +353,52 @@
     .story-item-btn:hover { border-color: #38bdf8; background: #f0f9ff; }
     .story-item-btn.kid-recommended { border-color: #fcd34d; background: #fffbeb; }
 
-    .letter-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
+    .story-meta-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .story-meta-row {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    .story-meta-tag {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #0369a1;
+      margin-bottom: 2px;
+    }
+
+    .daily-quest-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .daily-quest-card.completed {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .letter-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; min-height: 44px; }
     .letter-slot {
       width: 34px;
       height: 40px;
+      min-width: 34px;
+      min-height: 40px;
       border-radius: 10px;
       border: 2px solid #94a3b8;
       background: #f1f5f9;
@@ -329,10 +409,11 @@
       font-weight: 900;
     }
     .letter-slot.revealed { border-color: #0284c7; background: #ffffff; color: #0f172a; }
-    .kb-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+    .kb-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; width: 100%; }
     .kb-key {
-      min-width: 34px;
-      height: 36px;
+      min-width: 36px;
+      height: 38px;
+      min-height: 38px;
       padding: 0 8px;
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
@@ -346,10 +427,11 @@
     .kb-key.miss { background: #e2e8f0; color: #94a3b8; border-color: #e2e8f0; }
     .kb-key.excluded-hint { background: #fee2e2; color: #991b1b; border-color: #fca5a5; text-decoration: line-through; }
 
-    .memory-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .memory-cols { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 520px) { .memory-cols { grid-template-columns: 1fr; } }
     .mem-card {
       width: 100%;
+      min-height: 44px;
       padding: 10px 12px;
       border-radius: 12px;
       border: 1.5px solid #cbd5e1;
@@ -366,20 +448,36 @@
 
     .bottom-ad-strip {
       width: 100%;
-      margin-top: 2px;
-      padding: 8px 12px;
+      max-width: 720px;
+      min-width: 280px;
+      min-height: 110px;
+      margin: 8px auto 4px;
+      padding: 10px 12px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(203, 213, 225, 0.9);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.95);
       text-align: center;
       font-size: 11px;
       font-weight: 700;
       color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .bottom-ad-strip ins.adsbygoogle {
+      display: block;
+      width: 100%;
+      min-width: 250px;
+      min-height: 80px;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       background: rgba(15, 23, 42, 0.72);
       display: none;
       align-items: center;
@@ -394,6 +492,8 @@
       border-radius: 22px;
       width: 100%;
       max-width: 480px;
+      min-width: 0;
+      min-height: 160px;
       max-height: 88vh;
       overflow-y: auto;
       padding: 18px;
@@ -410,6 +510,7 @@
       background: #0f172a;
       color: #ffffff;
       padding: 10px 16px;
+      min-height: 36px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 800;
@@ -422,6 +523,7 @@
     .toast-banner.show { display: block; }
 
     .p2s-story-box {
+      width: 100%;
       background: #ffffff;
       border: 1px solid rgba(15, 23, 42, 0.1);
       border-radius: 14px;
@@ -500,6 +602,10 @@
     </header>
 
     <main class="card" style="display:flex;flex-direction:column;gap:12px;">
+      <div id="authLearningBenefitBox" class="intro-guide-box">
+        <strong>Miks selline lugemine aitab keelekasutust arendada?</strong> Kui näed võõrsõnu otse tuttavas loos, kuulad nende hääldust ja kordad neid mängudes ning igapäevastes ülesannetes, seob aju uue sõna tähenduse ja kontekstiga kiiremini kui eraldi sõnaloendit pähe õppides.
+      </div>
+
       <div class="row-between" style="background:#f0f9ff;border:1px solid #bae6fd;padding:8px 12px;border-radius:14px;">
         <label for="authStudyLangSelect" id="lblAuthStudyLang" style="font-size:12px;font-weight:800;color:#0c4a6e;">🗣️ Õppimiskeel:</label>
         <div class="row-center" style="gap:6px;">
@@ -631,7 +737,7 @@
 
     <nav class="game-nav" aria-label="Game sections">
       <button type="button" id="nav-stories" data-action="switch-view" data-view="stories" class="nav-pill active"><span>📖</span><span id="navTxtStories">Jutud</span></button>
-      <button type="button" id="nav-favorites" data-action="switch-view" data-view="favorites" class="nav-pill"><span>⭐</span><span id="navTxtFavorites">Lemmikud</span></button>
+      <button type="button" id="nav-quests" data-action="switch-view" data-view="quests" class="nav-pill"><span>🎯</span><span id="navTxtQuests">Ülesanded</span></button>
       <button type="button" id="nav-hangman" data-action="switch-view" data-view="hangman" class="nav-pill"><span>🪢</span><span id="navTxtHangman">Poomine</span></button>
       <button type="button" id="nav-memory" data-action="switch-view" data-view="memory" class="nav-pill"><span>🧠</span><span id="navTxtMemory">Mälumäng</span></button>
       <button type="button" id="nav-vocab" data-action="switch-view" data-view="vocab" class="nav-pill"><span>📒</span><span id="navTxtVocab">Sõnavara</span></button>
@@ -639,8 +745,12 @@
       <button type="button" id="nav-animals" data-action="switch-view" data-view="animals" class="nav-pill"><span>🐾</span><span id="navTxtAnimals">animals</span></button>
     </nav>
 
-    <main class="card" style="min-height:400px;">
+    <main class="card" style="min-height:420px;">
       <div id="view-stories" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="storyBenefitBanner" class="intro-guide-box">
+          <strong>Miks selline lugemine aitab keelekasutust arendada?</strong> Tekstis esinevad võõrsõnad on seotud konkreetse tegevuse ja emotsiooniga. Kui kuulad sõna hääldust (🔊), vaatad selle tähendust ja kordad seda järgmistes lõikudes, kujuneb sõnavara ja lausetaju loomulikus kasutuses, mitte kuiva tuupimisena.
+        </div>
+
         <div class="row-between" style="background:#f1f5f9;padding:8px 12px;border-radius:14px;">
           <div class="row-center">
             <label for="gameAgeSlider" id="lblGameAge" style="font-size:12px;font-weight:800;">🎂 Vanus</label>
@@ -685,23 +795,28 @@
         <div id="storyReaderBox" class="hidden"></div>
       </div>
 
-      <div id="view-favorites" class="hidden" style="flex-direction:column;gap:10px;">
+      <div id="view-quests" class="hidden" style="flex-direction:column;gap:10px;">
         <div class="row-between">
-          <h2 id="lblFavHeading" style="margin:0;font-size:17px;">⭐ Sinu lemmiklood</h2>
-          <span id="favCountPill" style="background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:900;">0</span>
+          <div>
+            <h2 id="lblQuestsHeading" style="margin:0;font-size:17px;">🎯 Igapäevased ülesanded</h2>
+            <p id="txtQuestsSub" style="margin:2px 0 0;font-size:12px;color:#475569;">3 igapäevast ülesannet — iga täitmine annab lisa +10 XP.</p>
+          </div>
+          <div class="row-center">
+            <span id="questsCountPill" style="background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:900;">0/3</span>
+            <button type="button" id="btnRefreshQuests" data-action="refresh-quests" class="btn btn-soft btn-sm">🔄 Uued ülesanded</button>
+          </div>
         </div>
-        <p id="txtFavInfo" style="margin:0;font-size:12px;color:#475569;">Märgi lemmikuks lood, mida soovid igal ajal uuesti lugeda.</p>
-        <div id="favoritesBox"></div>
+        <div id="questsBox" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
       <div id="view-hangman" class="hidden" style="flex-direction:column;gap:10px;">
         <div class="row-between">
           <div>
             <h2 id="lblHangmanHeading" style="margin:0;font-size:17px;">🪢 Poomismäng</h2>
-            <p id="txtHangmanSub" style="margin:2px 0 0;font-size:12px;color:#475569;">Arva tähthaaval võõrkeelne sõna (+10 XP)</p>
+            <p id="txtHangmanSub" style="margin:2px 0 0;font-size:12px;color:#475569;">Arva tähthaaval võõrkeelne sõna (+10 XP). Kui jääd hätta, saad alati kasutada 💡 vihjet.</p>
           </div>
           <div class="row-center">
-            <button type="button" id="btnHangmanHintExclude" data-action="open-ad-hint" data-hint-mode="hangman" class="btn btn-amber btn-sm">📺 Reklaam = välista 1 täht</button>
+            <button type="button" id="btnHangmanHintExclude" data-action="open-ad-hint" data-hint-mode="hangman" class="btn btn-amber btn-sm">💡 Vihje (-1 täht)</button>
             <button type="button" id="btnNewHangman" data-action="new-hangman" class="btn btn-primary btn-sm">🔄 Uus sõna</button>
           </div>
         </div>
@@ -712,10 +827,10 @@
         <div class="row-between">
           <div>
             <h2 id="lblMemoryHeading" style="margin:0;font-size:17px;">🧠 Mälumäng</h2>
-            <p id="txtMemorySub" style="margin:2px 0 0;font-size:12px;color:#475569;">Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP)</p>
+            <p id="txtMemorySub" style="margin:2px 0 0;font-size:12px;color:#475569;">Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP). Kui jääd hätta, saad alati kasutada 💡 vihjet.</p>
           </div>
           <div class="row-center">
-            <button type="button" id="btnMemoryAdHint" data-action="open-ad-hint" data-hint-mode="memory" class="btn btn-amber btn-sm">📺 Reklaam = vihje</button>
+            <button type="button" id="btnMemoryAdHint" data-action="open-ad-hint" data-hint-mode="memory" class="btn btn-amber btn-sm">💡 Vihje</button>
             <button type="button" id="btnNewMemory" data-action="new-memory" class="btn btn-primary btn-sm">🔄 Uus mäng</button>
           </div>
         </div>
@@ -756,16 +871,6 @@
       </div>
     </main>
 
-    <div id="bottomAdBanner" class="bottom-ad-strip" aria-label="Footer advertisement">
-      <div id="bottomAdLabel">AD • Play2Study Language</div>
-      <ins class="adsbygoogle"
-           style="display:block"
-           data-ad-client="ca-pub-6347791058416680"
-           data-ad-slot="7076538951"
-           data-ad-format="auto"
-           data-full-width-responsive="true"></ins>
-    </div>
-
     <footer class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
       <div class="row-between">
         <span id="txtSupportProj" style="font-size:13px;font-weight:800;">❤️ Toeta Play2Study projekti</span>
@@ -780,6 +885,16 @@
         <button type="button" id="btnTermsDoc" data-action="open-legal" data-doc="terms" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-weight:700;">📜 Kasutus- ja ostutingimused</button>
       </div>
     </footer>
+  </div>
+
+  <div id="bottomAdBanner" class="bottom-ad-strip" aria-label="Footer advertisement">
+    <div id="bottomAdLabel">REKLAAM • Play2Study Language</div>
+    <ins class="adsbygoogle"
+         style="display:block;min-height:80px;width:100%;"
+         data-ad-client="ca-pub-6347791058416680"
+         data-ad-slot="7076538951"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
   </div>
 
   <div id="profileModal" class="modal-backdrop">
@@ -825,15 +940,15 @@
   <div id="adModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="row-between">
-        <h3 id="adModalTitle" style="margin:0;font-size:16px;">📺 Reklaam = vihje</h3>
+        <h3 id="adModalTitle" style="margin:0;font-size:16px;">💡 Vihje</h3>
         <button type="button" data-action="close-modal" data-modal="adModal" class="btn btn-soft btn-sm">✕</button>
       </div>
       <div id="adSlotContainer" style="background:#0f172a;color:#ffffff;border-radius:14px;padding:16px;text-align:center;">
-        <div id="adBannerLabel" style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:0.06em;">SPONSORED / REKLAAM</div>
-        <div id="adDemoText" style="font-size:14px;font-weight:800;margin:8px 0;">Play2Study Language — õpi uusi sõnu iga päev!</div>
-        <div id="adCountdownText" style="font-size:12px;color:#bae6fd;font-weight:700;">Reklaam valmis — vajuta allolevat nuppu vihje saamiseks.</div>
+        <div id="adBannerLabel" style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:0.06em;">💡 VIHJE / REKLAAM</div>
+        <div id="adDemoText" style="font-size:14px;font-weight:800;margin:8px 0;">Kui jääd hätta, saad alati kasutada 💡 vihjet.</div>
+        <div id="adCountdownText" style="font-size:12px;color:#bae6fd;font-weight:700;">Vihje on kohe kasutatav — vajuta allolevat nuppu.</div>
       </div>
-      <button type="button" id="btnClaimAdHint" data-action="claim-ad-hint" class="btn btn-success btn-full">✓ Saa vihje</button>
+      <button type="button" id="btnClaimAdHint" data-action="claim-ad-hint" class="btn btn-success btn-full">✓ Kasuta 💡 vihjet</button>
     </div>
   </div>
 
@@ -1135,24 +1250,39 @@
               barStudy: "Õppimiskeel:", barTarget: "Võõrkeel:", chooseTarget: "Vali keel",
               lvl1: "🌱 Algaja", lvl2: "🧭 Avastaja", lvl3: "🗺️ Seikleja", lvl4: "⚔️ Meister", lvl5: "👑 Legend",
               nextLvl: "Avastaja 500 • Seikleja 1000 • Meister 1500", legendLvl: "Legend: 2000+ XP",
-              navStories: "Jutud", navFav: "Lemmikud", navHang: "Poomine", navMem: "Mälumäng", navVocab: "Sõnavara", navDial: "Vestlused", navAnimals: "animals",
+              navStories: "Jutud", navQuests: "Ülesanded", navHang: "Poomine", navMem: "Mälumäng", navVocab: "Sõnavara", navDial: "Vestlused", navAnimals: "animals",
+              questsHead: "🎯 Igapäevased ülesanded",
+              questsSub: "3 igapäevast ülesannet — iga täitmine annab lisa +10 XP.",
+              refreshQuestsBtn: "🔄 Uued ülesanded",
+              completeQuestBtn: "✓ Täida (+10 XP)",
+              questDoneBadge: "✓ Täidetud (+10 XP)",
+              toastQuestDone: "🎯 Igapäevane ülesanne täidetud! +10 XP",
+              toastQuestsRefreshed: "🔄 Igapäevased ülesanded värskendatud",
+              readingBenefitText: "Miks selline lugemine aitab keelekasutust arendada? Kui kohtad võõrsõnu päris lausetes ja seod need häälduse ning tegevusega, kinnistub sõnavara ja lauseehitus loomulikult, mitte eraldi sõnakaarte tuupides.",
+              storySummaryTag: "Lühikirjeldus jutust",
+              storyForeignIntroTag: "Tutvustus võõrkeeles",
+              hangmanWinMotivate: "Suurepärane töö! Õige sõna leitud — iga äraarvatud sõna viib sind keeleoskuses sammu võrra kindlamaks!",
               nextStory: "🎲 Järgmine lugu", immersionLbl: "📚 Võõrsõnu lauses:",
               d1: "1 sõna", d2: "2 sõna", d3: "3 sõna", d4: "4 sõna", dFull: "Terved laused",
               allStories: "← Kõik jutud", favAdd: "⭐ Lisa lemmikuks", favAdded: "⭐ Lemmik", doneStory: "✅ Lõpeta lugu (+5 XP)",
               favHead: "⭐ Sinu lemmiklood", favInfo: "Märgi lemmikuks lood, mida soovid igal ajal uuesti lugeda.",
-              hangHead: "🪢 Poomismäng", hangSub: "Arva tähthaaval võõrkeelne sõna (+10 XP)", newWord: "🔄 Uus sõna",
-              hangExcludeBtn: "📺 Reklaam = välista 1 täht",
-              hangExcludedToast: "💡 Reklaam vaadatud – välistatud täht:", hangNoMoreExclude: "Kõik sobivad tähed on juba välistatud.",
+              hangHead: "🪢 Poomismäng",
+              hangSub: "Arva tähthaaval võõrkeelne sõna (+10 XP). Kui jääd hätta, saad alati kasutada 💡 vihjet.",
+              newWord: "🔄 Uus sõna",
+              hangExcludeBtn: "💡 Vihje (-1 täht)",
+              hangExcludedToast: "💡 Vihje kasutatud – välistatud täht:", hangNoMoreExclude: "Kõik sobivad tähed on juba välistatud.",
               hangClue: "💡 Vihje", hangErr: "Vigu", hangWin: "🎉 Õige! +10 XP", hangLose: "Sõna oli:", listen: "🔊 Kuula",
-              memHead: "🧠 Mälumäng", memSub: "Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP)", newGame: "🔄 Uus mäng",
-              memAdHintBtn: "📺 Reklaam = vihje",
-              memAdHintClaimed: "💡 Reklaam vaadatud – 1 paar avatud!",
-              adHangmanTitle: "📺 Reklaam = poomismängu vihje",
-              adHangmanBody: "Vaata reklaami, et välistada tähtede reast 1 täht, mida sõnas pole.",
-              adHangmanClaimBtn: "✓ Välista 1 täht",
-              adMemoryTitle: "📺 Reklaam = mälumängu vihje",
-              adMemoryBody: "Vaata reklaami, et saada vihje ühe paari kohta mälumängus.",
-              adMemoryClaimBtn: "✓ Saa vihje (ava 1 paar)",
+              memHead: "🧠 Mälumäng",
+              memSub: "Ühenda 4 paari (võõr- ja õppekeel läbi segi) (+15 XP). Kui jääd hätta, saad alati kasutada 💡 vihjet.",
+              newGame: "🔄 Uus mäng",
+              memAdHintBtn: "💡 Vihje",
+              memAdHintClaimed: "💡 Vihje kasutatud – 1 paar esile tõstetud!",
+              adHangmanTitle: "💡 Poomismängu vihje",
+              adHangmanBody: "Kui jääd hätta, saad alati kasutada 💡 vihjet ja välistada 1 tähe, mida sõnas pole.",
+              adHangmanClaimBtn: "✓ Kasuta 💡 vihjet (-1 täht)",
+              adMemoryTitle: "💡 Mälumängu vihje",
+              adMemoryBody: "Kui jääd hätta, saad alati kasutada 💡 vihjet ja tuua esile 1 sobiva paari mälumängus.",
+              adMemoryClaimBtn: "✓ Kasuta 💡 vihjet (ava 1 paar)",
               bottomAdLabel: "REKLAAM • Play2Study Language",
               memPairs: "Leitud paarid", memExtra: "⚠️ Kõrvuti võõr- ja õppekeel", memWin: "🎉 Kõik 4 paari leitud! +15 XP!",
               memCol1: "Võõr- ja õppekeel läbi segi", memCol2: "Võõr- ja õppekeel läbi segi",
@@ -1254,24 +1384,39 @@
               barStudy: "Study in:", barTarget: "Target:", chooseTarget: "Choose",
               lvl1: "🌱 Beginner", lvl2: "🧭 Explorer", lvl3: "🗺️ Adventurer", lvl4: "⚔️ Master", lvl5: "👑 Legend",
               nextLvl: "Explorer 500 • Adventurer 1000 • Master 1500", legendLvl: "Legend: 2000+ XP",
-              navStories: "Stories", navFav: "Favorites", navHang: "Hangman", navMem: "Memory", navVocab: "Vocab", navDial: "Dialogues", navAnimals: "animals",
+              navStories: "Stories", navQuests: "Quests", navHang: "Hangman", navMem: "Memory", navVocab: "Vocab", navDial: "Dialogues", navAnimals: "animals",
+              questsHead: "🎯 Daily quests",
+              questsSub: "3 daily quests — completing each one grants +10 bonus XP.",
+              refreshQuestsBtn: "🔄 New quests",
+              completeQuestBtn: "✓ Complete (+10 XP)",
+              questDoneBadge: "✓ Completed (+10 XP)",
+              toastQuestDone: "🎯 Daily quest completed! +10 XP",
+              toastQuestsRefreshed: "🔄 Daily quests refreshed",
+              readingBenefitText: "Why does this reading build language use? Encountering target words in natural context alongside audio and interactive games helps you internalize meaning and sentence flow more naturally than rote lists.",
+              storySummaryTag: "Story summary",
+              storyForeignIntroTag: "Target-language intro",
+              hangmanWinMotivate: "Great job! You guessed the word — every word you master makes your language confidence stronger!",
               nextStory: "🎲 Next story", immersionLbl: "📚 Foreign words / sentence:",
               d1: "1 word", d2: "2 words", d3: "3 words", d4: "4 words", dFull: "Full sentences",
               allStories: "← All stories", favAdd: "⭐ Favorite", favAdded: "⭐ Favorited", doneStory: "✅ Complete story (+5 XP)",
               favHead: "⭐ Your favorite stories", favInfo: "Bookmark stories you want to re-read anytime.",
-              hangHead: "🪢 Hangman", hangSub: "Guess the foreign word letter by letter (+10 XP)", newWord: "🔄 New word",
-              hangExcludeBtn: "📺 Ad = exclude 1 letter",
-              hangExcludedToast: "💡 Ad watched – excluded letter:", hangNoMoreExclude: "No more non-word letters left to exclude.",
+              hangHead: "🪢 Hangman",
+              hangSub: "Guess the foreign word letter by letter (+10 XP). If you get stuck, you can always use a 💡 hint.",
+              newWord: "🔄 New word",
+              hangExcludeBtn: "💡 Hint (-1 letter)",
+              hangExcludedToast: "💡 Hint used – excluded letter:", hangNoMoreExclude: "No more non-word letters left to exclude.",
               hangClue: "💡 Clue", hangErr: "Mistakes", hangWin: "🎉 Correct! +10 XP", hangLose: "The word was:", listen: "🔊 Listen",
-              memHead: "🧠 Memory Match", memSub: "Match 4 pairs (foreign & study words mixed) (+15 XP)", newGame: "🔄 New game",
-              memAdHintBtn: "📺 Ad = hint",
-              memAdHintClaimed: "💡 Ad watched – 1 pair revealed!",
-              adHangmanTitle: "📺 Ad = Hangman Hint",
-              adHangmanBody: "Watch the ad to exclude 1 letter not in the word.",
-              adHangmanClaimBtn: "✓ Exclude 1 letter",
-              adMemoryTitle: "📺 Ad = Memory Hint",
-              adMemoryBody: "Watch the ad to highlight 1 matching pair in Memory.",
-              adMemoryClaimBtn: "✓ Get hint (reveal 1 pair)",
+              memHead: "🧠 Memory Match",
+              memSub: "Match 4 pairs (foreign & study words mixed) (+15 XP). If you get stuck, you can always use a 💡 hint.",
+              newGame: "🔄 New game",
+              memAdHintBtn: "💡 Hint",
+              memAdHintClaimed: "💡 Hint used – 1 pair highlighted!",
+              adHangmanTitle: "💡 Hangman Hint",
+              adHangmanBody: "If you get stuck, you can always use a 💡 hint to exclude 1 letter not in the word.",
+              adHangmanClaimBtn: "✓ Use 💡 hint (-1 letter)",
+              adMemoryTitle: "💡 Memory Hint",
+              adMemoryBody: "If you get stuck, you can always use a 💡 hint to highlight 1 matching pair in Memory.",
+              adMemoryClaimBtn: "✓ Use 💡 hint (reveal 1 pair)",
               bottomAdLabel: "AD • Play2Study Language",
               memPairs: "Matched pairs", memExtra: "⚠️ Foreign & study words mixed", memWin: "🎉 All 4 pairs matched! +15 XP!",
               memCol1: "Foreign & study words mixed", memCol2: "Foreign & study words mixed",
@@ -1460,21 +1605,29 @@
               barTarget: "→",
               chooseTarget: "🌍",
               navStories: `📖 ${wordIn("raamat", code)}`,
-              navFav: "⭐",
+              navQuests: "🎯",
               navHang: "🪢",
               navMem: "🧠",
               navVocab: "📒",
               navDial: "💬",
               navAnimals: "🐾 animals",
+              questsHead: `🎯 ${tag} (+10 XP)`,
+              refreshQuestsBtn: "🔄",
+              completeQuestBtn: "✓ +10 XP",
+              questDoneBadge: "✓ +10 XP",
+              readingBenefitText: `${tag} — ${BASE_UI.en.readingBenefitText}`,
+              storySummaryTag: `${tag} • Summary`,
+              storyForeignIntroTag: `${tag} • Intro`,
+              hangmanWinMotivate: BASE_UI.en.hangmanWinMotivate,
               nextStory: "🎲 →",
               immersionLbl: `📚 ${tag}:`,
               d1: "1", d2: "2", d3: "3", d4: "4", dFull: "✓",
               allStories: "←", favAdd: "⭐ +", favAdded: "⭐ ✓", doneStory: "✅ +5 XP",
               favHead: `⭐ ${tag}`, hangHead: `🪢 ${tag}`, newWord: "🔄",
-              hangExcludeBtn: "📺 -1", hangClue: "💡", hangErr: "✕", listen: "🔊",
-              memHead: `🧠 ${tag}`, newGame: "🔄", memAdHintBtn: "📺 💡",
-              adHangmanTitle: `📺 ${tag} (-1)`, adHangmanBody: `${tag} • AD`, adHangmanClaimBtn: "✓ -1",
-              adMemoryTitle: `📺 ${tag} (💡)`, adMemoryBody: `${tag} • AD`, adMemoryClaimBtn: "✓ 💡",
+              hangExcludeBtn: "💡 -1", hangClue: "💡", hangErr: "✕", listen: "🔊",
+              memHead: `🧠 ${tag}`, newGame: "🔄", memAdHintBtn: "💡",
+              adHangmanTitle: `💡 ${tag} (-1)`, adHangmanBody: BASE_UI.en.adHangmanBody, adHangmanClaimBtn: "✓ 💡 (-1)",
+              adMemoryTitle: `💡 ${tag} (💡)`, adMemoryBody: BASE_UI.en.adMemoryBody, adMemoryClaimBtn: "✓ 💡",
               bottomAdLabel: `AD • ${tag}`,
               vocabHead: `📒 ${tag}`, dialHead: `💬 ${tag}`, nextDial: "🔄",
               animalsHead: `🐾 animals • ${tag}`,
@@ -1547,6 +1700,38 @@
             { id: "s20", topicIdx: 5, titleEt: "20. Kannatlikkus ja väike seeme aknalaual", words: ["kannatlikkus", "lill", "vesi", "päike", "kool"] }
           ];
 
+          function getStorySummary(st, idx, sLang) {
+            const loc = getLocale(sLang);
+            const topicLabel = loc.topics[st.topicIdx] || loc.topics[0];
+            const wA = wordIn(st.words[0], sLang);
+            const wB = wordIn(st.words[1], sLang);
+            const wC = wordIn(st.words[2], sLang);
+            if (sLang === "et") {
+              return `Lühikirjeldus: Lugu teemal „${topicLabel}“, kus peamised märksõnad on ${wA}, ${wB} ja ${wC}. Tegelased harjutavad nende sõnade kasutust igapäevases tegevuses.`;
+            }
+            return `Summary: A story on "${topicLabel}" focusing on key words ${wA}, ${wB}, and ${wC} in practical everyday context.`;
+          }
+
+          function getStoryForeignIntro(st, idx, tLang) {
+            const langObj = LANGUAGES.find((l) => l.code === tLang) || LANGUAGES[1];
+            const fA = wordIn(st.words[0], tLang);
+            const fB = wordIn(st.words[1], tLang);
+            const fC = wordIn(st.words[2], tLang);
+            if (tLang === "en") {
+              return `Target intro: Meet ${fA}, ${fB}, and ${fC} in this story and practice listening and speaking.`;
+            }
+            if (tLang === "et") {
+              return `Sihtkeele tutvustus: Tutvu loos sõnadega ${fA}, ${fB} ja ${fC} ning harjuta nende hääldust.`;
+            }
+            if (tLang === "de") {
+              return `Einführung: Lerne in dieser Geschichte ${fA}, ${fB} und ${fC} kennen und übe die Aussprache.`;
+            }
+            if (tLang === "es") {
+              return `Introducción: Descubre ${fA}, ${fB} y ${fC} en esta historia y practica la pronunciación.`;
+            }
+            return `${langObj.flag} ${fA} • ${fB} • ${fC} — ${langObj.name}.`;
+          }
+
           const DIALOGUES = [
             { titleIdx: 0, pairs: [["A", "vesi", 0], ["B", "päike", 1]] },
             { titleIdx: 1, pairs: [["A", "jalgpall", 2], ["B", "värav", 3]] },
@@ -1609,6 +1794,39 @@
           const curMonth = getMonthKey(nowDate);
           const saved = readStore();
 
+          function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          }
+
+          function buildDailyQuestsForSeed(seedOffset) {
+            const sLang = state?.studyLang || "et";
+            const tLang = state?.targetLang || "en";
+            const keys = Object.keys(DICT);
+            const k1 = keys[(0 + seedOffset) % keys.length];
+            const k2 = keys[(5 + seedOffset) % keys.length];
+            const k3 = keys[(9 + seedOffset) % keys.length];
+            const f1 = wordIn(k1, tLang);
+            const f2 = wordIn(k2, tLang);
+            const f3 = wordIn(k3, tLang);
+
+            if (sLang === "et") {
+              return [
+                { id: "q1", title: `Harjuta ja häälda sõna „${f1}“ (${wordIn(k1, "et")})`, xp: 10, done: false },
+                { id: "q2", title: `Seo lauses mõisted „${f2}“ ja „${f3}“ ning korda valjusti`, xp: 10, done: false },
+                { id: "q3", title: `Loe üks lugu ja lisa vähemalt 1 uus sõna sõnavaravihikusse`, xp: 10, done: false }
+              ];
+            }
+            return [
+              { id: "q1", title: `Practice and pronounce "${f1}" (${wordIn(k1, "en")})`, xp: 10, done: false },
+              { id: "q2", title: `Connect "${f2}" and "${f3}" in a sentence and read aloud`, xp: 10, done: false },
+              { id: "q3", title: `Read a story and save at least 1 new word in Vocab`, xp: 10, done: false }
+            ];
+          }
+
+          const todayKey = getTodayKey();
+          const savedQuestsValid = saved.questDate === todayKey && Array.isArray(saved.dailyQuests) && saved.dailyQuests.length === 3;
+
           const state = {
             loggedIn: Boolean(saved.loggedIn && (saved.rememberMe !== false)),
             rememberMe: saved.rememberMe !== undefined ? Boolean(saved.rememberMe) : true,
@@ -1634,6 +1852,9 @@
             favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
             readStories: Array.isArray(saved.readStories) ? saved.readStories : [],
             vocab: Array.isArray(saved.vocab) ? saved.vocab : [],
+            questDate: savedQuestsValid ? saved.questDate : todayKey,
+            questSeedOffset: Number(saved.questSeedOffset) || 0,
+            dailyQuests: null,
             weekKey: saved.weekKey || curMonday,
             monthKey: saved.monthKey || curMonth,
             weeklyXp: saved.weekKey === curMonday ? (Number(saved.weeklyXp) || 0) : 0,
@@ -1661,10 +1882,14 @@
             paypalOpened: false
           };
 
-          function getTodayKey() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-          }
+          state.dailyQuests = savedQuestsValid
+            ? saved.dailyQuests.map((q, idx) => ({
+                id: q.id || `q${idx + 1}`,
+                title: q.title,
+                xp: 10,
+                done: Boolean(q.done)
+              }))
+            : buildDailyQuestsForSeed(state.questSeedOffset);
 
           function applyAgeAdaptation() {
             const age = Number(state.age) || 8;
@@ -1753,6 +1978,29 @@
             `).join("");
           }
 
+          function renderDailyQuests() {
+            const box = document.getElementById("questsBox");
+            const pill = document.getElementById("questsCountPill");
+            if (!box) return;
+            const loc = getLocale(state.studyLang);
+            const list = Array.isArray(state.dailyQuests) ? state.dailyQuests : [];
+            const doneCount = list.filter((q) => q.done).length;
+            if (pill) pill.textContent = `${doneCount}/${list.length}`;
+
+            box.innerHTML = list.map((q) => `
+              <div class="daily-quest-card ${q.done ? "completed" : ""}">
+                <div style="flex:1;min-width:200px;">
+                  <div style="font-size:13.5px;font-weight:800;color:#0f172a;">${escapeHtml(q.title)}</div>
+                  <div style="font-size:11px;font-weight:800;color:#059669;margin-top:3px;">+${q.xp || 10} XP</div>
+                </div>
+                ${q.done
+                  ? `<span style="background:#d1fae5;color:#065f46;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:900;">${escapeHtml(loc.questDoneBadge)}</span>`
+                  : `<button type="button" data-action="complete-quest" data-quest-id="${escapeHtml(q.id)}" class="btn btn-success btn-sm">${escapeHtml(loc.completeQuestBtn)}</button>`
+                }
+              </div>
+            `).join("");
+          }
+
           function p2sHasPaidLanguageAccess() {
             return Boolean(state.allLangsUnlocked || state.paidLangUnlock || state.xp >= 2000);
           }
@@ -1771,7 +2019,7 @@
 
           const P2S_GAMES = {
             stories: { id: "stories", render: () => renderStories() },
-            favorites: { id: "favorites", render: () => renderFavorites() },
+            quests: { id: "quests", render: () => renderDailyQuests() },
             hangman: { id: "hangman", render: () => renderHangman() },
             memory: { id: "memory", render: () => renderMemory() },
             vocab: { id: "vocab", render: () => renderVocab() },
@@ -1840,6 +2088,9 @@
               favorites: state.favorites,
               readStories: state.readStories,
               vocab: state.vocab,
+              questDate: state.questDate,
+              questSeedOffset: state.questSeedOffset,
+              dailyQuests: state.dailyQuests,
               weekKey: state.weekKey,
               monthKey: state.monthKey,
               weeklyXp: state.weeklyXp,
@@ -1982,6 +2233,7 @@
 
             state.studyLang = sLang;
             state.targetLang = tLang;
+            state.dailyQuests = buildDailyQuestsForSeed(state.questSeedOffset);
             state.memoryPickKey = null;
             state.memoryPickLangType = null;
             state.memoryHintKey = null;
@@ -2072,6 +2324,18 @@
             selectEl.value = selectedCode;
           }
 
+          function triggerAdLoadIfVisible() {
+            const adBox = document.getElementById("bottomAdBanner");
+            if (!adBox) return;
+            const rect = adBox.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0 && !adBox.dataset.adsPushed) {
+              try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+                adBox.dataset.adsPushed = "1";
+              } catch (adErr) {}
+            }
+          }
+
           function syncScreenVisibility() {
             const authEl = document.getElementById("authScreen");
             const gameEl = document.getElementById("gameScreen");
@@ -2082,11 +2346,12 @@
               gameEl.classList.add("hidden");
               authEl.classList.remove("hidden");
             }
+            triggerAdLoadIfVisible();
           }
 
           function switchView(viewName) {
             state.activeView = viewName;
-            const views = ["stories", "favorites", "hangman", "memory", "vocab", "dialogues", "animals"];
+            const views = ["stories", "quests", "hangman", "memory", "vocab", "dialogues", "animals"];
             views.forEach((v) => {
               const el = document.getElementById(`view-${v}`);
               const pill = document.getElementById(`nav-${v}`);
@@ -2102,6 +2367,7 @@
               if (pill) pill.classList.toggle("active", v === viewName);
             });
             p2sOpenGame(viewName);
+            triggerAdLoadIfVisible();
           }
 
           function updateAllTranslations() {
@@ -2111,6 +2377,7 @@
             const textMap = {
               txtSubtitle: loc.subtitle, lblAuthStudyLang: loc.studyLangLbl,
               btnConfirmAuthLang: loc.confirmAuthLang,
+              storyBenefitBanner: loc.readingBenefitText,
               lblPageCount: loc.pageCountLbl, btnConfirmStoryPages: loc.confirmPagesBtn,
               btnTabLogin: loc.loginTab, btnTabRegister: loc.regTab,
               lblLoginUser: loc.userLbl, lblLoginPass: loc.passLbl,
@@ -2132,10 +2399,13 @@
               btnLbMonthly: loc.lbMonthlyTab, lblBarStudy: loc.barStudy,
               lblBarTarget: loc.barTarget, lblChooseTarget: loc.chooseTarget,
               txtNextLevel: loc.nextLvl, txtLegendGoal: loc.legendLvl,
-              navTxtStories: loc.navStories, navTxtFavorites: loc.navFav,
+              navTxtStories: loc.navStories, navTxtQuests: loc.navQuests,
               navTxtHangman: loc.navHang, navTxtMemory: loc.navMem,
               navTxtVocab: loc.navVocab, navTxtDialogues: loc.navDial,
               navTxtAnimals: loc.navAnimals,
+              lblQuestsHeading: loc.questsHead,
+              txtQuestsSub: loc.questsSub,
+              btnRefreshQuests: loc.refreshQuestsBtn,
               lblAnimalsPocketHeading: loc.animalsHead,
               txtAnimalsPocketSub: loc.animalsSub,
               btnNextRandomStory: loc.nextStory, lblImmersion: loc.immersionLbl,
@@ -2167,7 +2437,13 @@
 
             Object.keys(textMap).forEach((id) => {
               const el = document.getElementById(id);
-              if (el) el.textContent = textMap[id];
+              if (el) {
+                if (id === "storyBenefitBanner") {
+                  el.innerHTML = `<strong>${escapeHtml(loc.readingBenefitText.split("?")[0] + "?")}</strong> ${escapeHtml(loc.readingBenefitText.split("?").slice(1).join("?").trim())}`;
+                } else {
+                  el.textContent = textMap[id];
+                }
+              }
             });
 
             const pageSel = document.getElementById("storyPageCountSelect");
@@ -2192,7 +2468,7 @@
             renderSwatches("modalBgSwatches");
             renderHeader();
             renderStories();
-            renderFavorites();
+            renderDailyQuests();
             renderHangman();
             renderMemory();
             renderVocab();
@@ -2283,6 +2559,9 @@
                 const rotatedWords = st.words.map((_, i) => st.words[(i + (curPage - 1)) % st.words.length]);
                 const requestedWords = state.density === "full" ? 3 : Math.max(1, Math.min(4, Number(state.density) || 1));
 
+                const summaryText = getStorySummary(st, idx, state.studyLang);
+                const foreignIntroText = getStoryForeignIntro(st, idx, state.targetLang);
+
                 const parasHtml = builders.map((fn, pIdx) => {
                   const studyWords = rotatedWords.map((k) => wordIn(k, state.studyLang));
                   let used = 0;
@@ -2325,7 +2604,17 @@
                       <span style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</span>
                       ${totalPages > 1 ? `<span style="font-size:11px;font-weight:800;color:#475569;">${escapeHtml(loc.pageIndicator)} ${curPage} / ${totalPages}</span>` : ""}
                     </div>
-                    <h3 style="margin:0 0 12px;font-size:17px;">${escapeHtml(storyTitle(st, idx))}</h3>
+                    <h3 style="margin:0 0 10px;font-size:17px;">${escapeHtml(storyTitle(st, idx))}</h3>
+                    <div class="story-meta-card">
+                      <div class="story-meta-row">
+                        <div class="story-meta-tag">${escapeHtml(loc.storySummaryTag)}</div>
+                        <div>${escapeHtml(summaryText)}</div>
+                      </div>
+                      <div class="story-meta-row" style="border-top:1px dashed #cbd5e1;padding-top:8px;">
+                        <div class="story-meta-tag">${escapeHtml(loc.storyForeignIntroTag)} (${escapeHtml(tLangObj.flag)} ${escapeHtml(tLangObj.name)})</div>
+                        <div role="button" tabindex="0" data-action="speak-word" data-key="${escapeHtml(st.words[0])}" data-word="${escapeHtml(foreignIntroText)}" style="cursor:pointer;font-weight:700;">${escapeHtml(foreignIntroText)} 🔊</div>
+                      </div>
+                    </div>
                     <div>${parasHtml}</div>
                     ${pagerHtml}
                     <div style="display:flex;justify-content:flex-end;margin-top:12px;">
@@ -2343,29 +2632,17 @@
             listBox.innerHTML = ordered.map(({ st, idx }) => {
               const done = state.readStories.includes(st.id);
               const isKidPick = state.age <= 11 && (st.topicIdx === 5 || st.topicIdx === 2);
+              const shortDesc = getStorySummary(st, idx, state.studyLang);
+              const foreignIntro = getStoryForeignIntro(st, idx, state.targetLang);
               return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn ${isKidPick ? "kid-recommended" : ""}">
-                <div>
+                <div style="flex:1;">
                   <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</div>
                   <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(storyTitle(st, idx))}</div>
+                  <div style="font-size:12px;color:#334155;margin-top:4px;line-height:1.4;">${escapeHtml(shortDesc)}</div>
+                  <div style="font-size:11.5px;color:#0369a1;font-weight:700;margin-top:3px;line-height:1.35;">${escapeHtml(foreignIntro)}</div>
                 </div>
                 <span style="font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;background:${done ? "#d1fae5" : "#e0f2fe"};color:${done ? "#065f46" : "#0369a1"};">${done ? "✓" : "→"}</span>
               </button>`;
-            }).join("");
-          }
-
-          function renderFavorites() {
-            const box = document.getElementById("favoritesBox");
-            const pill = document.getElementById("favCountPill");
-            if (!box || !pill) return;
-            const favs = STORIES.filter((s) => state.favorites.includes(s.id));
-            pill.textContent = String(favs.length);
-            if (!favs.length) {
-              box.innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:13px;">—</div>`;
-              return;
-            }
-            box.innerHTML = favs.map((st) => {
-              const idx = STORIES.findIndex((x) => x.id === st.id);
-              return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn"><strong>⭐ ${escapeHtml(storyTitle(st, idx))}</strong><span>→</span></button>`;
             }).join("");
           }
 
@@ -2440,15 +2717,18 @@
 
             let statusHtml = "";
             if (won) {
-              statusHtml = `<div class="alert-box alert-ok">${loc.hangWin} — <button type="button" data-action="speak-word" data-key="${escapeHtml(item.key)}" data-word="${escapeHtml(item.speakText)}" class="btn btn-soft btn-sm">${loc.listen} (${escapeHtml(item.speakText)})</button></div>`;
+              statusHtml = `<div class="alert-box alert-ok" style="display:flex;flex-direction:column;gap:8px;">
+                <div>${escapeHtml(loc.hangWin)} — ${escapeHtml(loc.hangmanWinMotivate)}</div>
+                <div><button type="button" data-action="speak-word" data-key="${escapeHtml(item.key)}" data-word="${escapeHtml(item.speakText)}" class="btn btn-soft btn-sm">${escapeHtml(loc.listen)} (${escapeHtml(item.speakText)})</button></div>
+              </div>`;
             } else if (lost) {
-              statusHtml = `<div class="alert-box alert-err">${loc.hangLose} <strong>${escapeHtml(item.speakText)}</strong></div>`;
+              statusHtml = `<div class="alert-box alert-err">${escapeHtml(loc.hangLose)} <strong>${escapeHtml(item.speakText)}</strong></div>`;
             }
 
             box.innerHTML = `
               <div class="row-between" style="width:100%;font-size:12px;font-weight:800;">
-                <span style="background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:10px;">${loc.hangClue}: ${escapeHtml(item.clue)}</span>
-                <span style="background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:10px;">${loc.hangErr}: ${state.hangmanWrong}/6</span>
+                <span style="background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:10px;">${escapeHtml(loc.hangClue)}: ${escapeHtml(item.clue)}</span>
+                <span style="background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:10px;">${escapeHtml(loc.hangErr)}: ${state.hangmanWrong}/6</span>
               </div>
               <svg viewBox="0 0 150 115" width="150" height="115">
                 <line x1="20" y1="108" x2="85" y2="108" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
@@ -3017,6 +3297,22 @@
             if (action === "confirm-auth-lang") {
               const sel = document.getElementById("authStudyLangSelect");
               applyLanguageSelection(sel ? sel.value : state.studyLang, null, true);
+            } else if (action === "complete-quest") {
+              const qId = btn.getAttribute("data-quest-id");
+              const targetQ = (state.dailyQuests || []).find((q) => q.id === qId);
+              if (targetQ && !targetQ.done) {
+                targetQ.done = true;
+                addXP(10);
+                renderDailyQuests();
+                showToast(loc.toastQuestDone);
+              }
+            } else if (action === "refresh-quests") {
+              state.questDate = getTodayKey();
+              state.questSeedOffset = (Number(state.questSeedOffset) || 0) + 1;
+              state.dailyQuests = buildDailyQuestsForSeed(state.questSeedOffset);
+              saveState();
+              renderDailyQuests();
+              showToast(loc.toastQuestsRefreshed);
             } else if (action === "confirm-story-pages") {
               const sel = document.getElementById("storyPageCountSelect");
               const pages = Math.max(1, Math.min(10, Number(sel?.value) || 1));
@@ -3094,7 +3390,7 @@
             } else if (action === "toggle-fav") {
               const id = btn.getAttribute("data-id");
               state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : state.favorites.concat(id);
-              saveState(); renderStories(); renderFavorites();
+              saveState(); renderStories();
             } else if (action === "finish-story") {
               const id = btn.getAttribute("data-id");
               if (!state.readStories.includes(id)) state.readStories.push(id);
@@ -3242,10 +3538,7 @@
           switchView(state.activeView);
           updateAllTranslations();
           saveState();
-
-          try {
-            (window.adsbygoogle = window.adsbygoogle || []).push({});
-          } catch (adErr) {}
+          triggerAdLoadIfVisible();
 
           if (autoBonusMsg) showToast(autoBonusMsg);
         } catch (err) {
