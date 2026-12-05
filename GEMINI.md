@@ -159,4 +159,4 @@ Kui palun sul kontrollida HTML-faile, `ads.txt` faili või AdSense'i valmisoleku
 
 4. **Väljundi vorming:**
    - Too esmalt välja leitud vead ja riskid, seejärel anna parandatud koodilõik.
-/initiate
+
