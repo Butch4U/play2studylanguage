@@ -9,9 +9,13 @@
   <meta property="og:description" content="Õpi keeli läbi põnevate lugude, häälduse ja sõnamängude." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://butch4u.github.io/play2studylanguage/" />
-  <title>Play2Study Language</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6347791058416680"
+     crossorigin="anonymous"></script>
   <meta name="google-site-verification" content="jb8KDEblrya-8lP_i9cxjcT2b5OL8nQ-7b7EOyazQPQ" />
-    <style>
+  <title>Play2Study Language</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     :root {
       --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #dbeafe 100%);
@@ -253,6 +257,13 @@
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
+    .nav-pill > span + span + span,
+    .nav-pill img + img,
+    .game-tab img + img,
+    .tab-btn img + img,
+    .icon-badge-dup {
+      display: none !important;
+    }
     .nav-pill.active { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
 
     .xp-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
@@ -408,6 +419,44 @@
       text-align: center;
     }
     .toast-banner.show { display: block; }
+
+    .p2s-story-box {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+    .p2s-story-box h3 { margin: 0 0 10px 0; font-size: 1.1rem; }
+    .p2s-story-line { margin: 0 0 10px 0; line-height: 1.65; }
+    .p2s-word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 119, 6, 0.4);
+      background: #fef3c7;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .p2s-animal-card {
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .p2s-animal-title { font-weight: 700; margin-bottom: 6px; }
+    .p2s-animal-lang {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.15);
+    }
+    .p2s-animal-lang-tag { font-size: 0.78rem; font-weight: 700; opacity: 0.75; margin-bottom: 3px; }
+    .p2s-animal-fact { margin: 4px 0 0 0; font-size: 0.92rem; }
   </style>
 </head>
 <body>
@@ -600,6 +649,7 @@
       <button type="button" id="nav-memory" data-action="switch-view" data-view="memory" class="nav-pill"><span>🧠</span><span id="navTxtMemory">Mälumäng</span></button>
       <button type="button" id="nav-vocab" data-action="switch-view" data-view="vocab" class="nav-pill"><span>📒</span><span id="navTxtVocab">Sõnavara</span></button>
       <button type="button" id="nav-dialogues" data-action="switch-view" data-view="dialogues" class="nav-pill"><span>💬</span><span id="navTxtDialogues">Vestlused</span></button>
+      <button type="button" id="nav-animals" data-action="switch-view" data-view="animals" class="nav-pill"><span>🐾</span><span id="navTxtAnimals">animals</span></button>
     </nav>
 
     <main class="card" style="min-height:400px;">
@@ -705,10 +755,29 @@
         </div>
         <div id="dialoguesBox" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
-    </main>
 
+      <div id="view-animals" class="hidden" style="flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <div>
+            <h2 id="lblAnimalsPocketHeading" style="margin:0;font-size:17px;">🐾 animals — 7-päevase streaki auhinnad</h2>
+            <p id="txtAnimalsPocketSub" style="margin:2px 0 0;font-size:12px;color:#475569;">Iga 7 streaki päeva annab looma- või linnukaardi (nimi, tutvustus ja vähe tuntud fakt nii õppe- kui võõrkeeles)</p>
+          </div>
+          <span id="animalsCountPill" style="background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:900;">0</span>
+        </div>
+        <div id="animalsPocketBox"></div>
+      </div>
+    </main>
     <div id="bottomAdBanner" class="bottom-ad-strip" aria-label="Footer advertisement">
       <div id="bottomAdLabel">AD • Play2Study Language</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6347791058416680"
+           data-ad-slot="7076538951"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
     </div>
 
     <footer class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
@@ -818,7 +887,7 @@
         <h3 id="modalTargetHead" style="margin:0;font-size:16px;">🌍 Vali õpitav võõrkeel (23 keelt)</h3>
         <button type="button" data-action="close-modal" data-modal="targetLangModal" class="btn btn-soft btn-sm">✕</button>
       </div>
-      <p id="txtTargetHint" style="margin:0;font-size:12px;color:#475569;">Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (2000+ XP) või täispaketiga.</p>
+      <p id="txtTargetHint" style="margin:0;font-size:12px;color:#475569;">Pärast lukustamist või tasulise keele avamisel toimub võõrkeele muutmine PayPali kaudu (või Legend-tasemel 2000+ XP).</p>
       <div id="targetLangGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
       <button type="button" id="btnLockTarget" data-action="lock-target-lang" class="btn btn-success btn-full">✓ Kinnita keele valik</button>
       <button type="button" id="btnBuyAllLangs" data-action="open-checkout" data-pack="languages" class="btn btn-amber btn-full">🌐 Ava kõik 23 keelt (5,00 € • PayPal +10 XP)</button>
@@ -886,6 +955,26 @@
     (function () {
       "use strict";
 
+      const firebaseConfig = {
+        apiKey: "AIzaSyABT8nI9ID77HziYpdUtzRTa3KqlUkts9E",
+        authDomain: "play2studylanguage.firebaseapp.com",
+        databaseURL: "https://play2studylanguage-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "play2studylanguage",
+        storageBucket: "play2studylanguage.firebasestorage.app",
+        messagingSenderId: "766316735493",
+        appId: "1:766316735493:web:c0fd477214c11cf5e5006c"
+      };
+
+      let cloudDb = null;
+      try {
+        if (window.firebase && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("SINU_")) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          cloudDb = firebase.firestore();
+        }
+      } catch (e) {}
+
       function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
@@ -898,7 +987,7 @@
       function initApp() {
         try {
           const STORE_KEY = "play2study_v27_state";
-          const GOOGLE_CLIENT_ID = "";
+          const GOOGLE_CLIENT_ID = "766316735493-g36s7oseem55rfa2v3e16jfu0pbp153p.apps.googleusercontent.com";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "laux89@gmail.com";
           const memFallback = {};
@@ -922,6 +1011,7 @@
 
           function getRequiredPriceForPack(pack) {
             if (!pack || pack === "support") return 0;
+            if (pack === "lang_change") return 2.00;
             return pack === "languages" ? 5.00 : 2.00;
           }
 
@@ -1057,7 +1147,7 @@
               barStudy: "Õppimiskeel:", barTarget: "Võõrkeel:", chooseTarget: "Vali keel",
               lvl1: "🌱 Algaja", lvl2: "🧭 Avastaja", lvl3: "🗺️ Seikleja", lvl4: "⚔️ Meister", lvl5: "👑 Legend",
               nextLvl: "Avastaja 500 • Seikleja 1000 • Meister 1500", legendLvl: "Legend: 2000+ XP",
-              navStories: "Jutud", navFav: "Lemmikud", navHang: "Poomine", navMem: "Mälumäng", navVocab: "Sõnavara", navDial: "Vestlused",
+              navStories: "Jutud", navFav: "Lemmikud", navHang: "Poomine", navMem: "Mälumäng", navVocab: "Sõnavara", navDial: "Vestlused", navAnimals: "animals",
               nextStory: "🎲 Järgmine lugu", immersionLbl: "📚 Võõrsõnu lauses:",
               d1: "1 sõna", d2: "2 sõna", d3: "3 sõna", d4: "4 sõna", dFull: "Terved laused",
               allStories: "← Kõik jutud", favAdd: "⭐ Lisa lemmikuks", favAdded: "⭐ Lemmik", doneStory: "✅ Lõpeta lugu (+5 XP)",
@@ -1080,6 +1170,8 @@
               memCol1: "Võõr- ja õppekeel läbi segi", memCol2: "Võõr- ja õppekeel läbi segi",
               vocabHead: "📒 Sõnavara vihik", vocabSub: "Kõik lugudes puudutatud ja mängudes õpitud sõnad",
               dialHead: "💬 Päriselu vestlused", nextDial: "🔄 Järgmine vestlus",
+              animalsHead: "🐾 animals — 7-päevase streaki auhinnad",
+              animalsSub: "Iga 7 streaki päeva annab looma- või linnukaardi (nimi, tutvustus ja vähe tuntud fakt nii õppe- kui võõrkeeles)",
               supportProj: "❤️ Toeta Play2Study projekti", reportBtn: "📩 Teata probleemist / jaga soovitusi",
               paypalFooterBtn: "💳 PayPal (vaba summa • +10 XP)",
               privacyBtn: "🔒 Privaatsus- ja maksupoliitika", termsBtn: "📜 Kasutus- ja ostutingimused",
@@ -1088,7 +1180,7 @@
               pack60Head: "✨ Loomaavatari pakid (6 pakki, ühe kaupa)",
               unlockedBadge: "🔓 Avatud", buySinglePackBtn: "💳 2,00 € (+10 XP)",
               targetHead: "🌍 Vali õpitav võõrkeel (23 keelt)",
-              targetHint: "Vali 1 tasuta võõrkeel ja kinnita. Ülejäänud keeled avanevad Legend-tasemel (2000+ XP) või täispaketiga.",
+              targetHint: "Pärast lukustamist või tasulise keele avamisel toimub võõrkeele muutmine PayPali kaudu (või Legend-tasemel 2000+ XP).",
               lockTarget: "✓ Kinnita keele valik", buyLangs: "🌐 Ava kõik 23 keelt (5,00 € • PayPal +10 XP)",
               supportInfo: "Kirjuta meile (Play2Study Team: laux89@gmail.com).", supportPh: "Kirjuta oma küsimus või ettepanek...", sendBtn: "✉️ Saada teade",
               openPaypalBtn: "💳 Ava PayPal ja tasu summa",
@@ -1107,6 +1199,7 @@
               toastGoogleOk: "✓ Sisse logitud Google'i kontoga",
               toastLangSwitched: "🗣️ Õppekeel vahetatud", toastPagesConfirmed: "📄 Lehekülgede arv kinnitatud",
               toastSaved: "✓ Seaded kinnitatud", toastLangSaved: "✓ Keele valik kinnitatud",
+              toastLangPaywall: "🔒 Võõrkeele muutmiseks tasu esmalt PayPali kaudu.",
               toastAvatarLocked: "🔒 Ava see loomaavatari pakk esmalt poest", toastSent: "✉️ Teade saadetud (laux89@gmail.com)",
               toastNeedMsg: "Kirjuta esmalt teade.", toastPlus5: "✅ Lugu lõpetatud! +5 XP", toastPlus10: "💳 Tasumine kinnitatud! +10 XP",
               toastPackUnlocked: "✨ Uus avatari pakk avatud! +10 XP", toastLangsUnlocked: "🌍 Kõik 23 keelt avatud! +10 XP",
@@ -1115,12 +1208,14 @@
               checkoutPackDesc: "Sisesta PayPal-is summaks 2,00 € EUR. Pärast makse kinnitamist avaneb valitud avatari pakk ja lisandub +10 XP.",
               checkoutLangsTitle: "💳 PayPal — Kõik 23 keelt (5,00 €)",
               checkoutLangsDesc: "Sisesta PayPal-is summaks 5,00 € EUR. Pärast makse kinnitamist avanevad kõik 23 keelt ja lisandub +10 XP.",
+              checkoutLangChangeTitle: "💳 PayPal — Võõrkeele muutmine (2,00 €)",
+              checkoutLangChangeDesc: "Võõrkeele vahetamiseks tasu PayPal-is 2,00 € EUR ja kinnita makse. Pärast seda rakendub valitud võõrkeel.",
               checkoutSupportTitle: "💳 PayPal — Toeta Play2Study projekti",
               checkoutSupportDesc: "Toetuse summa on täiesti vaba. Iga toetus annab +10 XP.",
               hobbySupportNote: HOBBY_SUPPORT_NOTE_ET,
               animalModalHead: "🐾 Looma vähetuntud fakt",
               studyLabelShort: "Õppekeel", targetLabelShort: "Võõrkeel",
-              privacyText: "Privaatsus- ja maksupoliitika: Sinu õppimise edenemine ja seaded salvestatakse seadme lokaalsesse mällu. Maksed toimuvad PayPal-i kaudu (2,00 € avatari pakk, 5,00 € kõik 23 keelt, vaba summa toetus). Kontakt ja maksed: laux89@gmail.com.",
+              privacyText: "Privaatsus- ja maksupoliitika: Sinu õppimise edenemine ja seaded salvestatakse seadme lokaalsesse mällu ja vajadusel pilve. Maksed toimuvad PayPal-i kaudu. Kontakt ja maksed: laux89@gmail.com.",
               termsText: "Kasutus- ja ostutingimused: Play2Study Language on keeleõppe veebirakendus. Tasemed: Avastaja 500 XP, Seikleja 1000 XP, Meister 1500 XP, Legend 2000+ XP. Loo lõpetamine annab +5 XP ja tasumine +10 XP. Kontakt: laux89@gmail.com.",
               animals: ["Tiiger", "Rebane", "Öökull", "Karupoeg", "Siil"],
               cats: ["🌲 Metsloomad", "🏡 Koduloomad", "🦅 Linnud", "🌴 Eksootilised", "🐾 Väiksed loomad", "🦁 Kiskjad"],
@@ -1170,7 +1265,7 @@
               barStudy: "Study in:", barTarget: "Target:", chooseTarget: "Choose",
               lvl1: "🌱 Beginner", lvl2: "🧭 Explorer", lvl3: "🗺️ Adventurer", lvl4: "⚔️ Master", lvl5: "👑 Legend",
               nextLvl: "Explorer 500 • Adventurer 1000 • Master 1500", legendLvl: "Legend: 2000+ XP",
-              navStories: "Stories", navFav: "Favorites", navHang: "Hangman", navMem: "Memory", navVocab: "Vocab", navDial: "Dialogues",
+              navStories: "Stories", navFav: "Favorites", navHang: "Hangman", navMem: "Memory", navVocab: "Vocab", navDial: "Dialogues", navAnimals: "animals",
               nextStory: "🎲 Next story", immersionLbl: "📚 Foreign words / sentence:",
               d1: "1 word", d2: "2 words", d3: "3 words", d4: "4 words", dFull: "Full sentences",
               allStories: "← All stories", favAdd: "⭐ Favorite", favAdded: "⭐ Favorited", doneStory: "✅ Complete story (+5 XP)",
@@ -1193,6 +1288,8 @@
               memCol1: "Foreign & study words mixed", memCol2: "Foreign & study words mixed",
               vocabHead: "📒 Vocabulary notebook", vocabSub: "All words tapped in stories and learned in games",
               dialHead: "💬 Real-life conversations", nextDial: "🔄 Next dialogue",
+              animalsHead: "🐾 animals — 7-Day Streak Rewards",
+              animalsSub: "Every 7 streak days unlocks an animal or bird card (name, intro, and lesser-known fact in both study & target languages)",
               supportProj: "❤️ Support Play2Study project", reportBtn: "📩 Report a problem / share suggestions",
               paypalFooterBtn: "💳 PayPal (any amount • +10 XP)",
               privacyBtn: "🔒 Privacy & Payment Policy", termsBtn: "📜 Terms & Purchase Conditions",
@@ -1201,7 +1298,7 @@
               pack60Head: "✨ Animal avatar packs (6 packs, one at a time)",
               unlockedBadge: "🔓 Unlocked", buySinglePackBtn: "💳 €2.00 (+10 XP)",
               targetHead: "🌍 Choose foreign language (23 languages)",
-              targetHint: "Pick 1 free language and confirm. Others unlock at Legend level (2000+ XP) or with the full pack.",
+              targetHint: "Once locked or for paid language switching, changing the foreign language requires PayPal (or Legend level 2000+ XP).",
               lockTarget: "✓ Confirm language", buyLangs: "🌐 Unlock all 23 languages (€5.00 • PayPal +10 XP)",
               supportInfo: "Write to us (Play2Study Team: laux89@gmail.com).", supportPh: "Write your message or suggestion...", sendBtn: "✉️ Send message",
               openPaypalBtn: "💳 Open PayPal and pay amount",
@@ -1220,6 +1317,7 @@
               toastGoogleOk: "✓ Signed in with Google",
               toastLangSwitched: "🗣️ Study language updated", toastPagesConfirmed: "📄 Page count confirmed",
               toastSaved: "✓ Settings confirmed", toastLangSaved: "✓ Language confirmed",
+              toastLangPaywall: "🔒 Complete a PayPal payment first to switch the foreign language.",
               toastAvatarLocked: "🔒 Unlock this animal pack in the store first", toastSent: "✉️ Message sent (laux89@gmail.com)",
               toastNeedMsg: "Write a message first.", toastPlus5: "✅ Story completed! +5 XP", toastPlus10: "💳 Payment confirmed! +10 XP",
               toastPackUnlocked: "✨ New avatar pack unlocked! +10 XP", toastLangsUnlocked: "🌍 All 23 languages unlocked! +10 XP",
@@ -1228,12 +1326,14 @@
               checkoutPackDesc: "Enter €2.00 EUR in PayPal. Once verified, the selected avatar pack unlocks and +10 XP is added.",
               checkoutLangsTitle: "💳 PayPal — All 23 Languages (€5.00)",
               checkoutLangsDesc: "Enter €5.00 EUR in PayPal. Once verified, all 23 languages unlock and +10 XP is added.",
+              checkoutLangChangeTitle: "💳 PayPal — Switch Foreign Language (€2.00)",
+              checkoutLangChangeDesc: "Pay €2.00 EUR via PayPal and verify to switch the foreign language.",
               checkoutSupportTitle: "💳 PayPal — Support Play2Study",
               checkoutSupportDesc: "Choose any donation amount you like. Every contribution adds +10 XP.",
               hobbySupportNote: HOBBY_SUPPORT_NOTE_EN,
               animalModalHead: "🐾 Lesser-Known Animal Fact",
               studyLabelShort: "Study language", targetLabelShort: "Target language",
-              privacyText: "Privacy & Payment Policy: Your progress and settings are stored locally in your browser. Payments run through PayPal (€2.00 avatar pack, €5.00 all 23 languages, any donation amount). Contact & payments: laux89@gmail.com.",
+              privacyText: "Privacy & Payment Policy: Your progress and settings are stored locally in your browser and optionally in cloud storage. Payments run through PayPal. Contact & payments: laux89@gmail.com.",
               termsText: "Terms & Purchase Conditions: Play2Study Language is a language learning web app. Levels: Explorer 500 XP, Adventurer 1000 XP, Master 1500 XP, Legend 2000+ XP. Completing a story gives +5 XP and paying gives +10 XP. Contact: laux89@gmail.com.",
               animals: ["Tiger", "Fox", "Owl", "Bear", "Hedgehog"],
               cats: ["🌲 Forest", "🏡 Domestic", "🦅 Birds", "🌴 Exotic", "🐾 Small", "🦁 Predators"],
@@ -1255,109 +1355,6 @@
                 (w, f) => `Look, ${f.mets} is calm and ${f.tähed} shine in the sky.`,
                 (w, f) => `${f.kuu} lights the trail and we have plenty of time.`
               ]
-            }
-          };
-
-          const EXTRA_LANG_META = {
-            lv: {
-              subtitle: "Mācies valodas ar aizraujošiem stāstiem, izrunu un vārdu spēlēm",
-              studyLangLbl: "🗣️ Mācību valoda:", confirmAuthLang: "✓ Apstiprināt",
-              pageCountLbl: "📄 Lapas (līdz 10):", confirmPagesBtn: "✓ Apstiprināt",
-              prevPageBtn: "← Iepriekšējā lapa", nextPageBtn: "Nākamā lapa →", pageIndicator: "Lapa",
-              loginTab: "Pieslēgties", regTab: "Izveidot kontu",
-              userLbl: "Lietotājvārds vai e-pasts", passLbl: "Parole", forgot: "Aizmirsi paroli?", remember: "Atcerēties mani",
-              loginBtn: "Pieslēgties un sākt →", googleLogin: "Pieslēgties ar Google",
-              nickLbl: "Spēlētāja vārds", genBtn: "🎲 Ģenerēt vārdu",
-              avatarLbl: "Izvēlies bezmaksas dzīvnieku (5)", ageLbl: "🎂 Vecums", bgLbl: "🌈 Fona krāsa (13 tēmas)",
-              emailLbl: "E-pasta adrese", newPassLbl: "Parole (vismaz 6 rakstzīmes)", regBtn: "Izveidot kontu un sākt →",
-              guestBtn: "🎮 Spēlēt kā viesim", leaderboard: "🏆 Līderu saraksts", barStudy: "Mācību valoda:", barTarget: "Svešvaloda:",
-              chooseTarget: "Izvēlēties", navStories: "Stāsti", navFav: "Izlase", navHang: "Karātavas", navMem: "Atmiņa",
-              navVocab: "Vārdnīca", navDial: "Dialogi", nextStory: "🎲 Nākamais stāsts", immersionLbl: "📚 Svešvārdi:",
-              allStories: "← Visi stāsti", favAdd: "⭐ Izlasei", favAdded: "⭐ Izlasē", doneStory: "✅ Pabeigt (+5 XP)",
-              favHead: "⭐ Sinu izlases stāsti", hangHead: "🪢 Karātavas", newWord: "🔄 Jauns vārds",
-              hangClue: "💡 Padoms", hangErr: "Kļūdas", listen: "🔊 Klausīties", memHead: "🧠 Atmiņas spēle",
-              newGame: "🔄 Jauna spēle", vocabHead: "📒 Vārdu burtnīca", dialHead: "💬 Dzīves dialogi",
-              nextDial: "🔄 Nākamais dialogs", supportProj: "❤️ Atbalstīt Play2Study", reportBtn: "📩 Ziņot par problēmu",
-              paypalFooterBtn: "💳 PayPal (brīva summa • +10 XP)", privacyBtn: "🔒 Privātums", termsBtn: "📜 Noteikumi",
-              profHead: "🐾 Profils un iestatījumi", lockOk: "🔒 Apstiprināts", lockEdit: "🔓 Mainīt", saveSet: "✓ Apstiprināt", logout: "🚪 Iziet",
-              targetHead: "🌍 Izvēlies svešvalodu (23 valodas)", lockTarget: "✓ Apstiprināt valodu",
-              buyLangs: "🌐 Atvērt visas 23 valodas (5,00 € • PayPal +10 XP)", storyPrefix: "Stāsts",
-              animals: ["Tīģeris", "Lapsa", "Pūce", "Lācis", "Ezis"]
-            },
-            lt: {
-              subtitle: "Mokykitės kalbų per įdomias istorijas, tarimą ir žodžių žaidimus",
-              studyLangLbl: "🗣️ Mokymosi kalba:", confirmAuthLang: "✓ Patvirtinti",
-              pageCountLbl: "📄 Puslapiai (iki 10):", confirmPagesBtn: "✓ Patvirtinti",
-              prevPageBtn: "← Ankstesnis psl.", nextPageBtn: "Kitas psl. →", pageIndicator: "Puslapis",
-              loginTab: "Prisijungti", regTab: "Sukurti paskyrą",
-              userLbl: "Vardas arba el. paštas", passLbl: "Slaptažodis", forgot: "Pamiršote slaptažodį?", remember: "Prisiminti mane",
-              loginBtn: "Prisijungti ir pradėti →", googleLogin: "Prisijungti su „Google“",
-              nickLbl: "Žaidėjo vardas", genBtn: "🎲 Sugeneruoti vardą",
-              avatarLbl: "Pasirinkite nemokamą gyvūną (5)", ageLbl: "🎂 Amžius", bgLbl: "🌈 Fono spalva (13)",
-              emailLbl: "El. pašto adresas", newPassLbl: "Slaptažodis (bent 6 simboliai)", regBtn: "Sukurti paskyrą ir pradėti →",
-              guestBtn: "🎮 Žaisti kaip svečiui", leaderboard: "🏆 Lyderių lentelė", barStudy: "Mokymosi kalba:", barTarget: "Užsienio:",
-              chooseTarget: "Pasirinkti", navStories: "Istorijos", navFav: "Mėgstami", navHang: "Kartuvės", navMem: "Atmintis",
-              navVocab: "Žodynas", navDial: "Dialogai", nextStory: "🎲 Kita istorija", immersionLbl: "📚 Užsienio žodžiai:",
-              allStories: "← Visos istorijos", favAdd: "⭐ Mėgstamas", favAdded: "⭐ Mėgstamuose", doneStory: "✅ Užbaigti (+5 XP)",
-              favHead: "⭐ Jūsų mėgstamos istorijos", hangHead: "🪢 Kartuvės", newWord: "🔄 Naujas žodis",
-              hangClue: "💡 Užuomina", hangErr: "Klaidos", listen: "🔊 Klausyti", memHead: "🧠 Atminties žaidimas",
-              newGame: "🔄 Naujas žaidimas", vocabHead: "📒 Žodyno sąsiuvinis", dialHead: "💬 Kasdieniai dialogai",
-              nextDial: "🔄 Kitas dialogas", supportProj: "❤️ Paremti Play2Study", reportBtn: "📩 Pranešti apie problemą",
-              paypalFooterBtn: "💳 PayPal (laisva suma • +10 XP)", privacyBtn: "🔒 Privatumas", termsBtn: "📜 Sąlygos",
-              profHead: "🐾 Profilis ir nustatymai", lockOk: "🔒 Patvirtinta", lockEdit: "🔓 Keisti", saveSet: "✓ Patvirtinti", logout: "🚪 Atsijungti",
-              targetHead: "🌍 Pasirinkite užsienio kalbą (23 kalbos)", lockTarget: "✓ Patvirtinti kalbą",
-              buyLangs: "🌐 Atrakinti visas 23 kalbas (5,00 € • PayPal +10 XP)", storyPrefix: "Istorija",
-              animals: ["Tigras", "Lapė", "Pelėda", "Lokys", "Ežys"]
-            },
-            es: {
-              subtitle: "Aprende idiomas con historias emocionantes, pronunciación y juegos",
-              studyLangLbl: "🗣️ Idioma de estudio:", confirmAuthLang: "✓ Confirmar",
-              pageCountLbl: "📄 Páginas (hasta 10):", confirmPagesBtn: "✓ Confirmar",
-              prevPageBtn: "← Pág. anterior", nextPageBtn: "Pág. siguiente →", pageIndicator: "Página",
-              loginTab: "Iniciar sesión", regTab: "Crear cuenta",
-              userLbl: "Usuario o correo", passLbl: "Contraseña", forgot: "¿Olvidaste tu contraseña?", remember: "Recordarme",
-              loginBtn: "Entrar y empezar →", googleLogin: "Iniciar sesión con Google",
-              nickLbl: "Nombre de usuario", genBtn: "🎲 Generar nombre",
-              avatarLbl: "Elige tu animal inicial gratis (5)", ageLbl: "🎂 Edad", bgLbl: "🌈 Color de fondo (13 temas)",
-              emailLbl: "Correo electrónico", newPassLbl: "Contraseña (mín. 6 caracteres)", regBtn: "Crear cuenta y empezar →",
-              guestBtn: "🎮 Jugar como invitado", leaderboard: "🏆 Clasificación", barStudy: "Estudiar en:", barTarget: "Idioma:",
-              chooseTarget: "Elegir", navStories: "Historias", navFav: "Favoritos", navHang: "Ahorcado", navMem: "Memoria",
-              navVocab: "Vocabulario", navDial: "Diálogos", nextStory: "🎲 Siguiente historia", immersionLbl: "📚 Palabras extranjeras:",
-              allStories: "← Todas las historias", favAdd: "⭐ Favorito", favAdded: "⭐ En favoritos", doneStory: "✅ Completar (+5 XP)",
-              favHead: "⭐ Tus historias favoritas", hangHead: "🪢 Ahorcado", newWord: "🔄 Nueva palabra",
-              hangClue: "💡 Pista", hangErr: "Errores", listen: "🔊 Escuchar", memHead: "🧠 Juego de memoria",
-              newGame: "🔄 Nuevo juego", vocabHead: "📒 Cuaderno de vocabulario", dialHead: "💬 Conversaciones reales",
-              nextDial: "🔄 Siguiente diálogo", supportProj: "❤️ Apoyar Play2Study", reportBtn: "📩 Reportar problema / sugerencias",
-              paypalFooterBtn: "💳 PayPal (libre • +10 XP)", privacyBtn: "🔒 Privacidad", termsBtn: "📜 Términos",
-              profHead: "🐾 Perfil y ajustes", lockOk: "🔒 Confirmado", lockEdit: "🔓 Editar", saveSet: "✓ Confirmar", logout: "🚪 Cerrar sesión",
-              targetHead: "🌍 Elige idioma extranjero (23 idiomas)", lockTarget: "✓ Confirmar idioma",
-              buyLangs: "🌐 Desbloquear 23 idiomas (5,00 € • PayPal +10 XP)", storyPrefix: "Historia",
-              animals: ["Tigre", "Zorro", "Búho", "Oso", "Erizo"]
-            },
-            de: {
-              subtitle: "Lerne Sprachen mit spannenden Geschichten, Aussprache und Wortspielen",
-              studyLangLbl: "🗣️ Lernsprache:", confirmAuthLang: "✓ Bestätigen",
-              pageCountLbl: "📄 Seiten (bis 10):", confirmPagesBtn: "✓ Bestätigen",
-              prevPageBtn: "← Vorherige S.", nextPageBtn: "Nächste S. →", pageIndicator: "Seite",
-              loginTab: "Anmelden", regTab: "Konto erstellen",
-              userLbl: "Benutzername oder E-Mail", passLbl: "Passwort", forgot: "Passwort vergessen?", remember: "Angemeldet bleiben",
-              loginBtn: "Anmelden und starten →", googleLogin: "Mit Google anmelden",
-              nickLbl: "Benutzername", genBtn: "🎲 Namen erzeugen",
-              avatarLbl: "Wähle ein kostenloses Starttier (5)", ageLbl: "🎂 Alter", bgLbl: "🌈 Hintergrundfarbe (13 Themen)",
-              emailLbl: "E-Mail-Adresse", newPassLbl: "Passwort (mind. 6 Zeichen)", regBtn: "Konto erstellen und starten →",
-              guestBtn: "🎮 Als Gast spielen", leaderboard: "🏆 Bestenliste", barStudy: "Lernsprache:", barTarget: "Zielsprache:",
-              chooseTarget: "Wählen", navStories: "Geschichten", navFav: "Favoriten", navHang: "Galgenmännchen", navMem: "Memory",
-              navVocab: "Wortschatz", navDial: "Dialoge", nextStory: "🎲 Nächste Geschichte", immersionLbl: "📚 Fremdwörter:",
-              allStories: "← Alle Geschichten", favAdd: "⭐ Favorit", favAdded: "⭐ Favorisiert", doneStory: "✅ Abschließen (+5 XP)",
-              favHead: "⭐ Deine Lieblingsgeschichten", hangHead: "🪢 Galgenmännchen", newWord: "🔄 Neues Wort",
-              hangClue: "💡 Hinweis", hangErr: "Fehler", listen: "🔊 Anhören", memHead: "🧠 Memory-Spiel",
-              newGame: "🔄 Neues Spiel", vocabHead: "📒 Wortschatzheft", dialHead: "💬 Alltagsdialoge",
-              nextDial: "🔄 Nächster Dialog", supportProj: "❤️ Play2Study unterstützen", reportBtn: "📩 Problem melden / Vorschläge",
-              paypalFooterBtn: "💳 PayPal (frei • +10 XP)", privacyBtn: "🔒 Datenschutz", termsBtn: "📜 Nutzungsbedingungen",
-              profHead: "🐾 Profil und Einstellungen", lockOk: "🔒 Bestätigt", lockEdit: "🔓 Bearbeiten", saveSet: "✓ Bestätigen", logout: "🚪 Abmelden",
-              targetHead: "🌍 Zielsprache wählen (23 Sprachen)", lockTarget: "✓ Sprache bestätigen",
-              buyLangs: "🌐 Alle 23 Sprachen freischalten (5,00 € • PayPal +10 XP)", storyPrefix: "Geschichte",
-              animals: ["Tiger", "Fuchs", "Eule", "Bär", "Igel"]
             }
           };
 
@@ -1393,30 +1390,17 @@
             const w0 = fwList[0] || "word";
             const w1 = fwList[1] || "idea";
             const w2 = fwList[2] || "path";
-            if (code === "et") {
-              return `Täna õpime ja kasutame sõnu ${w0}, ${w1} ning ${w2} uutes lausetes.`;
-            }
-            if (code === "en") {
-              return `Today we practice ${w0}, ${w1}, and ${w2} in clear sentences.`;
-            }
-            if (code === "de") {
-              return `Heute üben wir ${w0}, ${w1} und ${w2} in klaren Sätzen.`;
-            }
-            if (code === "es") {
-              return `Hoy practicamos ${w0}, ${w1} y ${w2} en frases claras.`;
-            }
-            if (code === "lv") {
-              return `Šodien mēs mācāmies ${w0}, ${w1} un ${w2} skaidros teikumos.`;
-            }
-            if (code === "lt") {
-              return `Šiandien mokomės ${w0}, ${w1} ir ${w2} aiškiuose sakiniuose.`;
-            }
+            if (code === "et") return `Täna õpime ja kasutame sõnu ${w0}, ${w1} ning ${w2} uutes lausetes.`;
+            if (code === "en") return `Today we practice ${w0}, ${w1}, and ${w2} in clear sentences.`;
+            if (code === "de") return `Heute üben wir ${w0}, ${w1} und ${w2} in klaren Sätzen.`;
+            if (code === "es") return `Hoy practicamos ${w0}, ${w1} y ${w2} en frases claras.`;
+            if (code === "lv") return `Šodien mēs mācāmies ${w0}, ${w1} un ${w2} skaidros teikumos.`;
+            if (code === "lt") return `Šiandien mokomės ${w0}, ${w1} ir ${w2} aiškiuose sakiniuose.`;
             return `${langObj.flag} ${w0} • ${w1} • ${w2}.`;
           }
 
           function buildNaturalProseForLang(code) {
             const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[1];
-
             if (code === "et") {
               return [
                 (w, f) => `Varahommikul algas põnev rännak, kus ${f[0]} ja ${f[1]} juhatasid sisse päeva avastused. Teekonnal märgati peagi, kuidas ${f[1]} aitab mõista ümbritsevaid sündmusi, samas kui ${f[0]} hoiab pilgu teravana. Iga uus avastus tekitas soovi edasi uurida, sest ${f[2]} avas uue vaatenurga.`,
@@ -1427,7 +1411,6 @@
                 (w, f) => `Päeva lõpus tõdeti ühiselt, et ${f[1]} ja ${f[4]} lõid tugeva aluse järgmiseks seikluseks. Kõige väärtuslikum oli teadmine, et ${f[4]} ja ${f[2]} jäävad püsivalt kasulikuks osaks igapäevases suhtluses. Nii kasvas iga loetud lõik, kus ${f[0]} ja ${f[1]} kohtusid, kaasahaaravaks teekonnaks uue keele maailma.`
               ];
             }
-
             if (code === "en") {
               return [
                 (w, f) => `Early in the morning an exciting journey began where ${f[0]} and ${f[1]} opened the day's discoveries. Along the trail everyone soon noticed how ${f[1]} helps explain surrounding events while ${f[0]} keeps attention sharp. Each discovery sparked curiosity because ${f[2]} added a fresh perspective.`,
@@ -1438,26 +1421,14 @@
                 (w, f) => `At the close of the day they agreed that ${f[1]} and ${f[4]} built a strong foundation for the next adventure. Best of all, ${f[4]} and ${f[2]} remain genuinely useful in everyday conversation. Every paragraph read where ${f[0]} and ${f[1]} met became a lively step into a new language.`
               ];
             }
-
-            if (code === "de") {
-              return [
-                (w, f) => `Am frühen Morgen begann eine spannende Reise, bei der ${f[0]} und ${f[1]} die Entdeckungen des Tages eröffneten. Unterwegs merkten alle bald, wie ${f[1]} beim Verstehen hilft, während ${f[0]} die Aufmerksamkeit wach hält. Jede Entdeckung weckte Neugier, weil ${f[2]} eine neue Sichtweise zeigte.`,
-                (w, f) => `Als der Pfad über einen Hügel führte, entstand eine unerwartete Lage, in der ${f[1]} und schnelles Denken wichtig waren. Die Gefährten besprachen in Ruhe die nächsten Schritte, sodass ${f[2]} neben ${f[3]} klar in den Blick rückte. Gemeinsames Überlegen machte den Moment lehrreich, wobei ${f[1]} und ${f[2]} besonders auffielen.`,
-                (w, f) => `Zur Mittagszeit hielten sie an einem schattigen Platz inne und sprachen darüber, wie ${f[2]} und ${f[3]} den Rhythmus des Tages im Gleichgewicht halten. Im Gespräch wurde deutlich, warum ${f[3]} Schwung und Klarheit bringt, während ${f[4]} im Blick bleibt. Ein ruhiges Tempo half, Details zu sehen, die ${f[2]} und ${f[3]} hervorhoben.`,
-                (w, f) => `Am Nachmittag brachte der Weg eine neue Aufgabe, bei der ${f[3]} und ${f[4]} Aufmerksamkeit und Geduld prüften. Alle probierten Ideen aus und erlebten, wie ${f[4]} gestützt durch ${f[0]} zu einem guten Ergebnis führt. Je aufmerksamer man zuhört, desto natürlicher bleiben ${f[3]} und ${f[4]} im Gedächtnis.`,
-                (w, f) => `Vor der Abenddämmerung erinnerten sie sich an die wichtigsten Eindrücke, die ${f[0]} und ${f[2]} gezeigt hatten. Dabei fiel auch auf, wie ${f[4]} neue Gedanken mit bekanntem Wissen verbindet, während ${f[1]} den Wortschatz festigte. Kurzes Wiederholen hielt ${f[0]}, ${f[2]} und ${f[4]} klar im Gedächtnis.`,
-                (w, f) => `Am Ende des Tages waren sich alle einig, dass ${f[1]} und ${f[4]} eine starke Basis für das nächste Abenteuer bilden. Besonders wertvoll bleibt, dass ${f[4]} und ${f[2]} in Gesprächen hilfreich sind. Jeder Abschnitt, in dem ${f[0]} und ${f[1]} begegneten, wurde zu einem lebendigen Schritt in eine neue Sprache.`
-              ];
-            }
-
             const n = langObj.name;
             return [
-              (w, f) => `${n}: ${w[0]} → ${f[0]} ja ${f[1]}. ${w[1]} → ${f[1]} ja ${f[2]}.`,
-              (w, f) => `${n}: ${w[1]} → ${f[1]} ja ${f[2]}. ${w[2]} → ${f[2]} ja ${f[3]}.`,
-              (w, f) => `${n}: ${w[2]} → ${f[2]} ja ${f[3]}. ${w[3]} → ${f[3]} ja ${f[4]}.`,
-              (w, f) => `${n}: ${w[3]} → ${f[3]} ja ${f[4]}. ${w[4]} → ${f[4]} ja ${f[0]}.`,
-              (w, f) => `${n}: ${w[0]} → ${f[0]} ja ${f[2]}. ${w[2]} → ${f[2]} ja ${f[4]}.`,
-              (w, f) => `${n}: ${w[1]} → ${f[1]} ja ${f[3]}. ${w[3]} → ${f[3]} ja ${f[4]}.`
+              (w, f) => `${n}: ${f[0]} ja ${f[1]} avavad hommikuse loo, kus ${w[0]} saab uue tähenduse.`,
+              (w, f) => `${n}: ${f[1]} ning ${f[2]} aitavad mõista järgmist sammu teekonnal (${w[1]}).`,
+              (w, f) => `${n}: ${f[2]} ja ${f[3]} hoiavad päeva rütmi tasakaalus (${w[2]}).`,
+              (w, f) => `${n}: ${f[3]} ning ${f[4]} panevad tähelepanu proovile (${w[3]}).`,
+              (w, f) => `${n}: ${f[0]}, ${f[2]} ja ${f[4]} jäävad kordamisel selgelt meelde.`,
+              (w, f) => `${n}: ${f[1]} ja ${f[4]} loovad tugeva aluse järgmiseks harjutuseks.`
             ];
           }
 
@@ -1505,52 +1476,25 @@
               navMem: "🧠",
               navVocab: "📒",
               navDial: "💬",
+              navAnimals: "🐾 animals",
               nextStory: "🎲 →",
               immersionLbl: `📚 ${tag}:`,
-              d1: "1",
-              d2: "2",
-              d3: "3",
-              d4: "4",
-              dFull: "✓",
-              allStories: "←",
-              favAdd: "⭐ +",
-              favAdded: "⭐ ✓",
-              doneStory: "✅ +5 XP",
-              favHead: `⭐ ${tag}`,
-              hangHead: `🪢 ${tag}`,
-              newWord: "🔄",
-              hangExcludeBtn: "📺 -1",
-              hangClue: "💡",
-              hangErr: "✕",
-              listen: "🔊",
-              memHead: `🧠 ${tag}`,
-              newGame: "🔄",
-              memAdHintBtn: "📺 💡",
-              adHangmanTitle: `📺 ${tag} (-1)`,
-              adHangmanBody: `${tag} • AD`,
-              adHangmanClaimBtn: "✓ -1",
-              adMemoryTitle: `📺 ${tag} (💡)`,
-              adMemoryBody: `${tag} • AD`,
-              adMemoryClaimBtn: "✓ 💡",
+              d1: "1", d2: "2", d3: "3", d4: "4", dFull: "✓",
+              allStories: "←", favAdd: "⭐ +", favAdded: "⭐ ✓", doneStory: "✅ +5 XP",
+              favHead: `⭐ ${tag}`, hangHead: `🪢 ${tag}`, newWord: "🔄",
+              hangExcludeBtn: "📺 -1", hangClue: "💡", hangErr: "✕", listen: "🔊",
+              memHead: `🧠 ${tag}`, newGame: "🔄", memAdHintBtn: "📺 💡",
+              adHangmanTitle: `📺 ${tag} (-1)`, adHangmanBody: `${tag} • AD`, adHangmanClaimBtn: "✓ -1",
+              adMemoryTitle: `📺 ${tag} (💡)`, adMemoryBody: `${tag} • AD`, adMemoryClaimBtn: "✓ 💡",
               bottomAdLabel: `AD • ${tag}`,
-              vocabHead: `📒 ${tag}`,
-              dialHead: `💬 ${tag}`,
-              nextDial: "🔄",
-              supportProj: `❤️ ${tag}`,
-              reportBtn: `📩 ${tag}`,
-              paypalFooterBtn: "💳 PayPal (+10 XP)",
-              privacyBtn: `🔒 ${tag}`,
-              termsBtn: `📜 ${tag}`,
-              profHead: `🐾 ${tag}`,
-              lockOk: "🔒",
-              lockEdit: "🔓",
-              saveSet: "✓",
-              logout: "🚪",
-              pack60Head: `✨ ${tag} (6)`,
-              unlockedBadge: "🔓",
-              buySinglePackBtn: "💳 2,00 € (+10 XP)",
-              targetHead: `🌍 ${tag} (23)`,
-              lockTarget: "✓",
+              vocabHead: `📒 ${tag}`, dialHead: `💬 ${tag}`, nextDial: "🔄",
+              animalsHead: `🐾 animals • ${tag}`,
+              animalsSub: `${tag} • 7d streak`,
+              supportProj: `❤️ ${tag}`, reportBtn: `📩 ${tag}`,
+              paypalFooterBtn: "💳 PayPal (+10 XP)", privacyBtn: `🔒 ${tag}`, termsBtn: `📜 ${tag}`,
+              profHead: `🐾 ${tag}`, lockOk: "🔒", lockEdit: "🔓", saveSet: "✓", logout: "🚪",
+              pack60Head: `✨ ${tag} (6)`, unlockedBadge: "🔓", buySinglePackBtn: "💳 2,00 € (+10 XP)",
+              targetHead: `🌍 ${tag} (23)`, lockTarget: "✓",
               buyLangs: `🌐 5,00 € (${tag} +10 XP)`,
               storyPrefix: wordIn("raamat", code),
               pBuilder: buildNaturalProseForLang(code),
@@ -1620,6 +1564,57 @@
             { titleIdx: 2, pairs: [["A", "mets", 4], ["B", "kuu", 5]] }
           ];
 
+          const P2S_WILDLIFE_CARDS = [
+            {
+              id: "barn_owl",
+              name: { et: "Loorkakk", en: "Barn Owl" },
+              intro: {
+                et: "Vaikse lennuga öölind, kellel on heledam südamekujuline nägu.",
+                en: "A silent-flying night bird with a light heart-shaped face."
+              },
+              fact: {
+                et: "Loorkaku sulgede peened servad summutavad õhuvoolu nii, et saakloom ei kuule tema lähenemist.",
+                en: "The fringed edges of a barn owl's feathers muffle airflow so prey barely hears its approach."
+              }
+            },
+            {
+              id: "arctic_tern",
+              name: { et: "Randtiir", en: "Arctic Tern" },
+              intro: {
+                et: "Vastupidav rändlind, kes liigub hooajati põhja- ja lõunapoolkera vahel.",
+                en: "A tireless migratory bird traveling seasonally between polar regions."
+              },
+              fact: {
+                et: "Randtiir näeb oma elu jooksul rohkem päevavalgust kui ükski teine teadaolev loom.",
+                en: "An arctic tern experiences more daylight over its lifetime than almost any other animal."
+              }
+            },
+            {
+              id: "sea_otter",
+              name: { et: "Merisaarmas", en: "Sea Otter" },
+              intro: {
+                et: "Veelise eluviisiga loom, kes hõljub sageli selili veepinnal.",
+                en: "An aquatic mammal that often floats on its back on the water."
+              },
+              fact: {
+                et: "Merisaarmal on erakordselt tihe karvkate, mis hoiab soojust ilma paksu rasvakihita.",
+                en: "Sea otters have extraordinarily dense fur that traps warmth without a thick blubber layer."
+              }
+            },
+            {
+              id: "red_panda",
+              name: { et: "Punane panda", en: "Red Panda" },
+              intro: {
+                et: "Puudel roniv loom, keda iseloomustab kohev triibuline saba.",
+                en: "A tree-climbing mammal known for its bushy ringed tail."
+              },
+              fact: {
+                et: "Punase panda randmeluu on kasvanud 'vale pöidla' sarnaseks abivahendiks okste haaramiseks.",
+                en: "A red panda has an enlarged wrist bone acting like a 'false thumb' to grip branches."
+              }
+            }
+          ];
+
           const nowDate = new Date();
           const curMonday = getMondayKey(nowDate);
           const curMonth = getMonthKey(nowDate);
@@ -1637,10 +1632,15 @@
             studyLang: saved.studyLang || "et",
             targetLang: saved.targetLang || "en",
             targetLocked: Boolean(saved.targetLocked),
+            paidLangUnlock: Boolean(saved.paidLangUnlock),
+            pendingTargetLang: saved.pendingTargetLang || null,
             settingsLocked: saved.settingsLocked !== undefined ? Boolean(saved.settingsLocked) : true,
             editMode: false,
             xp: Number(saved.xp) || 0,
             streak: Number(saved.streak) || 1,
+            lastStreakDate: saved.lastStreakDate || "",
+            animals: Array.isArray(saved.animals) ? saved.animals : [],
+            claimedStreakWeeks: Array.isArray(saved.claimedStreakWeeks) ? saved.claimedStreakWeeks : [],
             allLangsUnlocked: Boolean(saved.allLangsUnlocked),
             unlockedPacks: Array.isArray(saved.unlockedPacks) ? saved.unlockedPacks : [],
             favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
@@ -1673,6 +1673,122 @@
             paypalOpened: false
           };
 
+          function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          }
+
+          function p2sEnsureAnimalsPocket() {
+            if (!Array.isArray(state.animals)) state.animals = [];
+            if (!Array.isArray(state.claimedStreakWeeks)) state.claimedStreakWeeks = [];
+          }
+
+          function p2sCheckWeeklyStreakAnimalReward() {
+            p2sEnsureAnimalsPocket();
+            const streakNum = Number(state.streak || 0);
+            const completedWeeks = Math.floor(streakNum / 7);
+            if (completedWeeks < 1 || state.claimedStreakWeeks.includes(completedWeeks)) {
+              return null;
+            }
+
+            const sLang = state.studyLang || "et";
+            const tLang = state.targetLang || "en";
+            const ownedIds = new Set(state.animals.map((item) => item.id));
+            const freshPool = P2S_WILDLIFE_CARDS.filter((item) => !ownedIds.has(item.id));
+            const pool = freshPool.length > 0 ? freshPool : P2S_WILDLIFE_CARDS;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+
+            const card = {
+              id: pick.id,
+              week: completedWeeks,
+              unlockedAt: Date.now(),
+              studyLang: sLang,
+              targetLang: tLang,
+              study: {
+                name: pick.name[sLang] || pick.name.et || pick.name.en,
+                intro: pick.intro[sLang] || pick.intro.et || pick.intro.en,
+                fact: pick.fact[sLang] || pick.fact.et || pick.fact.en
+              },
+              target: {
+                name: pick.name[tLang] || pick.name.en || pick.name.et,
+                intro: pick.intro[tLang] || pick.intro.en || pick.intro.et,
+                fact: pick.fact[tLang] || pick.fact.en || pick.fact.et
+              }
+            };
+
+            state.animals.push(card);
+            state.claimedStreakWeeks.push(completedWeeks);
+            saveState();
+            showToast(`🐾 7-päevase streaki kaart: ${card.study.name} / ${card.target.name} (tasku: animals)`);
+            return card;
+          }
+
+          function p2sRenderAnimalsPocket() {
+            p2sEnsureAnimalsPocket();
+            const box = document.getElementById("animalsPocketBox");
+            const pill = document.getElementById("animalsCountPill");
+            if (pill) pill.textContent = String(state.animals.length);
+            if (!box) return;
+
+            if (state.animals.length === 0) {
+              box.innerHTML = `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px;font-size:13px;color:#475569;">Tasku <strong>animals</strong> on hetkel tühi. Saavuta 7-päevane streak (🔥 7, 14, 21...), et saada esimene looma- või linnukaart!</div>`;
+              return;
+            }
+
+            box.innerHTML = state.animals.map((card) => `
+              <div class="p2s-animal-card">
+                <div class="p2s-animal-title">${escapeHtml(card.study.name)} • ${escapeHtml(card.target.name)}</div>
+                <div class="p2s-animal-lang">
+                  <div class="p2s-animal-lang-tag">Õppekeel (${escapeHtml((card.studyLang || "et").toUpperCase())})</div>
+                  <div>${escapeHtml(card.study.intro)}</div>
+                  <p class="p2s-animal-fact"><strong>Vähe tuntud fakt:</strong> ${escapeHtml(card.study.fact)}</p>
+                </div>
+                <div class="p2s-animal-lang">
+                  <div class="p2s-animal-lang-tag">Võõrkeel (${escapeHtml((card.targetLang || "en").toUpperCase())})</div>
+                  <div>${escapeHtml(card.target.intro)}</div>
+                  <p class="p2s-animal-fact"><strong>Little-known fact:</strong> ${escapeHtml(card.target.fact)}</p>
+                </div>
+              </div>
+            `).join("");
+          }
+
+          function p2sHasPaidLanguageAccess() {
+            return Boolean(state.allLangsUnlocked || state.paidLangUnlock || state.xp >= 2000);
+          }
+
+          function p2sConfirmPaypalUnlock() {
+            state.paidLangUnlock = true;
+            if (state.pendingTargetLang) {
+              const chosen = state.pendingTargetLang;
+              state.pendingTargetLang = null;
+              applyLanguageSelection(null, chosen, false);
+            }
+            saveState();
+            renderHeader();
+            renderTargetLangModal();
+          }
+
+          const P2S_GAMES = {
+            stories: { id: "stories", render: () => renderStories() },
+            favorites: { id: "favorites", render: () => renderFavorites() },
+            hangman: { id: "hangman", render: () => renderHangman() },
+            memory: { id: "memory", render: () => renderMemory() },
+            vocab: { id: "vocab", render: () => renderVocab() },
+            dialogues: { id: "dialogues", render: () => renderDialogues() },
+            animals: { id: "animals", render: () => p2sRenderAnimalsPocket() }
+          };
+
+          function p2sRegisterGame(gameConfig) {
+            if (!gameConfig || !gameConfig.id || typeof gameConfig.render !== "function") return false;
+            P2S_GAMES[gameConfig.id] = gameConfig;
+            return true;
+          }
+
+          function p2sOpenGame(gameId) {
+            const g = P2S_GAMES[gameId];
+            if (g && typeof g.render === "function") g.render();
+          }
+
           let autoBonusMsg = "";
           if (saved.weekKey && saved.weekKey !== curMonday) {
             state.weeklyXp = 0;
@@ -1690,6 +1806,20 @@
             state.monthKey = curMonth;
           }
 
+          function syncCloudUser() {
+            if (!cloudDb || !state.loggedIn) return;
+            const docId = (state.email || state.username || "guest").toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+            cloudDb.collection("users").doc(docId).set({
+              username: state.username,
+              xp: state.xp,
+              streak: state.streak,
+              studyLang: state.studyLang,
+              targetLang: state.targetLang,
+              animalsCount: state.animals.length,
+              updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+          }
+
           function saveState() {
             writeStore({
               loggedIn: state.loggedIn,
@@ -1703,9 +1833,14 @@
               studyLang: state.studyLang,
               targetLang: state.targetLang,
               targetLocked: state.targetLocked,
+              paidLangUnlock: state.paidLangUnlock,
+              pendingTargetLang: state.pendingTargetLang,
               settingsLocked: state.settingsLocked,
               xp: state.xp,
               streak: state.streak,
+              lastStreakDate: state.lastStreakDate,
+              animals: state.animals,
+              claimedStreakWeeks: state.claimedStreakWeeks,
               allLangsUnlocked: state.allLangsUnlocked,
               unlockedPacks: state.unlockedPacks,
               favorites: state.favorites,
@@ -1718,6 +1853,7 @@
               storyPageCount: state.storyPageCount,
               density: state.density
             });
+            syncCloudUser();
           }
 
           let toastTimer = null;
@@ -1799,10 +1935,22 @@
             }
           }
 
+          function recordDailyActivityStreak() {
+            const today = getTodayKey();
+            if (state.lastStreakDate !== today) {
+              state.lastStreakDate = today;
+              state.streak = (Number(state.streak) || 0) + 1;
+              p2sCheckWeeklyStreakAnimalReward();
+              saveState();
+              renderHeader();
+            }
+          }
+
           function addXP(pts) {
             state.xp += pts;
             state.weeklyXp += pts;
             state.monthlyXp += pts;
+            recordDailyActivityStreak();
             saveState();
             renderHeader();
           }
@@ -1852,6 +2000,57 @@
             }
           }
 
+          function openCheckoutForPack(pack) {
+            const loc = getLocale(state.studyLang);
+            state.pendingCheckout = pack || "support";
+            state.paypalOpened = false;
+            const reqPrice = getRequiredPriceForPack(state.pendingCheckout);
+            const titleEl = document.getElementById("checkoutTitle");
+            const priceBadgeEl = document.getElementById("checkoutPriceBadge");
+            const descEl = document.getElementById("checkoutDesc");
+            const hobbyNoteEl = document.getElementById("checkoutHobbyNote");
+            const statusBox = document.getElementById("checkoutStatusBox");
+            const linkEl = document.getElementById("paypalExternalLink");
+            const amountInput = document.getElementById("paidAmountInput");
+
+            if (linkEl) linkEl.href = getPaypalUrlForPack(state.pendingCheckout);
+            if (amountInput) {
+              amountInput.value = reqPrice > 0 ? reqPrice.toFixed(2) : "";
+              amountInput.placeholder = reqPrice > 0 ? reqPrice.toFixed(2) : "5.00";
+            }
+            if (priceBadgeEl) {
+              priceBadgeEl.textContent = reqPrice > 0
+                ? `${loc.pricePresetLbl} ${reqPrice.toFixed(2)} € EUR`
+                : loc.priceFreeLbl;
+            }
+            if (statusBox) {
+              statusBox.className = "alert-box alert-warn";
+              statusBox.textContent = loc.paypalWaiting;
+            }
+            if (state.pendingCheckout && state.pendingCheckout.startsWith("pack_")) {
+              const idx = Number(state.pendingCheckout.replace("pack_", "")) || 0;
+              titleEl.textContent = `${loc.checkoutPackTitle} — ${loc.cats[idx] || ""}`;
+              descEl.textContent = loc.checkoutPackDesc;
+              if (hobbyNoteEl) hobbyNoteEl.classList.add("hidden");
+            } else if (state.pendingCheckout === "languages") {
+              titleEl.textContent = loc.checkoutLangsTitle;
+              descEl.textContent = loc.checkoutLangsDesc;
+              if (hobbyNoteEl) hobbyNoteEl.classList.add("hidden");
+            } else if (state.pendingCheckout === "lang_change") {
+              titleEl.textContent = loc.checkoutLangChangeTitle;
+              descEl.textContent = loc.checkoutLangChangeDesc;
+              if (hobbyNoteEl) hobbyNoteEl.classList.add("hidden");
+            } else {
+              titleEl.textContent = loc.checkoutSupportTitle;
+              descEl.textContent = loc.checkoutSupportDesc;
+              if (hobbyNoteEl) {
+                hobbyNoteEl.textContent = loc.hobbySupportNote;
+                hobbyNoteEl.classList.remove("hidden");
+              }
+            }
+            openModal("checkoutModal");
+          }
+
           function applyTheme() {
             const bg = BG_THEMES.find((b) => b.id === state.bgId) || BG_THEMES[0];
             document.documentElement.style.setProperty("--bg-gradient", bg.css);
@@ -1893,7 +2092,7 @@
 
           function switchView(viewName) {
             state.activeView = viewName;
-            const views = ["stories", "favorites", "hangman", "memory", "vocab", "dialogues"];
+            const views = ["stories", "favorites", "hangman", "memory", "vocab", "dialogues", "animals"];
             views.forEach((v) => {
               const el = document.getElementById(`view-${v}`);
               const pill = document.getElementById(`nav-${v}`);
@@ -1908,6 +2107,7 @@
               }
               if (pill) pill.classList.toggle("active", v === viewName);
             });
+            p2sOpenGame(viewName);
           }
 
           function updateAllTranslations() {
@@ -1942,6 +2142,9 @@
               navTxtStories: loc.navStories, navTxtFavorites: loc.navFav,
               navTxtHangman: loc.navHang, navTxtMemory: loc.navMem,
               navTxtVocab: loc.navVocab, navTxtDialogues: loc.navDial,
+              navTxtAnimals: loc.navAnimals,
+              lblAnimalsPocketHeading: loc.animalsHead,
+              txtAnimalsPocketSub: loc.animalsSub,
               btnNextRandomStory: loc.nextStory, lblImmersion: loc.immersionLbl,
               btnDensity1: loc.d1, btnDensity2: loc.d2, btnDensity3: loc.d3, btnDensity4: loc.d4,
               btnDensityFull: loc.dFull, lblFavHeading: loc.favHead,
@@ -2000,6 +2203,7 @@
             renderMemory();
             renderVocab();
             renderDialogues();
+            p2sRenderAnimalsPocket();
             if (document.getElementById("profileModal")?.classList.contains("open")) renderProfileModal();
             if (document.getElementById("targetLangModal")?.classList.contains("open")) renderTargetLangModal();
             if (document.getElementById("leaderboardModal")?.classList.contains("open")) renderLeaderboard();
@@ -2016,7 +2220,8 @@
             const tLang = LANGUAGES.find((l) => l.code === state.targetLang) || LANGUAGES[1];
             document.getElementById("hdrStudyLangText").textContent = `${sLang.flag} ${sLang.name}`;
             document.getElementById("hdrTargetLangText").textContent = `${tLang.flag} ${tLang.name}`;
-            document.getElementById("hdrLockIcon").textContent = (state.targetLocked && !state.allLangsUnlocked && state.xp < 2000) ? "🔒" : "🔓";
+            const lockedByPaywall = state.targetLocked && !p2sHasPaidLanguageAccess();
+            document.getElementById("hdrLockIcon").textContent = lockedByPaywall ? "🔒" : "🔓";
 
             let lvl = loc.lvl1;
             let pct = Math.min(100, Math.round((state.xp / 500) * 100));
@@ -2109,7 +2314,7 @@
                     <button type="button" data-action="close-story" class="btn btn-soft btn-sm">${loc.allStories}</button>
                     <button type="button" data-action="toggle-fav" data-id="${st.id}" class="btn ${isFav ? "btn-amber" : "btn-soft"} btn-sm">${isFav ? loc.favAdded : loc.favAdd}</button>
                   </div>
-                  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;">
+                  <div class="p2s-story-box">
                     <div class="row-between" style="margin-bottom:4px;">
                       <span style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</span>
                       ${totalPages > 1 ? `<span style="font-size:11px;font-weight:800;color:#475569;">${escapeHtml(loc.pageIndicator)} ${curPage} / ${totalPages}</span>` : ""}
@@ -2680,8 +2885,13 @@
               showToast(loc.toastPackUnlocked);
             } else if (pack === "languages") {
               state.allLangsUnlocked = true;
+              p2sConfirmPaypalUnlock();
               addXP(10);
               showToast(loc.toastLangsUnlocked);
+            } else if (pack === "lang_change") {
+              p2sConfirmPaypalUnlock();
+              addXP(10);
+              showToast(loc.toastPlus10);
             } else {
               addXP(10);
               showToast(loc.toastPlus10);
@@ -2925,57 +3135,27 @@
               saveState(); updateAllTranslations(); closeModal("profileModal"); showToast(loc.toastSaved);
             } else if (action === "pick-target-lang") {
               const code = btn.getAttribute("data-code");
-              if (code) {
+              if (code && code !== state.targetLang) {
+                if (state.targetLocked && !p2sHasPaidLanguageAccess()) {
+                  state.pendingTargetLang = code;
+                  saveState();
+                  closeModal("targetLangModal");
+                  openCheckoutForPack("lang_change");
+                  showToast(loc.toastLangPaywall);
+                  return;
+                }
                 applyLanguageSelection(null, code, false);
                 renderTargetLangModal();
               }
             } else if (action === "lock-target-lang") {
-              state.targetLocked = true; saveState(); renderHeader(); updateAllTranslations(); closeModal("targetLangModal"); showToast(loc.toastLangSaved);
+              state.targetLocked = true;
+              saveState();
+              renderHeader();
+              updateAllTranslations();
+              closeModal("targetLangModal");
+              showToast(loc.toastLangSaved);
             } else if (action === "open-checkout") {
-              const pack = btn.getAttribute("data-pack") || "support";
-              state.pendingCheckout = pack;
-              state.paypalOpened = false;
-              const reqPrice = getRequiredPriceForPack(pack);
-              const titleEl = document.getElementById("checkoutTitle");
-              const priceBadgeEl = document.getElementById("checkoutPriceBadge");
-              const descEl = document.getElementById("checkoutDesc");
-              const hobbyNoteEl = document.getElementById("checkoutHobbyNote");
-              const statusBox = document.getElementById("checkoutStatusBox");
-              const linkEl = document.getElementById("paypalExternalLink");
-              const amountInput = document.getElementById("paidAmountInput");
-
-              if (linkEl) linkEl.href = getPaypalUrlForPack(pack);
-              if (amountInput) {
-                amountInput.value = reqPrice > 0 ? reqPrice.toFixed(2) : "";
-                amountInput.placeholder = reqPrice > 0 ? reqPrice.toFixed(2) : "5.00";
-              }
-              if (priceBadgeEl) {
-                priceBadgeEl.textContent = reqPrice > 0
-                  ? `${loc.pricePresetLbl} ${reqPrice.toFixed(2)} € EUR`
-                  : loc.priceFreeLbl;
-              }
-              if (statusBox) {
-                statusBox.className = "alert-box alert-warn";
-                statusBox.textContent = loc.paypalWaiting;
-              }
-              if (pack && pack.startsWith("pack_")) {
-                const idx = Number(pack.replace("pack_", "")) || 0;
-                titleEl.textContent = `${loc.checkoutPackTitle} — ${loc.cats[idx] || ""}`;
-                descEl.textContent = loc.checkoutPackDesc;
-                if (hobbyNoteEl) hobbyNoteEl.classList.add("hidden");
-              } else if (pack === "languages") {
-                titleEl.textContent = loc.checkoutLangsTitle;
-                descEl.textContent = loc.checkoutLangsDesc;
-                if (hobbyNoteEl) hobbyNoteEl.classList.add("hidden");
-              } else {
-                titleEl.textContent = loc.checkoutSupportTitle;
-                descEl.textContent = loc.checkoutSupportDesc;
-                if (hobbyNoteEl) {
-                  hobbyNoteEl.textContent = loc.hobbySupportNote;
-                  hobbyNoteEl.classList.remove("hidden");
-                }
-              }
-              openModal("checkoutModal");
+              openCheckoutForPack(btn.getAttribute("data-pack") || "support");
             } else if (action === "start-paypal") {
               state.paypalOpened = true;
             } else if (action === "verify-paid-amount") {
@@ -3010,6 +3190,9 @@
           document.getElementById("regAgeDisplay").textContent = String(state.age);
           document.getElementById("gameAgeSlider").value = String(state.age);
           document.getElementById("gameAgeVal").textContent = String(state.age);
+
+          p2sEnsureAnimalsPocket();
+          p2sCheckWeeklyStreakAnimalReward();
 
           applyTheme();
           syncScreenVisibility();
