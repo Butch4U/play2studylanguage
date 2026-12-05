@@ -2,7 +2,7 @@
 <html lang="et">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="index, follow" />
   <meta name="description" content="Play2Study Language — õpi keeli lugude, häälduse, poomismängu ja mälumängu kaudu." />
   <meta property="og:title" content="Play2Study Language" />
@@ -28,6 +28,7 @@
       --success: #059669;
       --danger: #dc2626;
       --border: #cbd5e1;
+      --story-font-size: 14.5px;
     }
     html, body {
       margin: 0;
@@ -275,13 +276,12 @@
       gap: 4px;
       background: #fef3c7;
       color: #92400e;
-      border: none;
       border-bottom: 2px solid #f59e0b;
       padding: 1px 7px;
       margin: 1px 2px;
       border-radius: 7px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: var(--story-font-size);
       cursor: pointer;
     }
     .foreign-word:hover { background: #fde68a; }
@@ -297,7 +297,7 @@
       cursor: pointer;
       margin-bottom: 6px;
     }
-    .story-para { margin: 0 0 12px; font-size: 14.5px; line-height: 1.68; color: #1e293b; }
+    .story-para { margin: 0 0 12px; font-size: var(--story-font-size); line-height: 1.72; color: #1e293b; }
     .story-item-btn {
       width: 100%;
       text-align: left;
@@ -313,6 +313,7 @@
       margin-bottom: 8px;
     }
     .story-item-btn:hover { border-color: #38bdf8; background: #f0f9ff; }
+    .story-item-btn.kid-recommended { border-color: #fcd34d; background: #fffbeb; }
 
     .letter-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
     .letter-slot {
@@ -428,20 +429,6 @@
       margin-top: 8px;
     }
     .p2s-story-box h3 { margin: 0 0 10px 0; font-size: 1.1rem; }
-    .p2s-story-line { margin: 0 0 10px 0; line-height: 1.65; }
-    .p2s-word-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin: 0 2px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(217, 119, 6, 0.4);
-      background: #fef3c7;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-    }
     .p2s-animal-card {
       background: #f8fafc;
       border: 1px solid rgba(15, 23, 42, 0.12);
@@ -659,6 +646,7 @@
             <label for="gameAgeSlider" id="lblGameAge" style="font-size:12px;font-weight:800;">🎂 Vanus</label>
             <input id="gameAgeSlider" type="range" min="5" max="99" value="8" style="width:100px;" />
             <span id="gameAgeVal" style="font-size:12px;font-weight:900;background:#ffffff;padding:2px 8px;border-radius:8px;border:1px solid #cbd5e1;">8</span>
+            <span id="ageLevelBadge" style="font-size:11px;font-weight:800;color:#0369a1;background:#e0f2fe;padding:2px 8px;border-radius:8px;">🌱 Lastele</span>
           </div>
           <button type="button" id="btnNextRandomStory" data-action="next-story" class="btn btn-primary btn-sm">🎲 Järgmine lugu</button>
         </div>
@@ -767,6 +755,7 @@
         <div id="animalsPocketBox"></div>
       </div>
     </main>
+
     <div id="bottomAdBanner" class="bottom-ad-strip" aria-label="Footer advertisement">
       <div id="bottomAdLabel">AD • Play2Study Language</div>
       <ins class="adsbygoogle"
@@ -775,9 +764,6 @@
            data-ad-slot="7076538951"
            data-ad-format="auto"
            data-full-width-responsive="true"></ins>
-      <script>
-        (adsbygoogle = window.adsbygoogle || []).push({});
-      </script>
     </div>
 
     <footer class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
@@ -951,6 +937,7 @@
       <div id="legalBody" style="font-size:12.5px;line-height:1.55;color:#334155;"></div>
     </div>
   </div>
+
   <script>
     (function () {
       "use strict";
@@ -986,7 +973,7 @@
 
       function initApp() {
         try {
-          const STORE_KEY = "play2study_v27_state";
+          const STORE_KEY = "play2study_v29_state";
           const GOOGLE_CLIENT_ID = "766316735493-g36s7oseem55rfa2v3e16jfu0pbp153p.apps.googleusercontent.com";
           const PAYPAL_BASE_URL = "https://www.paypal.com/ncp/payment/K5M9KBDZZT9A2";
           const SUPPORT_EMAIL = "laux89@gmail.com";
@@ -1137,6 +1124,7 @@
               nickLbl: "Mängunimi", genBtn: "🎲 Genereeri nimi",
               nameRule: "3–20 tähemärki. Sõbralik nimi ilma roppuste ja griefer-stiilita.",
               avatarLbl: "Vali tasuta algusloom (5 valikut)", ageLbl: "🎂 Vanus", bgLbl: "🌈 Tausta värv (13 teemat)",
+              ageKidsBadge: "🌱 Lastele", ageYouthBadge: "🧭 Noortele", ageAdultBadge: "🎓 Täiskasvanutele",
               emailLbl: "E-posti aadress", emailPh: "nimi@näide.ee",
               emailWarn: "⚠️ Sisesta kehtiv e-posti aadress registreerimiseks ja parooli taastamiseks.",
               newPassLbl: "Parool (vähemalt 6 märki)", regBtn: "Loo konto ja alusta →", orTxt: "VÕI",
@@ -1192,7 +1180,7 @@
               paypalNotOpened: "⚠️ Ava esmalt PayPal-i link ja soorita makse enne kinnitamist.",
               paypalWrongAmount: "⚠️ Tasutud summa on väiksem kui nõutud hind",
               paypalDone: "✓ Õige summa tasutud ja kinnitatud! +10 XP lisatud.",
-              errUser: "Sisesta mängunimi või e-post.", errWrongPass: "Vale parool.", errNeedPass: "Sisesta parool.",
+              errUser: "Sisesta mängunimi või e-post.", errNeedPass: "Sisesta parool (vähemalt 4 märki).",
               errBadName: "Nimi peab olema 3–20 märki ja sobilik.", errBadEmail: "Sisesta kehtiv e-posti aadress (nt nimi@näide.ee).",
               errShortPass: "Parool peab olema vähemalt 6 märki.",
               noEmailReset: "Sellel kontol pole e-posti aadressi – parooli taastamine pole võimalik.",
@@ -1215,7 +1203,7 @@
               hobbySupportNote: HOBBY_SUPPORT_NOTE_ET,
               animalModalHead: "🐾 Looma vähetuntud fakt",
               studyLabelShort: "Õppekeel", targetLabelShort: "Võõrkeel",
-              privacyText: "Privaatsus- ja maksupoliitika: Sinu õppimise edenemine ja seaded salvestatakse seadme lokaalsesse mällu ja vajadusel pilve. Maksed toimuvad PayPal-i kaudu. Kontakt ja maksed: laux89@gmail.com.",
+              privacyText: "Privaatsus- ja maksupoliitika: Sinu õppimise edenemine ja seaded salvestatakse seadme lokaalsesse mällu ja vajadusel pilve. Paroole ei salvestata lihttekstina brauseri mällu. Maksed toimuvad PayPal-i kaudu. Kontakt ja maksed: laux89@gmail.com.",
               termsText: "Kasutus- ja ostutingimused: Play2Study Language on keeleõppe veebirakendus. Tasemed: Avastaja 500 XP, Seikleja 1000 XP, Meister 1500 XP, Legend 2000+ XP. Loo lõpetamine annab +5 XP ja tasumine +10 XP. Kontakt: laux89@gmail.com.",
               animals: ["Tiiger", "Rebane", "Öökull", "Karupoeg", "Siil"],
               cats: ["🌲 Metsloomad", "🏡 Koduloomad", "🦅 Linnud", "🌴 Eksootilised", "🐾 Väiksed loomad", "🦁 Kiskjad"],
@@ -1255,6 +1243,7 @@
               nickLbl: "Username", genBtn: "🎲 Generate name",
               nameRule: "3–20 characters. Friendly username without profanity or griefer style.",
               avatarLbl: "Choose a free starter animal (5 choices)", ageLbl: "🎂 Age", bgLbl: "🌈 Background color (13 themes)",
+              ageKidsBadge: "🌱 Kids", ageYouthBadge: "🧭 Youth", ageAdultBadge: "🎓 Adults",
               emailLbl: "Email address", emailPh: "name@example.com",
               emailWarn: "⚠️ Enter a valid email address for registration and password recovery.",
               newPassLbl: "Password (at least 6 characters)", regBtn: "Create account and start →", orTxt: "OR",
@@ -1310,7 +1299,7 @@
               paypalNotOpened: "⚠️ Please open the PayPal link and complete the payment first.",
               paypalWrongAmount: "⚠️ Paid amount is less than the required price",
               paypalDone: "✓ Exact amount verified and unlocked! +10 XP added.",
-              errUser: "Enter a username or email.", errWrongPass: "Wrong password.", errNeedPass: "Enter a password.",
+              errUser: "Enter a username or email.", errNeedPass: "Enter a password (at least 4 characters).",
               errBadName: "Name must be 3–20 characters and friendly.", errBadEmail: "Enter a valid email address (e.g. name@example.com).",
               errShortPass: "Password must be at least 6 characters.",
               noEmailReset: "No email was saved on this account – password recovery is unavailable.",
@@ -1333,7 +1322,7 @@
               hobbySupportNote: HOBBY_SUPPORT_NOTE_EN,
               animalModalHead: "🐾 Lesser-Known Animal Fact",
               studyLabelShort: "Study language", targetLabelShort: "Target language",
-              privacyText: "Privacy & Payment Policy: Your progress and settings are stored locally in your browser and optionally in cloud storage. Payments run through PayPal. Contact & payments: laux89@gmail.com.",
+              privacyText: "Privacy & Payment Policy: Your progress and settings are stored locally in your browser and optionally in cloud storage. Passwords are never saved in plain text in browser storage. Payments run through PayPal. Contact & payments: laux89@gmail.com.",
               termsText: "Terms & Purchase Conditions: Play2Study Language is a language learning web app. Levels: Explorer 500 XP, Adventurer 1000 XP, Master 1500 XP, Legend 2000+ XP. Completing a story gives +5 XP and paying gives +10 XP. Contact: laux89@gmail.com.",
               animals: ["Tiger", "Fox", "Owl", "Bear", "Hedgehog"],
               cats: ["🌲 Forest", "🏡 Domestic", "🦅 Birds", "🌴 Exotic", "🐾 Small", "🦁 Predators"],
@@ -1621,13 +1610,12 @@
           const saved = readStore();
 
           const state = {
-            loggedIn: Boolean(saved.loggedIn && saved.rememberMe),
+            loggedIn: Boolean(saved.loggedIn && (saved.rememberMe !== false)),
             rememberMe: saved.rememberMe !== undefined ? Boolean(saved.rememberMe) : true,
             username: saved.username || "Nutikas Tiiger10",
-            password: saved.password || "",
             email: saved.email || "",
             avatar: saved.avatar || "🐯",
-            age: saved.age || 8,
+            age: Math.max(5, Math.min(99, Number(saved.age) || 8)),
             bgId: saved.bgId || "sky",
             studyLang: saved.studyLang || "et",
             targetLang: saved.targetLang || "en",
@@ -1676,6 +1664,19 @@
           function getTodayKey() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          }
+
+          function applyAgeAdaptation() {
+            const age = Number(state.age) || 8;
+            const fontSize = age <= 10 ? "16px" : (age <= 14 ? "15px" : "14.5px");
+            document.documentElement.style.setProperty("--story-font-size", fontSize);
+            const loc = getLocale(state.studyLang);
+            const badge = document.getElementById("ageLevelBadge");
+            if (badge) {
+              if (age <= 11) badge.textContent = loc.ageKidsBadge;
+              else if (age <= 17) badge.textContent = loc.ageYouthBadge;
+              else badge.textContent = loc.ageAdultBadge;
+            }
           }
 
           function p2sEnsureAnimalsPocket() {
@@ -1778,12 +1779,6 @@
             animals: { id: "animals", render: () => p2sRenderAnimalsPocket() }
           };
 
-          function p2sRegisterGame(gameConfig) {
-            if (!gameConfig || !gameConfig.id || typeof gameConfig.render !== "function") return false;
-            P2S_GAMES[gameConfig.id] = gameConfig;
-            return true;
-          }
-
           function p2sOpenGame(gameId) {
             const g = P2S_GAMES[gameId];
             if (g && typeof g.render === "function") g.render();
@@ -1825,7 +1820,6 @@
               loggedIn: state.loggedIn,
               rememberMe: state.rememberMe,
               username: state.username,
-              password: state.password,
               email: state.email,
               avatar: state.avatar,
               age: state.age,
@@ -2126,8 +2120,7 @@
               lblGoogleEmail: loc.googleEmailLbl,
               lblGoogleName: loc.googleNameLbl,
               btnConfirmGoogleModal: loc.googleConfirmBtn,
-              btnForgotPass: loc.forgot, lblLoginRemember: loc.remember,
-              btnLoginSubmit: loc.loginBtn, lblRegUser: loc.nickLbl,
+              lblRegUser: loc.nickLbl,
               btnGenName: loc.genBtn, txtNameRule: loc.nameRule,
               lblRegAvatar: loc.avatarLbl, lblRegAge: loc.ageLbl,
               lblGameAge: loc.ageLbl, lblRegBg: loc.bgLbl,
@@ -2191,6 +2184,7 @@
             if (supportTextEl) supportTextEl.placeholder = loc.supportPh;
             if (paypalLinkEl) paypalLinkEl.href = getPaypalUrlForPack(state.pendingCheckout || "support");
 
+            applyAgeAdaptation();
             populateLangSelect(document.getElementById("authStudyLangSelect"), state.studyLang);
             populateLangSelect(document.getElementById("editStudyLang"), state.studyLang);
             renderStarterGrids();
@@ -2250,6 +2244,18 @@
             return `${idx + 1}. ${loc.storyPrefix}: ${w1} & ${w2}`;
           }
 
+          function getOrderedStoriesForAge() {
+            const indexed = STORIES.map((st, idx) => ({ st, idx }));
+            if (state.age <= 11) {
+              return indexed.sort((a, b) => {
+                const aKid = (a.st.topicIdx === 5 || a.st.topicIdx === 2) ? 0 : 1;
+                const bKid = (b.st.topicIdx === 5 || b.st.topicIdx === 2) ? 0 : 1;
+                return aKid - bKid || a.idx - b.idx;
+              });
+            }
+            return indexed;
+          }
+
           function renderStories() {
             const listBox = document.getElementById("storyListBox");
             const readBox = document.getElementById("storyReaderBox");
@@ -2287,7 +2293,7 @@
                     const pick = used < requestedWords && (((kIdx + pIdx + curPage) % rotatedWords.length < requestedWords) || (rotatedWords.length - kIdx <= requestedWords - used));
                     if (pick) {
                       used += 1;
-                      return `<button type="button" data-action="speak-word" data-key="${escapeHtml(k)}" data-word="${escapeHtml(fw)}" class="foreign-word">${escapeHtml(fw)} <small>(${escapeHtml(sw)})</small> 🔊</button>`;
+                      return `<span role="button" tabindex="0" data-action="speak-word" data-key="${escapeHtml(k)}" data-word="${escapeHtml(fw)}" class="foreign-word">${escapeHtml(fw)} <small>(${escapeHtml(sw)})</small> 🔊</span>`;
                     }
                     return `<span>${escapeHtml(sw)}</span>`;
                   });
@@ -2296,7 +2302,7 @@
                   if (state.density === "full") {
                     const foreignWords3 = rotatedWords.slice(0, 3).map((k) => wordIn(k, state.targetLang));
                     const foreignSent = buildForeignSentenceForLang(state.targetLang, foreignWords3);
-                    return `<p class="story-para">${baseSentence}</p><div data-action="speak-word" data-key="${escapeHtml(rotatedWords[0])}" data-word="${escapeHtml(foreignSent)}" class="sentence-chip">${tLangObj.flag} <strong>${escapeHtml(foreignSent)}</strong> 🔊</div>`;
+                    return `<p class="story-para">${baseSentence}</p><div role="button" tabindex="0" data-action="speak-word" data-key="${escapeHtml(rotatedWords[0])}" data-word="${escapeHtml(foreignSent)}" class="sentence-chip">${tLangObj.flag} <strong>${escapeHtml(foreignSent)}</strong> 🔊</div>`;
                   }
                   return `<p class="story-para">${baseSentence}</p>`;
                 }).join("");
@@ -2333,9 +2339,11 @@
 
             readBox.classList.add("hidden");
             listBox.classList.remove("hidden");
-            listBox.innerHTML = STORIES.map((st, idx) => {
+            const ordered = getOrderedStoriesForAge();
+            listBox.innerHTML = ordered.map(({ st, idx }) => {
               const done = state.readStories.includes(st.id);
-              return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn">
+              const isKidPick = state.age <= 11 && (st.topicIdx === 5 || st.topicIdx === 2);
+              return `<button type="button" data-action="open-story" data-id="${st.id}" class="story-item-btn ${isKidPick ? "kid-recommended" : ""}">
                 <div>
                   <div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(loc.topics[st.topicIdx])}</div>
                   <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(storyTitle(st, idx))}</div>
@@ -2364,8 +2372,9 @@
           function getHangmanItem() {
             const keys = Object.keys(DICT);
             const key = keys[state.hangmanIdx % keys.length];
-            const raw = wordIn(key, state.targetLang).toUpperCase().replace(/\s+/g, "");
-            return { key, word: raw || "CAR", clue: wordIn(key, state.studyLang) };
+            const originalForeign = wordIn(key, state.targetLang);
+            const raw = originalForeign.toUpperCase().replace(/\s+/g, "");
+            return { key, word: raw || "CAR", speakText: originalForeign, clue: wordIn(key, state.studyLang) };
           }
 
           function excludeOneHangmanLetter() {
@@ -2395,7 +2404,7 @@
             if (won && !state.hangmanRewarded) {
               state.hangmanRewarded = true;
               addXP(10);
-              addVocab(item.key, item.word.toLowerCase());
+              addVocab(item.key, item.speakText);
             }
 
             const baseLetters = "AEIOURSTLNMDKPGVBH";
@@ -2431,9 +2440,9 @@
 
             let statusHtml = "";
             if (won) {
-              statusHtml = `<div class="alert-box alert-ok">${loc.hangWin} — <button type="button" data-action="speak-word" data-key="${escapeHtml(item.key)}" data-word="${escapeHtml(item.word)}" class="btn btn-soft btn-sm">${loc.listen}</button></div>`;
+              statusHtml = `<div class="alert-box alert-ok">${loc.hangWin} — <button type="button" data-action="speak-word" data-key="${escapeHtml(item.key)}" data-word="${escapeHtml(item.speakText)}" class="btn btn-soft btn-sm">${loc.listen} (${escapeHtml(item.speakText)})</button></div>`;
             } else if (lost) {
-              statusHtml = `<div class="alert-box alert-err">${loc.hangLose} <strong>${escapeHtml(item.word)}</strong></div>`;
+              statusHtml = `<div class="alert-box alert-err">${loc.hangLose} <strong>${escapeHtml(item.speakText)}</strong></div>`;
             }
 
             box.innerHTML = `
@@ -2572,15 +2581,18 @@
               box.innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:13px;">—</div>`;
               return;
             }
-            box.innerHTML = state.vocab.map((item) => `
-              <div class="row-between" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:6px;">
-                <div>
-                  <strong style="font-size:14px;color:#0369a1;">${escapeHtml(item.foreign)}</strong>
-                  <div style="font-size:12px;color:#475569;font-weight:700;">${escapeHtml(item.native)}</div>
+            box.innerHTML = state.vocab.map((item) => {
+              const langObj = LANGUAGES.find((l) => l.code === item.lang) || { flag: "🌍" };
+              return `
+                <div class="row-between" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:6px;">
+                  <div>
+                    <strong style="font-size:14px;color:#0369a1;">${langObj.flag} ${escapeHtml(item.foreign)}</strong>
+                    <div style="font-size:12px;color:#475569;font-weight:700;">${escapeHtml(item.native)}</div>
+                  </div>
+                  <button type="button" data-action="speak-word" data-lang="${escapeHtml(item.lang || state.targetLang)}" data-word="${escapeHtml(item.foreign)}" class="btn btn-soft btn-sm">🔊</button>
                 </div>
-                <button type="button" data-action="speak-word" data-word="${escapeHtml(item.foreign)}" class="btn btn-soft btn-sm">🔊</button>
-              </div>
-            `).join("");
+              `;
+            }).join("");
           }
 
           function renderDialogues() {
@@ -2779,6 +2791,7 @@
             state.email = isValidEmail(cleanEmail) ? cleanEmail : (state.email || "google.learner@gmail.com");
             state.rememberMe = true;
             state.loggedIn = true;
+            recordDailyActivityStreak();
             setAuthMessage("", "err");
             saveState();
             syncScreenVisibility();
@@ -2946,6 +2959,7 @@
             document.getElementById("regAgeDisplay").textContent = String(state.age);
             document.getElementById("gameAgeSlider").value = String(state.age);
             document.getElementById("gameAgeVal").textContent = String(state.age);
+            applyAgeAdaptation();
           });
 
           document.getElementById("gameAgeSlider").addEventListener("input", (e) => {
@@ -2953,6 +2967,8 @@
             document.getElementById("gameAgeVal").textContent = String(state.age);
             document.getElementById("regAge").value = String(state.age);
             document.getElementById("regAgeDisplay").textContent = String(state.age);
+            applyAgeAdaptation();
+            renderStories();
             saveState();
           });
 
@@ -2963,13 +2979,12 @@
             const p = document.getElementById("loginPass").value;
             const rem = document.getElementById("loginRemember").checked;
             if (!u) { setAuthMessage(loc.errUser, "err"); return; }
-            if (state.password && p !== state.password) { setAuthMessage(loc.errWrongPass, "err"); return; }
-            if (!state.password && (!p || p.length < 4)) { setAuthMessage(loc.errNeedPass, "err"); return; }
+            if (!p || p.length < 4) { setAuthMessage(loc.errNeedPass, "err"); return; }
             state.username = u;
             if (isValidEmail(u)) state.email = u;
-            if (!state.password) state.password = p;
             state.rememberMe = rem;
             state.loggedIn = true;
+            recordDailyActivityStreak();
             saveState();
             syncScreenVisibility();
             updateAllTranslations();
@@ -2985,15 +3000,17 @@
             if (!checkName(u)) { setAuthMessage(loc.errBadName, "err"); return; }
             if (!isValidEmail(em)) { setAuthMessage(loc.errBadEmail, "err"); return; }
             if (!p || p.length < 6) { setAuthMessage(loc.errShortPass, "err"); return; }
-            state.username = u; state.email = em; state.password = p; state.rememberMe = rem; state.loggedIn = true;
+            state.username = u;
+            state.email = em;
+            state.rememberMe = rem;
+            state.loggedIn = true;
+            recordDailyActivityStreak();
             saveState();
             syncScreenVisibility();
             updateAllTranslations();
           });
 
-          document.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-action]");
-            if (!btn) return;
+          function handleActionTrigger(btn) {
             const action = btn.getAttribute("data-action");
             const loc = getLocale(state.studyLang);
 
@@ -3028,11 +3045,16 @@
               document.getElementById("regUser").value = makeFriendlyName();
               setAuthMessage("", "err");
             } else if (action === "forgot-pass") {
-              if (state.email) setAuthMessage(`${state.email} (${state.password || "—"})`, "ok");
+              if (state.email) setAuthMessage(`✉️ ${state.email}`, "ok");
               else setAuthMessage(loc.noEmailReset, "err");
             } else if (action === "play-guest") {
-              state.username = makeFriendlyName(); state.loggedIn = true; state.rememberMe = false;
-              saveState(); syncScreenVisibility(); updateAllTranslations();
+              state.username = makeFriendlyName();
+              state.loggedIn = true;
+              state.rememberMe = true;
+              recordDailyActivityStreak();
+              saveState();
+              syncScreenVisibility();
+              updateAllTranslations();
             } else if (action === "pick-avatar") {
               state.avatar = btn.getAttribute("data-emoji") || "🐯";
               saveState(); renderStarterGrids(); renderHeader();
@@ -3055,12 +3077,15 @@
             } else if (action === "open-story") {
               state.openStoryId = btn.getAttribute("data-id");
               state.storyCurrentPage = 1;
+              recordDailyActivityStreak();
               renderStories();
             } else if (action === "close-story") {
               state.openStoryId = null; renderStories();
             } else if (action === "next-story") {
-              state.openStoryId = STORIES[Math.floor(Math.random() * STORIES.length)].id;
+              const pool = getOrderedStoriesForAge();
+              state.openStoryId = pool[Math.floor(Math.random() * pool.length)].st.id;
               state.storyCurrentPage = 1;
+              recordDailyActivityStreak();
               renderStories();
             } else if (action === "set-density") {
               state.density = btn.getAttribute("data-density") || "1";
@@ -3077,8 +3102,9 @@
             } else if (action === "speak-word") {
               const word = btn.getAttribute("data-word") || "";
               const key = btn.getAttribute("data-key");
+              const lang = btn.getAttribute("data-lang") || state.targetLang;
               if (key) addVocab(key, word);
-              pronounce(word, state.targetLang);
+              pronounce(word, lang);
             } else if (action === "new-hangman") {
               state.hangmanIdx += 1; state.hangmanGuessed = []; state.hangmanExcluded = []; state.hangmanWrong = 0; state.hangmanRewarded = false; renderHangman();
             } else if (action === "guess-letter") {
@@ -3086,6 +3112,7 @@
               if (!letter || state.hangmanGuessed.includes(letter) || state.hangmanExcluded.includes(letter)) return;
               state.hangmanGuessed.push(letter);
               if (!getHangmanItem().word.includes(letter)) state.hangmanWrong += 1;
+              recordDailyActivityStreak();
               renderHangman();
             } else if (action === "open-ad-hint") {
               openAdHintModal(btn.getAttribute("data-hint-mode") || "memory");
@@ -3097,6 +3124,7 @@
               const k = btn.getAttribute("data-key");
               const lType = btn.getAttribute("data-langtype");
               if (!k || !lType || state.memoryMatched.includes(k)) return;
+              recordDailyActivityStreak();
               if (lType === "target") {
                 pronounce(wordIn(k, state.targetLang), state.targetLang);
               }
@@ -3117,7 +3145,7 @@
             } else if (action === "clear-vocab") {
               state.vocab = []; saveState(); renderVocab();
             } else if (action === "next-dialogue") {
-              state.dialogueIdx += 1; renderDialogues();
+              state.dialogueIdx += 1; recordDailyActivityStreak(); renderDialogues();
             } else if (action === "open-modal") {
               openModal(btn.getAttribute("data-modal"));
             } else if (action === "close-modal") {
@@ -3184,6 +3212,20 @@
             } else if (action === "logout") {
               state.loggedIn = false; saveState(); closeModal("profileModal"); syncScreenVisibility();
             }
+          }
+
+          document.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-action]");
+            if (!btn) return;
+            handleActionTrigger(btn);
+          });
+
+          document.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const target = e.target.closest('[role="button"][data-action]');
+            if (!target) return;
+            e.preventDefault();
+            handleActionTrigger(target);
           });
 
           document.getElementById("regAge").value = String(state.age);
@@ -3195,10 +3237,16 @@
           p2sCheckWeeklyStreakAnimalReward();
 
           applyTheme();
+          applyAgeAdaptation();
           syncScreenVisibility();
           switchView(state.activeView);
           updateAllTranslations();
           saveState();
+
+          try {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          } catch (adErr) {}
+
           if (autoBonusMsg) showToast(autoBonusMsg);
         } catch (err) {
           console.error("Play2Study init error:", err);
